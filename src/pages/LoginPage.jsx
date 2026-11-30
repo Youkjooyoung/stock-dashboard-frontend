@@ -51,7 +51,7 @@ export default function LoginPage() {
         navigate('/change-password');
         return;
       }
-      navigate('/'); // 관리자도 사이트로 들어오고, 관리자 페이지는 계정 메뉴에서 연다
+      navigate(role === 'ADMIN' ? '/admin' : '/'); // 관리자 전용 계정은 관리자 페이지로
     } catch (err) {
       const msg = err.response?.data?.message || '로그인에 실패했습니다.';
       setError(msg);

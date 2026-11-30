@@ -12,8 +12,8 @@ import styles from '../styles/components/Header.module.css';
 
 const NAV_ITEMS = [
   { label: '대시보드', path: '/' },
-  { label: '관심종목', path: '/watchlist' },
-  { label: '포트폴리오', path: '/portfolio' },
+  { label: '관심종목', path: '/watchlist', personal: true },
+  { label: '포트폴리오', path: '/portfolio', personal: true },
   { label: '종목 비교', path: '/compare' },
 ];
 
@@ -35,6 +35,8 @@ export default function Header() {
   const location  = useLocation();
   const { logout } = useAuthStore();
   const isAdmin = useAuthStore(s => s.role) === 'ADMIN';
+  // 관리자 전용 계정은 사이트를 보기만 한다: 개인 기능(관심종목·포트폴리오)과 계정 설정은 숨긴다.
+  const navItems = isAdmin ? NAV_ITEMS.filter(item => !item.personal) : NAV_ITEMS;
   const { showToast } = useToast();
   const [dark, setDark] = useDarkMode();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -131,13 +133,13 @@ export default function Header() {
       <header className="header">
         <div className="header-inner">
 
-          <button type="button" className="header-logo" onClick={() => navigate('/')} aria-label="주식 대시보드 홈">
+          <button type="button" className="header-logo" onClick={() => navigate('/')} aria-label="개미레이더 홈">
             <LogoMark size={26} />
-            <span className="header-logo-text">주식<span>대시보드</span></span>
+            <span className="header-logo-text">개미<span>레이더</span></span>
           </button>
 
           <nav className="header-subnav" aria-label="주요 메뉴">
-            {NAV_ITEMS.map(item => (
+            {navItems.map(item => (
               <button
                 type="button"
                 key={item.path}
@@ -275,13 +277,15 @@ export default function Header() {
                       관리자 페이지
                     </button>
                   )}
-                  <button
-                    type="button"
-                    className={styles['account-item']}
-                    aria-current={location.pathname === '/profile' ? 'page' : undefined}
-                    onClick={() => { setIsAccountOpen(false); navigate('/profile'); }}>
-                    계정 설정
-                  </button>
+                  {!isAdmin && (
+                    <button
+                      type="button"
+                      className={styles['account-item']}
+                      aria-current={location.pathname === '/profile' ? 'page' : undefined}
+                      onClick={() => { setIsAccountOpen(false); navigate('/profile'); }}>
+                      계정 설정
+                    </button>
+                  )}
                   <button type="button" className={styles['account-item']} onClick={handleLogout}>
                     로그아웃
                   </button>
@@ -306,7 +310,7 @@ export default function Header() {
 
       <div id="mobile-navigation" className={`${styles['mobile-menu']} ${mobileOpen ? styles.open : ''}`}>
         <div className={styles['mobile-menu-inner']}>
-          {NAV_ITEMS.map(item => (
+          {navItems.map(item => (
             <button
               type="button"
               key={item.path}
@@ -316,13 +320,15 @@ export default function Header() {
               {item.label}
             </button>
           ))}
-          <button
-            type="button"
-            className={`${styles['mobile-nav-item']} ${location.pathname === '/profile' ? styles.active : ''}`}
-            aria-current={location.pathname === '/profile' ? 'page' : undefined}
-            onClick={() => handleNav('/profile')}>
-            계정 설정
-          </button>
+          {!isAdmin && (
+            <button
+              type="button"
+              className={`${styles['mobile-nav-item']} ${location.pathname === '/profile' ? styles.active : ''}`}
+              aria-current={location.pathname === '/profile' ? 'page' : undefined}
+              onClick={() => handleNav('/profile')}>
+              계정 설정
+            </button>
+          )}
           {isAdmin && (
             <button type="button" className={styles['mobile-nav-item']} onClick={() => handleNav('/admin')}>
               관리자 페이지

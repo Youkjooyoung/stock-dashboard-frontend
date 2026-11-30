@@ -1,8 +1,9 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import AppLayout from '../components/AppLayout';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { RouteLoading } from '../components/PageState';
+import useAuthStore from '../store/authStore';
 
 const LoginPage            = lazy(() => import('../pages/LoginPage'));
 const SignupPage           = lazy(() => import('../pages/SignupPage'));
@@ -22,6 +23,12 @@ const DocsPreviewPage      = lazy(() => import('../pages/DocsPreviewPage'));
 const NotFoundPage         = lazy(() => import('../pages/NotFoundPage'));
 const TermsPage            = lazy(() => import('../pages/legal/TermsPage'));
 const PrivacyPage          = lazy(() => import('../pages/legal/PrivacyPage'));
+
+// 관리자 전용 계정에는 개인 기능(관심종목·포트폴리오·계정 설정)이 없다. 주소로 들어와도 관리자 페이지로 보낸다.
+function UserOnly({ children }) {
+    const role = useAuthStore(s => s.role);
+    return role === 'ADMIN' ? <Navigate to="/admin" replace /> : children;
+}
 
 export default function AppRouter() {
     return (
@@ -51,12 +58,12 @@ export default function AppRouter() {
                         } />
                         <Route path="/watchlist" element={
                             <ErrorBoundary title="관심종목 오류" fallbackUrl="/watchlist">
-                                <WatchlistPage />
+                                <UserOnly><WatchlistPage /></UserOnly>
                             </ErrorBoundary>
                         } />
                         <Route path="/portfolio" element={
                             <ErrorBoundary title="포트폴리오 오류" fallbackUrl="/portfolio">
-                                <PortfolioPage />
+                                <UserOnly><PortfolioPage /></UserOnly>
                             </ErrorBoundary>
                         } />
                         <Route path="/compare" element={
@@ -66,7 +73,7 @@ export default function AppRouter() {
                         } />
                         <Route path="/profile" element={
                             <ErrorBoundary title="프로필 오류" fallbackUrl="/profile">
-                                <ProfilePage />
+                                <UserOnly><ProfilePage /></UserOnly>
                             </ErrorBoundary>
                         } />
                     </Route>

@@ -8,7 +8,7 @@ export default function PrivacyPage() {
       <h1 className={styles.title}>개인정보처리방침</h1>
       <p className={styles.meta}>시행일: 2026년 12월 1일</p>
       <p className={styles.notice}>
-        주식 대시보드(이하 &quot;서비스&quot;)는 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고,
+        개미레이더(이하 &quot;서비스&quot;)는 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고,
         관련 고충을 신속하게 처리하기 위해 다음과 같이 개인정보처리방침을 둡니다.
       </p>
 

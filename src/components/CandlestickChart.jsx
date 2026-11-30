@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createChart, CandlestickSeries, HistogramSeries, LineSeries } from 'lightweight-charts';
 import { sma } from '../utils/movingAverage';
+import { upDownColors } from '../utils/upDownColors';
 import styles from '../styles/components/CandlestickChart.module.css';
 
 // 이동평균선. 서로 밝기가 달라 색만으로 구분하지 않아도 범례 이름으로 읽힌다.
@@ -75,8 +76,7 @@ export default function CandlestickChart({ data = [], period = '일', height = 4
     if (bars.length === 0) return;
 
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const upColor   = isDark ? '#FF5A5F' : '#F9262A';
-    const downColor = isDark ? '#3DA5FF' : '#0073CF';
+    const { up: upColor, down: downColor } = upDownColors();
     const borderColor = isDark ? '#2a2e39' : '#e5e7eb';
     const gridColor = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
     const crosshairColor = isDark ? 'rgba(255,255,255,0.55)' : 'rgba(60,60,70,0.55)';

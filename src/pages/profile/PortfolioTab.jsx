@@ -4,6 +4,7 @@ import { useAddPortfolio, useDeletePortfolio } from '../../hooks/useQueries';
 import { formatShortDate } from '../../utils/dateUtils';
 import styles from '../../styles/pages/ProfilePage.module.css';
 import utils from '../../styles/inline-utils.module.css';
+import { upDownColors } from '../../utils/upDownColors';
 
 export default function PortfolioTab({ portfolio, stockPrices }) {
   const addPortfolioMutation    = useAddPortfolio();
@@ -73,8 +74,9 @@ export default function PortfolioTab({ portfolio, stockPrices }) {
     : null;
 
   const chartOrdered = [...enriched].sort((a, b) => b.pnl - a.pnl);
-  const pnlColor  = pnl => pnl > 0 ? 'rgba(226,76,75,0.75)' : pnl < 0 ? 'rgba(59,122,217,0.75)' : 'rgba(142,142,147,0.5)';
-  const pnlBorder = pnl => pnl > 0 ? '#E24C4B' : pnl < 0 ? '#3B7AD9' : '#8E8E93';
+  const { up, down } = upDownColors();
+  const pnlColor  = pnl => pnl > 0 ? `${up}BF` : pnl < 0 ? `${down}BF` : 'rgba(142,142,147,0.5)';
+  const pnlBorder = pnl => pnl > 0 ? up : pnl < 0 ? down : '#8E8E93';
 
   const sortedList = [...enriched].sort((a, b) => {
     const dir = pfSortDir === 'asc' ? 1 : -1;
