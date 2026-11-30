@@ -9,11 +9,11 @@ graph TB
         React["React 19.2 + Vite 8.0\nZustand · React Query\nChart.js · lightweight-charts"]
     end
 
-    subgraph CDN["프론트엔드 서버\nAWS EC2 52.79.153.252"]
+    subgraph CDN["프론트엔드 서버\nAWS S3 + CloudFront"]
         Nginx1["Nginx\n(정적 파일 서빙)"]
     end
 
-    subgraph BE["백엔드 서버\nAWS EC2 3.37.153.11"]
+    subgraph BE["백엔드 서버\nAWS EC2"]
         Nginx2["Nginx\n(리버스 프록시 + SSL)"]
         Spring["Spring Boot 3.3.10\n(Docker 컨테이너)"]
         Redis["Redis 7\n(캐시 레이어)"]

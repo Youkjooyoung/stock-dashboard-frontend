@@ -42,7 +42,7 @@ export default function ProfileImageUpload({ currentImageUrl, onUploadSuccess })
             <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/gif,image/webp"
                 className={styles.hiddenInput}
                 onChange={handleFileChange}
             />

@@ -46,7 +46,7 @@ jobs:
           : "${CLOUDFRONT_DOMAIN_NAME:?Missing CLOUDFRONT_DOMAIN_NAME repository variable}"
 
       - name: Download verified frontend bundle
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: frontend-dist-${{ github.event.workflow_run.head_sha }}
           path: deploy-artifact
@@ -63,7 +63,7 @@ jobs:
           test -s deploy-artifact/dist/index.html
 
       - name: Configure short-lived AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6.2.3
+        uses: aws-actions/configure-aws-credentials@e6de054238d6b7531b4efff3b6587d9aade6a06c # v6.2.3
         with:
           role-to-assume: ${{ env.AWS_ROLE_ARN }}
           role-session-name: stock-frontend-${{ github.run_id }}

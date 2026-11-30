@@ -43,8 +43,8 @@ export default function AlertSetter({ stock }) {
       setMsg('알림이 등록됐어요!');
       setTargetPrice('');
       setTimeout(() => setMsg(''), 2000);
-    } catch {
-      setMsg('알림 등록에 실패했습니다.');
+    } catch (err) {
+      setMsg(err.response?.data?.message || '알림 등록에 실패했습니다.');
     }
   };
 
