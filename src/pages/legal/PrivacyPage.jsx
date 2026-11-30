@@ -1,12 +1,12 @@
 import styles from '../../styles/pages/LegalPage.module.css';
 
 // 이 문서는 서비스 코드에서 실제로 수집·전송하는 항목을 기준으로 쓴 초안이다.
-// 【 】 표시는 운영자가 채워야 하는 값이다. 수집 항목·위탁처가 바뀌면 이 문서도 함께 고친다.
+// 수집 항목·위탁처가 바뀌면 이 문서도 함께 고친다.
 export default function PrivacyPage() {
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>개인정보처리방침</h1>
-      <p className={styles.meta}>시행일: 【시행일】</p>
+      <p className={styles.meta}>시행일: 2026년 12월 1일</p>
       <p className={styles.notice}>
         주식 대시보드(이하 &quot;서비스&quot;)는 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고,
         관련 고충을 신속하게 처리하기 위해 다음과 같이 개인정보처리방침을 둡니다.
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
       </p>
 
       <h2>7. 개인정보 보호책임자</h2>
-      <p>이름: 【담당자 이름】 · 연락처: 【연락 이메일】</p>
+      <p>이름: 육주영 · 연락처: yjy6234000@gmail.com</p>
       <p>
         개인정보 침해에 대한 신고·상담은 개인정보침해신고센터(privacy.kisa.or.kr, 국번 없이 118),
         개인정보분쟁조정위원회(www.kopico.go.kr, 1833-6972)에 문의할 수 있습니다.

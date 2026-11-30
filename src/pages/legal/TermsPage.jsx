@@ -1,14 +1,13 @@
 import styles from '../../styles/pages/LegalPage.module.css';
 
-// 초안이다. 【 】 표시는 운영자가 채워야 하는 값이다.
 export default function TermsPage() {
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>이용약관</h1>
-      <p className={styles.meta}>시행일: 【시행일】</p>
+      <p className={styles.meta}>시행일: 2026년 12월 1일</p>
 
       <h2>제1조 (목적)</h2>
-      <p>이 약관은 【운영자】(이하 &quot;운영자&quot;)가 제공하는 주식 대시보드(이하 &quot;서비스&quot;)의 이용 조건과 절차, 운영자와 이용자의 권리·의무를 정합니다.</p>
+      <p>이 약관은 주식 대시보드 운영자 육주영(이하 &quot;운영자&quot;)가 제공하는 주식 대시보드(이하 &quot;서비스&quot;)의 이용 조건과 절차, 운영자와 이용자의 권리·의무를 정합니다.</p>
 
       <h2>제2조 (서비스 내용)</h2>
       <p>서비스는 공공데이터 등을 바탕으로 한 주식 시세 조회, 관심 종목, 포트폴리오 기록, 목표가 알림, 종목 토론방, AI 분석, 뉴스 검색 결과를 제공합니다.</p>
@@ -49,7 +48,7 @@ export default function TermsPage() {
       <p>운영자는 관련 법령을 어기지 않는 범위에서 약관을 바꿀 수 있으며, 바뀐 약관은 시행 7일 전(이용자에게 불리한 변경은 30일 전)부터 알립니다.</p>
 
       <h2>문의</h2>
-      <p>【연락 이메일】</p>
+      <p>yjy6234000@gmail.com</p>
     </main>
   );
 }
