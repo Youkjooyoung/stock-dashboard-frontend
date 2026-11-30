@@ -452,6 +452,13 @@
   margin: 0 0 6px;
 }
 
+/* AI 답변 아래: 사이트 시세를 반영했는지 */
+.dataNote {
+  margin: 4px 0 0 2px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
 .para:last-child {
   margin-bottom: 0;
 }

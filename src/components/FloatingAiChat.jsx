@@ -1,5 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import api from '../api/axiosInstance';
+import { QUERY_KEYS, fetchStockDetail, useStockPrices } from '../hooks/useQueries';
+import { buildChatPrompt, findMentionedStocks } from '../utils/chatPrompt';
+import { renderMarkdown } from '../utils/markdownLite';
 import styles from '../styles/components/FloatingAiChat.module.css';
 
 // 답변은 지금 동작과 맞춰 둔다(값은 백엔드 AuthService·UserMapper·StockScheduler 기준).
@@ -122,19 +126,6 @@ const FAQ_LIST = [
   },
 ];
 
-function renderText(text) {
-  return text.split('\n\n').map((para, i) => {
-    const lines = para.split('\n');
-    return (
-      <p key={i} className={styles.para}>
-        {lines.map((line, j) => (
-          <span key={j}>{line}{j < lines.length - 1 && <br />}</span>
-        ))}
-      </p>
-    );
-  });
-}
-
 export default function FloatingAiChat() {
   const [open,        setOpen]        = useState(false);
   const [mode,        setMode]        = useState('faq');
@@ -144,6 +135,8 @@ export default function FloatingAiChat() {
   const [aiMessages,  setAiMessages]  = useState([]);
   const [loading,     setLoading]     = useState(false);
   const bottomRef = useRef(null);
+  const queryClient = useQueryClient();
+  const { data: stocks = [] } = useStockPrices();
 
   const messages    = mode === 'faq' ? faqMessages : aiMessages;
   const setMessages = mode === 'faq' ? setFaqMessages : setAiMessages;
@@ -196,9 +189,21 @@ export default function FloatingAiChat() {
     setInput('');
     setLoading(true);
     try {
-      const prompt = userText;
+      // 질문에 나온 종목의 사이트 시세를 함께 보낸다. 시세를 못 받아도 질문은 보낸다.
+      const matches = await Promise.all(findMentionedStocks(userText, stocks).map(async stock => ({
+        stock,
+        history: await queryClient.fetchQuery({
+          queryKey: QUERY_KEYS.stockDetail(stock.srtnCd),
+          queryFn: () => fetchStockDetail(stock.srtnCd),
+          staleTime: 60 * 1000,
+        }).catch(() => []),
+      })));
+      const prompt = buildChatPrompt(userText, matches);
       const res = await api.post('/ai/analyze', { prompt }, { timeout: 60000 });
-      setMessages(prev => [...prev, { role: 'ai', text: res.data.analysis || '분석 결과를 가져오지 못했습니다.' }]);
+      const note = matches.length > 0
+        ? `사이트 시세 반영: ${matches.map(m => m.stock.itmsNm).join(', ')}`
+        : '사이트 시세에서 맞는 종목을 찾지 못해 일반 지식으로 답했습니다.';
+      setMessages(prev => [...prev, { role: 'ai', text: res.data.analysis || '분석 결과를 가져오지 못했습니다.', note }]);
     } catch (err) {
       // 사용량 제한(429) 같은 서버 안내 문구가 있으면 그대로 보여준다.
       const text = err.response?.data?.message || 'AI 분석 요청에 실패했습니다. 잠시 후 다시 시도해주세요.';
@@ -310,8 +315,9 @@ export default function FloatingAiChat() {
               <div key={i} className={`${styles.msg} ${msg.role === 'user' ? styles.userMsg : styles.aiMsg} ${msg.error ? styles.errorMsg : ''}`}>
                 {msg.role === 'ai' && <span className={styles.aiLabel}>✦ AI</span>}
                 <div className={styles.bubble}>
-                  {msg.role === 'ai' ? renderText(msg.text) : <p>{msg.text}</p>}
+                  {msg.role === 'ai' ? renderMarkdown(msg.text, styles.para) : <p>{msg.text}</p>}
                 </div>
+                {msg.note && <p className={styles.dataNote}>{msg.note}</p>}
               </div>
             ))}
 
