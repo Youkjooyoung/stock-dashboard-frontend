@@ -1,0 +1,40 @@
+import { tryRefresh } from './axiosInstance';
+import { getAccessToken, isExpiringSoon, setAccessToken } from './tokenStore';
+import useAuthStore from '../store/authStore';
+
+// 로그인했던 사용자인지(비밀이 아닌 표시). 토큰 자체는 메모리와 HttpOnly 쿠키에만 있다.
+const wasLoggedIn = () => !!localStorage.getItem('userEmail');
+
+/** 앱 시작 때 쿠키(리프레시 토큰)로 액세스 토큰을 다시 받는다. 실패하면 로그인 표시를 지운다(로그인 화면으로 감). */
+export async function restoreSession() {
+  if (!wasLoggedIn() || getAccessToken()) return;
+  try {
+    const token = await tryRefresh();
+    useAuthStore.setState({ token });
+  } catch {
+    ['userEmail', 'userId', 'userRole', 'kakaoNickname', 'provider'].forEach(k => localStorage.removeItem(k));
+    setAccessToken(null);
+    useAuthStore.setState({ token: null, user: null, role: 'USER' });
+  }
+}
+
+/** 웹소켓 재접속 직전: 액세스 토큰이 1분 안에 만료되면 먼저 갱신한다. */
+export async function ensureFreshAccessToken() {
+  if (!wasLoggedIn() || !isExpiringSoon(getAccessToken())) return;
+  try {
+    const token = await tryRefresh();
+    useAuthStore.setState({ token });
+  } catch {
+    /* 갱신 실패면 비로그인으로 접속한다(시세는 볼 수 있음). 다음 API 호출에서 로그인 화면으로 간다. */
+  }
+}
+
+// 다른 탭에서 로그아웃하면(userEmail 삭제) 이 탭의 메모리 토큰도 버리고 로그인 화면으로 간다.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'userEmail' && e.newValue === null && getAccessToken()) {
+      setAccessToken(null);
+      window.location.href = '/login';
+    }
+  });
+}

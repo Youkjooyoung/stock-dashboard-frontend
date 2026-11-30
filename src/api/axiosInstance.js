@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_BASE_URL } from '../config/env';
+import { getAccessToken, setAccessToken } from './tokenStore';
 
 const BASE = `${API_BASE_URL}/api`;
 
@@ -12,13 +13,13 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('accessToken');
+  const token = getAccessToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
 const clearAuthAndRedirect = () => {
-  localStorage.removeItem('accessToken');
+  setAccessToken(null);
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('userEmail');
   localStorage.removeItem('kakaoNickname');
@@ -39,21 +40,11 @@ const processQueue = (error, token = null) => {
   failedQueue = [];
 };
 
-const tryRefresh = async () => {
-  // 리프레시 토큰은 HttpOnly 쿠키라 자바스크립트가 보내지 않는다. 브라우저가 쿠키를 붙인다.
-  const accessBefore = localStorage.getItem('accessToken');
-  let res;
-  try {
-    res = await axios.post(`${BASE}/auth/refresh`, null, { withCredentials: true });
-  } catch (err) {
-    // 서버는 갱신할 때마다 리프레시 토큰을 바꾼다. 다른 탭이 먼저 갱신했으면 그 탭이 저장한 액세스 토큰을 쓴다.
-    const accessNow = localStorage.getItem('accessToken');
-    if (accessNow && accessNow !== accessBefore) return accessNow;
-    throw err;
-  }
-  const newToken = res.data.accessToken;
-  localStorage.setItem('accessToken', newToken);
-  return newToken;
+// 리프레시 토큰은 HttpOnly 쿠키라 브라우저가 붙인다. 여러 탭이 동시에 갱신해도 서버가 30초 유예로 받아 준다.
+export const tryRefresh = async () => {
+  const res = await axios.post(`${BASE}/auth/refresh`, null, { withCredentials: true });
+  setAccessToken(res.data.accessToken);
+  return res.data.accessToken;
 };
 // ─────────────────────────────────────────────────────────
 
@@ -62,7 +53,8 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     const status          = error.response?.status;
-    const hasToken        = !!localStorage.getItem('accessToken');
+    // 메모리 토큰이 없어도 로그인했던 사용자(userEmail)면 쿠키로 갱신을 시도한다.
+    const hasToken        = !!getAccessToken() || !!localStorage.getItem('userEmail');
 
     if (status === 403 && !hasToken) {
       return Promise.reject(error);

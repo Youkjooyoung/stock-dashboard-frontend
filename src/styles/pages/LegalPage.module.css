@@ -1,0 +1,51 @@
+.page {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+  color: var(--text-primary, #1a1a1a);
+  line-height: 1.75;
+}
+
+.title {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.meta {
+  color: var(--text-tertiary, #888);
+  font-size: 14px;
+  margin: 0 0 28px;
+}
+
+.notice {
+  background: var(--surface-2, #f5f5f5);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+.page h2 {
+  font-size: 18px;
+  margin: 28px 0 8px;
+}
+
+.page table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+.page th,
+.page td {
+  border: 1px solid var(--border, #e5e5e5);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.page th {
+  background: var(--surface-2, #f5f5f5);
+}
