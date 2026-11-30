@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { API_BASE_URL } from '../config/env';
+import api from '../api/axiosInstance';
 import { useToast } from '../hooks/useToast';
 import shared from '../styles/pages/AuthShared.module.css';
 import styles from '../styles/components/PhoneVerifyStep.toss.module.css';
@@ -31,11 +30,7 @@ export default function PhoneVerifyStep({ onCertified, onExistingFound }) {
             if (!rsp.success) { showToast('본인인증이 실패했습니다.', 'error'); return; }
 
             try {
-                const { data } = await axios.post(
-                    `${API_BASE_URL}/api/auth/certify`,
-                    { impUid: rsp.imp_uid },
-                    { withCredentials: true }
-                );
+                const { data } = await api.post('/auth/certify', { impUid: rsp.imp_uid });
                 if (data.existingMember === true && typeof onExistingFound === 'function') {
                     onExistingFound({
                         name: data.name,
