@@ -32,7 +32,7 @@ export default function OAuthCallbackPage() {
         setAuth(email, accessToken, userId || null, role || 'USER');
         localStorage.setItem('kakaoNickname', nickname || '');
         localStorage.setItem('provider', provider);
-        navigate('/'); // 관리자도 사이트로 들어오고, 관리자 페이지는 계정 메뉴에서 연다
+        navigate(role === 'ADMIN' ? '/admin' : '/'); // 관리자 전용 계정은 관리자 페이지로
       })
       .catch(() => navigate('/login'));
   }, [navigate, setAuth]);

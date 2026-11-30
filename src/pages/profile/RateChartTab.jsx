@@ -1,8 +1,10 @@
 import { Bar } from 'react-chartjs-2';
 import styles from '../../styles/pages/ProfilePage.module.css';
 import utils from '../../styles/inline-utils.module.css';
+import { upDownColors } from '../../utils/upDownColors';
 
 export default function RateChartTab({ watchlist }) {
+  const { up, down } = upDownColors();
   const rateList = watchlist.map(s => {
     const open  = s.mkp  || 0;
     const close = s.clpr || 0;
@@ -24,10 +26,10 @@ export default function RateChartTab({ watchlist }) {
                 label: '등락률 (%)',
                 data: rateList.map(s => s.rate),
                 backgroundColor: rateList.map(s =>
-                  s.rate > 0 ? 'rgba(226,76,75,0.75)' : s.rate < 0 ? 'rgba(59,122,217,0.75)' : 'rgba(142,142,147,0.5)'
+                  s.rate > 0 ? `${up}BF` : s.rate < 0 ? `${down}BF` : 'rgba(142,142,147,0.5)'
                 ),
                 borderColor: rateList.map(s =>
-                  s.rate > 0 ? '#E24C4B' : s.rate < 0 ? '#3B7AD9' : '#8E8E93'
+                  s.rate > 0 ? up : s.rate < 0 ? down : '#8E8E93'
                 ),
                 borderWidth: 1.5,
                 borderRadius: 4,

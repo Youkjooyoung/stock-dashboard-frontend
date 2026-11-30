@@ -2,12 +2,10 @@ import { useState, useRef, useEffect } from 'react';
 import useTweaks from '../hooks/useTweaks';
 import styles from '../styles/components/TweaksPanel.module.css';
 
-const DENSITY_LABEL  = { compact: '조밀', cozy: '기본', spacious: '여유' };
 const UP_LABEL       = { red: '빨강(한국)', green: '녹색(서구)' };
 
 export default function TweaksPanel() {
   const {
-    density, setDensity, DENSITIES,
     upColor, setUpColor, UP_COLORS,
   } = useTweaks();
 
@@ -28,20 +26,18 @@ export default function TweaksPanel() {
         type="button"
         className={styles.trigger}
         onClick={() => setOpen(p => !p)}
-        title="테마/밀도 조정"
-        aria-label="테마/밀도 조정">
+        title="상승색 설정"
+        aria-label="상승색 설정"
+        aria-expanded={open}>
         <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="8" cy="8" r="3" />
           <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" />
         </svg>
-        <span className={styles.label}>TWEAKS</span>
+        <span className={styles.label}>상승색</span>
       </button>
 
       {open && (
-        <div className={styles.panel} role="dialog" aria-label="테마 설정">
-          <Section label="밀도">
-            <Segment options={DENSITIES} value={density} onChange={setDensity} labels={DENSITY_LABEL} />
-          </Section>
+        <div className={styles.panel} role="dialog" aria-label="상승색 설정">
           <Section label="상승색">
             <Segment options={UP_COLORS} value={upColor} onChange={setUpColor} labels={UP_LABEL} />
           </Section>

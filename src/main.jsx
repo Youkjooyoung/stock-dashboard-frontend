@@ -7,6 +7,9 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { ToastContainer } from './components/Toast';
 import { restoreSession } from './api/session';
 
+// 상승색 설정은 헤더가 없는 화면(로그인·관리자)에서도 처음부터 적용한다.
+document.documentElement.setAttribute('data-up', localStorage.getItem('tweaks.up') === 'green' ? 'green' : 'red');
+
 if (!document.documentElement.getAttribute('data-theme')) {
   document.documentElement.setAttribute('data-theme', 'light');
 }

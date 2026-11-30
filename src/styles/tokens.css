@@ -300,3 +300,19 @@ input, select, textarea { font-family: inherit; }
   from { transform: translateY(4px); }
   to { transform: translateY(0); }
 }
+
+/* 상승색 설정: 녹색(서구) — 상승 녹색, 하락 빨강. data-theme 블록보다 뒤에 둬야 덮어쓴다. */
+[data-up='green'] {
+  --c-up: #0E8A4E;
+  --c-up-soft: rgba(14, 138, 78, 0.10);
+  --c-up-strong: #0B6E3E;
+  --c-down: #F9262A;
+  --c-down-soft: rgba(249, 38, 42, 0.10);
+  --c-down-strong: #D40C1A;
+}
+[data-theme='dark'][data-up='green'] {
+  --c-up: #3DD68C;
+  --c-up-soft: rgba(61, 214, 140, 0.14);
+  --c-down: #FF5A5F;
+  --c-down-soft: rgba(255, 90, 95, 0.14);
+}
