@@ -576,3 +576,36 @@
   color: var(--up);
   background: var(--up-bg);
 }
+
+/* 계정 메뉴(계정 설정·로그아웃) */
+.account-wrap { position: relative; }
+.account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 180px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+}
+.account-item {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  opacity: 1;
+  cursor: pointer;
+}
+.account-item:hover,
+.account-item[aria-current='page'] { background: var(--surface-hover); }

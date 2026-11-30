@@ -12,8 +12,9 @@ import styles from '../styles/components/Header.module.css';
 
 const NAV_ITEMS = [
   { label: '대시보드', path: '/' },
+  { label: '관심종목', path: '/watchlist' },
+  { label: '포트폴리오', path: '/portfolio' },
   { label: '종목 비교', path: '/compare' },
-  { label: '프로필', path: '/profile' },
 ];
 
 // 시세는 공공데이터 종가라 실시간이 아니다. 장 상태와 기준일을 그대로 보여 준다.
@@ -49,6 +50,8 @@ export default function Header() {
 
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const alertRef = useRef(null);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const accountRef = useRef(null);
   const [readAlerts, setReadAlerts] = useState(() => {
     try { return JSON.parse(localStorage.getItem('readAlerts') || '[]'); }
     catch { return []; }
@@ -61,6 +64,9 @@ export default function Header() {
     const handleClickOutside = (e) => {
       if (alertRef.current && !alertRef.current.contains(e.target)) {
         setIsAlertOpen(false);
+      }
+      if (accountRef.current && !accountRef.current.contains(e.target)) {
+        setIsAccountOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -243,16 +249,36 @@ export default function Header() {
               )}
             </div>
 
-            <div className="header-username">
-              {isKakao && <span className="provider-badge kakao">K</span>}
-              {isGoogle && <span className="provider-badge google">G</span>}
-              {!isKakao && !isGoogle && <span className={styles['provider-badge-fallback']} aria-hidden="true" />}
-              {displayName}
+            <div className={styles['account-wrap']} ref={accountRef}>
+              <button
+                type="button"
+                className="header-username"
+                onClick={() => setIsAccountOpen(p => !p)}
+                aria-expanded={isAccountOpen}
+                aria-controls="header-account-menu">
+                {isKakao && <span className="provider-badge kakao">K</span>}
+                {isGoogle && <span className="provider-badge google">G</span>}
+                {!isKakao && !isGoogle && <span className={styles['provider-badge-fallback']} aria-hidden="true" />}
+                {displayName}
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
+                  <path d={isAccountOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
+                </svg>
+              </button>
+              {isAccountOpen && (
+                <div id="header-account-menu" className={styles['account-menu']}>
+                  <button
+                    type="button"
+                    className={styles['account-item']}
+                    aria-current={location.pathname === '/profile' ? 'page' : undefined}
+                    onClick={() => { setIsAccountOpen(false); navigate('/profile'); }}>
+                    계정 설정
+                  </button>
+                  <button type="button" className={styles['account-item']} onClick={handleLogout}>
+                    로그아웃
+                  </button>
+                </div>
+              )}
             </div>
-
-            <button type="button" className="header-logout" onClick={handleLogout}>
-              로그아웃
-            </button>
 
             <button
               type="button"
@@ -281,6 +307,13 @@ export default function Header() {
               {item.label}
             </button>
           ))}
+          <button
+            type="button"
+            className={`${styles['mobile-nav-item']} ${location.pathname === '/profile' ? styles.active : ''}`}
+            aria-current={location.pathname === '/profile' ? 'page' : undefined}
+            onClick={() => handleNav('/profile')}>
+            계정 설정
+          </button>
           <hr className={styles['mobile-menu-divider']} />
           <div className={styles['mobile-menu-actions']}>
             <MarketStatus />

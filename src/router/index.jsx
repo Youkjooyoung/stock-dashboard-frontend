@@ -15,6 +15,8 @@ const ForgotPasswordPage   = lazy(() => import('../pages/ForgotPasswordPage'));
 const ResetPasswordPage    = lazy(() => import('../pages/ResetPasswordPage'));
 const AdminPage            = lazy(() => import('../pages/AdminPage'));
 const ComparePage          = lazy(() => import('../pages/ComparePage'));
+const WatchlistPage        = lazy(() => import('../pages/WatchlistPage'));
+const PortfolioPage        = lazy(() => import('../pages/PortfolioPage'));
 const ChangePasswordPage   = lazy(() => import('../pages/ChangePasswordPage'));
 const DocsPreviewPage      = lazy(() => import('../pages/DocsPreviewPage'));
 const NotFoundPage         = lazy(() => import('../pages/NotFoundPage'));
@@ -45,6 +47,16 @@ export default function AppRouter() {
                         <Route path="/" element={
                             <ErrorBoundary title="대시보드 오류" fallbackUrl="/">
                                 <DashboardPage />
+                            </ErrorBoundary>
+                        } />
+                        <Route path="/watchlist" element={
+                            <ErrorBoundary title="관심종목 오류" fallbackUrl="/watchlist">
+                                <WatchlistPage />
+                            </ErrorBoundary>
+                        } />
+                        <Route path="/portfolio" element={
+                            <ErrorBoundary title="포트폴리오 오류" fallbackUrl="/portfolio">
+                                <PortfolioPage />
                             </ErrorBoundary>
                         } />
                         <Route path="/compare" element={

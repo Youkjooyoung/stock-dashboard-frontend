@@ -1,0 +1,30 @@
+/* 관심종목·포트폴리오·계정 설정처럼 카드를 세로로 쌓는 페이지 */
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 28px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-1);
+  letter-spacing: -0.03em;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 640px) {
+  .page { padding: 20px 14px 40px; }
+  .card { padding: 18px 16px; }
+}
