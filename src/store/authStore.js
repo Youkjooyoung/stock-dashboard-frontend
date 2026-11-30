@@ -16,7 +16,8 @@ const useAuthStore = create((set) => ({
   logout: async () => {
     try {
       // 서버가 쿠키의 리프레시 토큰을 무효화하고 쿠키를 지운다.
-      await api.post('/auth/logout');
+      // 빈 JSON 본문: null 이면 폼 형식으로 나가 서버가 415 로 거부해 토큰이 무효화되지 않는다.
+      await api.post('/auth/logout', {});
     } catch (error) {
       console.error("로그아웃 API 에러:", error);
     } finally {

@@ -102,7 +102,7 @@ describe('authStore', () => {
 
 			await useAuthStore.getState().logout();
 
-			expect(api.post).toHaveBeenCalledWith('/auth/logout');
+			expect(api.post).toHaveBeenCalledWith('/auth/logout', {});
 			expect(localStorage.getItem('accessToken')).toBeNull();
 			expect(localStorage.getItem('refreshToken')).toBeNull();
 			expect(localStorage.getItem('userEmail')).toBeNull();

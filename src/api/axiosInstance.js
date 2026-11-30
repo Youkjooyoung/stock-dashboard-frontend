@@ -42,7 +42,8 @@ const processQueue = (error, token = null) => {
 
 // 리프레시 토큰은 HttpOnly 쿠키라 브라우저가 붙인다. 여러 탭이 동시에 갱신해도 서버가 30초 유예로 받아 준다.
 export const tryRefresh = async () => {
-  const res = await axios.post(`${BASE}/auth/refresh`, null, { withCredentials: true });
+  // 본문 없이(null) 보내면 axios 가 폼 형식 Content-Type 을 붙여 서버가 415 로 거부한다. 빈 JSON 을 보낸다.
+  const res = await axios.post(`${BASE}/auth/refresh`, {}, { withCredentials: true });
   setAccessToken(res.data.accessToken);
   return res.data.accessToken;
 };
