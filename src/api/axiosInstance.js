@@ -40,23 +40,19 @@ const processQueue = (error, token = null) => {
 };
 
 const tryRefresh = async () => {
-  const refreshToken = localStorage.getItem('refreshToken');
-  if (!refreshToken) throw new Error('no refresh token');
+  // 리프레시 토큰은 HttpOnly 쿠키라 자바스크립트가 보내지 않는다. 브라우저가 쿠키를 붙인다.
+  const accessBefore = localStorage.getItem('accessToken');
   let res;
   try {
-    res = await axios.post(
-      `${BASE}/auth/refresh`,
-      { refreshToken },
-      { withCredentials: true }
-    );
+    res = await axios.post(`${BASE}/auth/refresh`, null, { withCredentials: true });
   } catch (err) {
-    // 서버는 갱신할 때마다 리프레시 토큰을 바꾼다. 다른 탭이 먼저 바꿨으면 그 탭이 저장한 토큰을 쓴다.
-    if (localStorage.getItem('refreshToken') !== refreshToken) return localStorage.getItem('accessToken');
+    // 서버는 갱신할 때마다 리프레시 토큰을 바꾼다. 다른 탭이 먼저 갱신했으면 그 탭이 저장한 액세스 토큰을 쓴다.
+    const accessNow = localStorage.getItem('accessToken');
+    if (accessNow && accessNow !== accessBefore) return accessNow;
     throw err;
   }
   const newToken = res.data.accessToken;
   localStorage.setItem('accessToken', newToken);
-  if (res.data.refreshToken) localStorage.setItem('refreshToken', res.data.refreshToken);
   return newToken;
 };
 // ─────────────────────────────────────────────────────────

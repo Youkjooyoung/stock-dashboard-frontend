@@ -47,7 +47,6 @@ describe('authStore', () => {
 			useAuthStore.getState().setAuth(
 				'user@example.com',
 				'access-token-123',
-				'refresh-token-456',
 				42,
 				'USER'
 			);
@@ -58,7 +57,8 @@ describe('authStore', () => {
 			expect(state.role).toBe('USER');
 
 			expect(localStorage.getItem('accessToken')).toBe('access-token-123');
-			expect(localStorage.getItem('refreshToken')).toBe('refresh-token-456');
+			// [보안] 리프레시 토큰은 HttpOnly 쿠키로만 다룬다
+			expect(localStorage.getItem('refreshToken')).toBeNull();
 			expect(localStorage.getItem('userEmail')).toBe('user@example.com');
 			expect(localStorage.getItem('userId')).toBe('42');
 			expect(localStorage.getItem('userRole')).toBe('USER');
@@ -68,7 +68,6 @@ describe('authStore', () => {
 			useAuthStore.getState().setAuth(
 				'default@example.com',
 				'a',
-				'r',
 				1
 			);
 			expect(useAuthStore.getState().role).toBe('USER');
@@ -79,7 +78,6 @@ describe('authStore', () => {
 			useAuthStore.getState().setAuth(
 				'admin@example.com',
 				'a',
-				'r',
 				1,
 				'ADMIN'
 			);
@@ -88,20 +86,18 @@ describe('authStore', () => {
 		});
 
 		it('userId가 falsy(0, undefined)이면 localStorage에 userId를 쓰지 않는다', () => {
-			useAuthStore.getState().setAuth('x@y.com', 'a', 'r', 0, 'USER');
+			useAuthStore.getState().setAuth('x@y.com', 'a', 0, 'USER');
 			expect(localStorage.getItem('userId')).toBeNull();
 		});
 	});
 
 	describe('logout', () => {
-		it('refreshToken이 있으면 /auth/logout POST 호출 후 storage를 정리한다', async () => {
-			useAuthStore.getState().setAuth('u@ex.com', 'at', 'rt', 7, 'USER');
+		it('/auth/logout POST(쿠키는 브라우저가 붙임) 후 storage를 정리한다', async () => {
+			useAuthStore.getState().setAuth('u@ex.com', 'at', 7, 'USER');
 
 			await useAuthStore.getState().logout();
 
-			expect(api.post).toHaveBeenCalledWith('/auth/logout', {
-				refreshToken: 'rt',
-			});
+			expect(api.post).toHaveBeenCalledWith('/auth/logout');
 			expect(localStorage.getItem('accessToken')).toBeNull();
 			expect(localStorage.getItem('refreshToken')).toBeNull();
 			expect(localStorage.getItem('userEmail')).toBeNull();
@@ -114,12 +110,18 @@ describe('authStore', () => {
 			expect(state.role).toBe('USER');
 		});
 
-		it('refreshToken이 없으면 API를 호출하지 않고도 storage를 비운다', async () => {
+		it('[보안] 예전 버전이 localStorage 에 남긴 리프레시 토큰은 시작할 때 지운다', async () => {
+			localStorage.setItem('refreshToken', 'legacy');
+			vi.resetModules();
+			await import('./authStore');
+			expect(localStorage.getItem('refreshToken')).toBeNull();
+		});
+
+		it('로그아웃하면 상태를 비운다', async () => {
 			useAuthStore.setState({ token: 'at', user: 'u@x.com', role: 'USER' });
 
 			await useAuthStore.getState().logout();
 
-			expect(api.post).not.toHaveBeenCalled();
 			expect(useAuthStore.getState().token).toBeNull();
 			expect(useAuthStore.getState().user).toBeNull();
 		});
@@ -128,7 +130,7 @@ describe('authStore', () => {
 			api.post.mockRejectedValueOnce(new Error('network down'));
 			const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-			useAuthStore.getState().setAuth('x@y.com', 'at', 'rt', 1, 'USER');
+			useAuthStore.getState().setAuth('x@y.com', 'at', 1, 'USER');
 
 			await expect(useAuthStore.getState().logout()).resolves.toBeUndefined();
 
