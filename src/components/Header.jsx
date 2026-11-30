@@ -34,6 +34,7 @@ export default function Header() {
   const navigate  = useNavigate();
   const location  = useLocation();
   const { logout } = useAuthStore();
+  const isAdmin = useAuthStore(s => s.role) === 'ADMIN';
   const { showToast } = useToast();
   const [dark, setDark] = useDarkMode();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -266,6 +267,14 @@ export default function Header() {
               </button>
               {isAccountOpen && (
                 <div id="header-account-menu" className={styles['account-menu']}>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      className={styles['account-item']}
+                      onClick={() => { setIsAccountOpen(false); navigate('/admin'); }}>
+                      관리자 페이지
+                    </button>
+                  )}
                   <button
                     type="button"
                     className={styles['account-item']}
@@ -314,6 +323,11 @@ export default function Header() {
             onClick={() => handleNav('/profile')}>
             계정 설정
           </button>
+          {isAdmin && (
+            <button type="button" className={styles['mobile-nav-item']} onClick={() => handleNav('/admin')}>
+              관리자 페이지
+            </button>
+          )}
           <hr className={styles['mobile-menu-divider']} />
           <div className={styles['mobile-menu-actions']}>
             <MarketStatus />
