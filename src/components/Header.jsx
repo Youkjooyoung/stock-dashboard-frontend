@@ -259,7 +259,7 @@ export default function Header() {
                 {isKakao && <span className="provider-badge kakao">K</span>}
                 {isGoogle && <span className="provider-badge google">G</span>}
                 {!isKakao && !isGoogle && <span className={styles['provider-badge-fallback']} aria-hidden="true" />}
-                {displayName}
+                <span className="header-username-text">{displayName}</span>
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
                   <path d={isAccountOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
                 </svg>
