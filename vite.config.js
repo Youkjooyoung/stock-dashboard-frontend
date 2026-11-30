@@ -14,7 +14,7 @@ export function buildCsp(apiBaseUrl) {
   const ws = api.replace(/^http/, 'ws');
   return [
     "default-src 'self'",
-    "script-src 'self' https://cdn.iamport.kr https://t1.daumcdn.net",
+    "script-src 'self' https://cdn.iamport.kr https://t1.kakaocdn.net",
     "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
     "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
