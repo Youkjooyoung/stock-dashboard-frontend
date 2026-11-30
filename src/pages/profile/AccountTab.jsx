@@ -9,7 +9,7 @@ import section from '../../styles/pages/SectionPage.module.css';
 import utils from '../../styles/inline-utils.module.css';
 
 /** 계정 정보 탭: 계정 정보, 소셜 연동, 비밀번호 변경·회원 탈퇴(본인인증 포함). */
-export default function AccountTab({ email, socialLinks }) {
+export default function AccountTab({ email, socialLinks, section: active }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { logout } = useAuthStore();
@@ -151,6 +151,7 @@ export default function AccountTab({ email, socialLinks }) {
         </div>
       )}
 
+      {active === 'security' && (
       <section id="security" className={section.card}>
         <h2 className={section.cardTitle}>로그인 · 보안</h2>
         <div className={section.row}>
@@ -167,7 +168,9 @@ export default function AccountTab({ email, socialLinks }) {
           <button type="button" className={`${section.btn} ${section.btnPrimary}`} onClick={handleIdentityVerifyForPw}>비밀번호 변경</button>
         </div>
       </section>
+      )}
 
+      {active === 'social' && (
       <section id="social" className={section.card}>
         <h2 className={section.cardTitle}>소셜 계정 연동</h2>
         <p className={section.rowDesc}>연동하면 다음부터 카카오·구글로도 이 계정에 로그인할 수 있습니다.</p>
@@ -216,7 +219,9 @@ export default function AccountTab({ email, socialLinks }) {
             : <button type="button" className={section.btn} onClick={handleLinkGoogle}>연동하기</button>}
         </div>
       </section>
+      )}
 
+      {active === 'leave' && (
       <section id="leave" className={`${section.card} ${section.row}`}>
         <div>
           <h2 className={section.cardTitle}>회원 탈퇴</h2>
@@ -224,6 +229,7 @@ export default function AccountTab({ email, socialLinks }) {
         </div>
         <button type="button" className={`${section.btn} ${section.btnDanger}`} onClick={handleIdentityVerifyForDelete}>회원 탈퇴</button>
       </section>
+      )}
     </>
   );
 }

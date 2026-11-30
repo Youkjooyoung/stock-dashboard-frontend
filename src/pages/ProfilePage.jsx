@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useToast } from '../hooks/useToast';
 import { useWatchlist, useUserInfo, useSocialLinks, usePortfolio, useAlerts } from '../hooks/useQueries';
 import { uploadProfileImage } from '../api/profileApi';
@@ -9,10 +10,23 @@ import styles from '../styles/pages/ProfilePage.module.css';
 import section from '../styles/pages/SectionPage.module.css';
 import utils from '../styles/inline-utils.module.css';
 
+// 왼쪽 탭. 소셜 연동을 마치고 돌아오면(?linked / ?linkError) 결과가 보이게 소셜 탭을 연다.
+const SECTIONS = [
+  { id: 'profile',  label: '기본 정보' },
+  { id: 'security', label: '로그인 · 보안' },
+  { id: 'social',   label: '소셜 계정 연동' },
+  { id: 'leave',    label: '회원 탈퇴' },
+];
+
 /* ── 컴포넌트 ────────────────────────────────── */
 export default function ProfilePage() {
   const { showToast } = useToast();
   const fileRef = useRef(null);
+  const location = useLocation();
+  const [activeSection, setActiveSection] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    return params.has('linked') || params.has('linkError') ? 'social' : 'profile';
+  });
 
   /* ── React Query 데이터 ── */
   const { data: userInfo, refetch: refetchUserInfo }  = useUserInfo();
@@ -130,13 +144,19 @@ export default function ProfilePage() {
 
         <div className={section.settings}>
           <nav className={section.settingsNav} aria-label="설정 항목">
-            <a href="#profile">기본 정보</a>
-            <a href="#security">로그인 · 보안</a>
-            <a href="#social">소셜 계정 연동</a>
-            <a href="#leave">회원 탈퇴</a>
+            {SECTIONS.map(s => (
+              <button
+                key={s.id}
+                type="button"
+                aria-current={activeSection === s.id ? 'page' : undefined}
+                onClick={() => setActiveSection(s.id)}>
+                {s.label}
+              </button>
+            ))}
           </nav>
 
           <div className={section.settingsMain}>
+            {activeSection === 'profile' && (
             <section id="profile" className={section.card}>
               <h2 className={section.cardTitle}>기본 정보</h2>
               <div className={section.identity}>
@@ -161,8 +181,9 @@ export default function ProfilePage() {
                 <div><dt>목표가 알림</dt><dd>{alerts.length}개</dd></div>
               </dl>
             </section>
+            )}
 
-            <AccountTab email={email} socialLinks={socialLinks} />
+            <AccountTab email={email} socialLinks={socialLinks} section={activeSection} />
           </div>
         </div>
       </div>
