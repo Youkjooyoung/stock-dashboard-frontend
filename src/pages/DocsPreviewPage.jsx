@@ -37,7 +37,7 @@ export default function DocsPreviewPage() {
     if (mermaidDivs.length === 0) return;
 
     import('mermaid').then(({ default: mermaid }) => {
-      mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
+      mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'strict' });
       mermaidDivs.forEach((codeEl) => {
         const pre = codeEl.parentElement;
         const definition = codeEl.textContent;
