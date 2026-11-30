@@ -155,11 +155,12 @@ export default function Header() {
 
             <MarketStatus />
 
-            <TweaksPanel />
+            {/* 아주 좁은 화면에서는 햄버거 메뉴 안의 같은 버튼을 쓴다 */}
+            <span className="header-desktop-only"><TweaksPanel /></span>
 
             <button
               type="button"
-              className="header-pill"
+              className="header-pill header-desktop-only"
               onClick={() => setDark(d => !d)}
               title={dark ? '라이트 모드로 전환' : '다크 모드로 전환'}
               aria-label={dark ? '라이트 모드로 전환' : '다크 모드로 전환'}>
@@ -261,7 +262,7 @@ export default function Header() {
                 aria-controls="header-account-menu">
                 {isKakao && <span className="provider-badge kakao">K</span>}
                 {isGoogle && <span className="provider-badge google">G</span>}
-                {!isKakao && !isGoogle && <span className={styles['provider-badge-fallback']} aria-hidden="true" />}
+                {!isKakao && !isGoogle && <span className="provider-badge email" aria-hidden="true">{(displayName || '?').charAt(0).toUpperCase()}</span>}
                 <span className="header-username-text">{displayName}</span>
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
                   <path d={isAccountOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
