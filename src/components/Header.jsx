@@ -3,8 +3,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
 import useAlertStore from '../store/alertStore';
 import useDarkMode from '../hooks/useDarkMode';
-import { useAlerts, useDeleteAlert } from '../hooks/useQueries';
+import { useAlerts, useDeleteAlert, useStockPrices } from '../hooks/useQueries';
 import { useToast } from '../hooks/useToast';
+import { formatBasDt, isMarketOpen, latestBasDt } from '../utils/marketStatus';
 import TweaksPanel from './TweaksPanel';
 import LogoMark from './LogoMark';
 import styles from '../styles/components/Header.module.css';
@@ -15,7 +16,20 @@ const NAV_ITEMS = [
   { label: '프로필', path: '/profile' },
 ];
 
-export default function Header({ autoRefresh, onToggleRefresh }) {
+// 시세는 공공데이터 종가라 실시간이 아니다. 장 상태와 기준일을 그대로 보여 준다.
+function MarketStatus() {
+  const { data: stocks = [] } = useStockPrices();
+  const date = formatBasDt(latestBasDt(stocks));
+  if (!date) return null;
+  return (
+    <span className="header-pill header-status">
+      <span className="dot" aria-hidden="true" />
+      {isMarketOpen() ? '장 운영 중' : '장 마감'} · {date} 종가 기준
+    </span>
+  );
+}
+
+export default function Header() {
   const navigate  = useNavigate();
   const location  = useLocation();
   const { logout } = useAuthStore();
@@ -130,17 +144,7 @@ export default function Header({ autoRefresh, onToggleRefresh }) {
 
           <div className="header-user">
 
-            {onToggleRefresh && (
-              <button
-                type="button"
-                className={`header-pill ${autoRefresh ? 'live' : ''}`}
-                onClick={onToggleRefresh}
-                aria-pressed={autoRefresh}
-                title={autoRefresh ? '자동갱신 중지' : '자동갱신 시작'}>
-                <span className="dot" />
-                LIVE
-              </button>
-            )}
+            <MarketStatus />
 
             <TweaksPanel />
 
@@ -172,9 +176,9 @@ export default function Header({ autoRefresh, onToggleRefresh }) {
                 aria-label="알림"
                 aria-expanded={isAlertOpen}
                 aria-controls="header-alert-list">
-                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M3 6a5 5 0 0 1 10 0c0 3 1.5 4 1.5 4H1.5S3 9 3 6z"/>
-                  <path d="M6.5 13a1.5 1.5 0 0 0 3 0"/>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
                 </svg>
                 {badgeCount > 0 && (
                   <span className="badge">
@@ -279,16 +283,7 @@ export default function Header({ autoRefresh, onToggleRefresh }) {
           ))}
           <hr className={styles['mobile-menu-divider']} />
           <div className={styles['mobile-menu-actions']}>
-            {onToggleRefresh && (
-              <button
-                type="button"
-                className={`header-pill ${autoRefresh ? 'live' : ''}`}
-                onClick={onToggleRefresh}
-                aria-pressed={autoRefresh}>
-                <span className="dot" />
-                LIVE
-              </button>
-            )}
+            <MarketStatus />
             <button
               type="button"
               className="header-pill"

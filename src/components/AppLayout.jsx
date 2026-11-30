@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import FloatingAiChat from './FloatingAiChat';
 import Header from './Header';
@@ -6,20 +6,10 @@ import StockTicker from './StockTicker';
 import useAuthStore from '../store/authStore';
 
 export default function AppLayout() {
-  const [autoRefresh, setAutoRefresh] = useState(
-    () => localStorage.getItem('autoRefresh') === 'true'
-  );
   const { pathname } = useLocation();
   const mainRef = useRef(null);
 
   const token = useAuthStore(s => s.token);
-
-  const toggleRefresh = () => {
-    setAutoRefresh(p => {
-      localStorage.setItem('autoRefresh', String(!p));
-      return !p;
-    });
-  };
 
   useEffect(() => {
     mainRef.current?.focus({ preventScroll: true });
@@ -30,7 +20,7 @@ export default function AppLayout() {
   return (
     <>
       <a className="skip-link" href="#main-content">본문 바로가기</a>
-      <Header autoRefresh={autoRefresh} onToggleRefresh={toggleRefresh} />
+      <Header />
       <StockTicker />
       <main
         id="main-content"
@@ -39,7 +29,7 @@ export default function AppLayout() {
         className="route-fade"
         tabIndex={-1}
       >
-        <Outlet context={{ autoRefresh, setAutoRefresh }} />
+        <Outlet />
       </main>
       <FloatingAiChat />
     </>

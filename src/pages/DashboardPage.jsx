@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../hooks/useToast';
 import { toYYYYMMDD } from '../utils/dateUtils';
@@ -27,7 +27,6 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointEleme
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const { autoRefresh } = useOutletContext();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const role = useAuthStore(s => s.role);
@@ -38,7 +37,6 @@ export default function DashboardPage() {
   const [modal, setModal]           = useState(null);
   const [bulkOpen,   setBulkOpen]   = useState(false);
   const [bulkStatus, setBulkStatus] = useState(null); // null | { status, current, total }
-  const intervalRef    = useRef(null);
   const bulkPollRef    = useRef(null);
   const userId = localStorage.getItem('userId');
 
@@ -61,16 +59,6 @@ export default function DashboardPage() {
   }), [queryClient]);
 
   useStomp('/topic/prices', priceSocketOptions);
-
-  // ?�동갱신 ?�터�?(WebSocket 미연�????�백)
-  useEffect(() => {
-    if (autoRefresh) {
-      intervalRef.current = setInterval(() => refetchStocks(), 30000);
-    } else {
-      clearInterval(intervalRef.current);
-    }
-    return () => clearInterval(intervalRef.current);
-  }, [autoRefresh, refetchStocks]);
 
   const toggleWatchlist = async (itemId) => {
     const isWatched = watchlist.includes(itemId);

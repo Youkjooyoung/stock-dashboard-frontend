@@ -49,7 +49,7 @@ function buildOptions({ isPercent = false, signed = false, dark = false } = {}) 
         cornerRadius: 6,
         displayColors: false,
         titleFont: { size: 12, weight: '600' },
-        bodyFont: { size: 12, family: "'JetBrains Mono', ui-monospace, Consolas, monospace" },
+        bodyFont: { size: 12, family: "'D2Coding', ui-monospace, Consolas, monospace" },
         callbacks: {
           label: ctx => {
             const v = ctx.raw;
@@ -82,7 +82,7 @@ function buildOptions({ isPercent = false, signed = false, dark = false } = {}) 
         grid: { color: gridLine, drawTicks: false },
         border: { display: false },
         ticks: {
-          font: { size: 10, family: "'JetBrains Mono', ui-monospace, Consolas, monospace" },
+          font: { size: 10, family: "'D2Coding', ui-monospace, Consolas, monospace" },
           color: tickValue,
           padding: 8,
           maxRotation: 0,
