@@ -45,15 +45,26 @@
   position: sticky;
   top: 16px;
 }
-.settingsNav a {
-  padding: 12px 14px;
+.settingsNav button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
   font-size: 15px;
   font-weight: 600;
-  color: var(--text-2);
-  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
 }
-.settingsNav a:hover { background: var(--surface); color: var(--text-1); }
+.settingsNav button:hover { background: var(--surface); color: var(--text-1); }
+.settingsNav button[aria-current='page'] {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text-1);
+  font-weight: 700;
+}
 .settingsMain {
   flex: 999 1 560px;
   min-width: 0;
