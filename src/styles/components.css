@@ -156,6 +156,16 @@
 }
 .provider-badge.google { background: #4285F4; }
 .provider-badge.kakao { background: #FEE500; color: #191F28; }
+.provider-badge.email { background: var(--bm-mint-hover); }
+
+/* 좁은 화면: 탭은 햄버거 메뉴로 옮긴다. (Header.module.css 의 같은 규칙은 모듈 클래스라 전역 .header-subnav 에 닿지 않았다) */
+@media (max-width: 860px) {
+  .header-subnav { display: none; }
+  .header-inner { gap: 10px; padding: 12px 16px; }
+}
+@media (max-width: 560px) {
+  .header-desktop-only { display: none !important; }
+}
 
 .header-logout {
   background: transparent;
