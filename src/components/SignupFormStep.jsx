@@ -1,12 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { API_BASE_URL } from '../config/env';
+import api from '../api/axiosInstance';
 import AddressSearch from './AddressSearch';
 import { useToast } from '../hooks/useToast';
 import styles from '../styles/components/SignupFormStep.toss.module.css';
-
-const API = `${API_BASE_URL}/api/auth`;
 
 const STRENGTH_LABELS = ['', '약함', '보통', '강함', '매우 강함'];
 
@@ -117,7 +114,7 @@ export default function SignupFormStep({ certInfo, onComplete }) {
             return;
         }
         try {
-            const { data } = await axios.post(`${API}/check-email`, { email: form.email });
+            const { data } = await api.post('/auth/check-email', { email: form.email });
             setEmailChecked(true);
             setEmailExists(data.exists);
             if (data.exists) setErrors(prev => ({ ...prev, email: '이미 사용 중인 이메일입니다.' }));
@@ -151,9 +148,9 @@ export default function SignupFormStep({ certInfo, onComplete }) {
 
         setLoading(true);
         try {
-            const { data: deletedCheck } = await axios.post(`${API}/check-deleted`, {
+            const { data: deletedCheck } = await api.post('/auth/check-deleted', {
                 email: form.email
-            }, { withCredentials: true });
+            });
 
             if (deletedCheck.deleted && deletedCheck.recoverable) {
                 setLoading(false);
@@ -161,7 +158,7 @@ export default function SignupFormStep({ certInfo, onComplete }) {
                 return;
             }
 
-            await axios.post(`${API}/signup`, {
+            await api.post('/auth/signup', {
                 email:         form.email,
                 password:      form.password,
                 name:          certInfo.name,
@@ -170,7 +167,7 @@ export default function SignupFormStep({ certInfo, onComplete }) {
                 address:       form.address,
                 addressDetail: form.addressDetail,
                 impUid:        certInfo.impUid,
-            }, { withCredentials: true });
+            });
             onComplete(form.email);
         } catch (err) {
             showToast(err.response?.data?.message || '회원가입 중 오류가 발생했습니다.', 'error');
@@ -183,11 +180,11 @@ export default function SignupFormStep({ certInfo, onComplete }) {
         setRecoverLoading(true);
         setRecoverMsg('');
         try {
-            const { data } = await axios.post(`${API}/recover-account`, {
+            const { data } = await api.post('/auth/recover-account', {
                 email: form.email,
                 name: certInfo.name,
                 phone: certInfo.phone,
-            }, { withCredentials: true });
+            });
             setRecoverMsg(data.message);
         } catch (err) {
             setRecoverMsg(err.response?.data?.message || '계정 복구에 실패했습니다.');
