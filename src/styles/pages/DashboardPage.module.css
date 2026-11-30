@@ -1,146 +1,15 @@
 /* ===================================================================
    DashboardPage v2 — Light-first Bloomberg
    - max-width + 24px gutter, 모바일은 12px
-   - bulk-bar: ADMIN 전용 pill (그림자 제거, Quiet Rule)
    - mid-row: 1fr + 340px 뉴스 스티키
    =================================================================== */
 
 /* === ADMIN 전체 과거 데이터 수집 바 === */
-.bulk-bar {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 10px 24px 0;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.bulk-wrap {
-  position: relative;
-}
-
-.btn-bulk {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  height: 28px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  background: var(--surface-2);
-  color: var(--text-2);
-  cursor: pointer;
-  transition: border-color var(--transition), color var(--transition);
-}
-
-.btn-bulk:hover {
-  border-color: var(--border-strong);
-  color: var(--text-1);
-}
-
-.bulk-dropdown {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  z-index: 50;
-  min-width: 220px;
-  overflow: hidden;
-  animation: slideDown 0.18s cubic-bezier(0.4, 0, 0.2, 1);
-  transform-origin: top right;
-}
 
 @keyframes slideDown {
   from { opacity: 0; transform: translateY(-6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-
-.bulk-dropdown-title {
-  padding: 10px 14px 6px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--text-3);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  border-bottom: 1px solid var(--border);
-}
-
-.bulk-option {
-  display: block;
-  width: 100%;
-  padding: 10px 14px;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-  font-weight: 500;
-  text-align: left;
-  border: none;
-  background: transparent;
-  color: var(--text-1);
-  cursor: pointer;
-  transition: background var(--transition);
-  letter-spacing: 0.02em;
-}
-
-.bulk-option:hover {
-  background: var(--surface-hover);
-}
-
-.bulk-option-skip {
-  color: var(--warning);
-}
-
-.bulk-progress {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-1);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  padding: 5px 12px;
-  height: 28px;
-  letter-spacing: 0.02em;
-}
-
-.bulk-done {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--up);
-  background: var(--up-bg);
-  border: 1px solid var(--up);
-  border-radius: var(--radius-full);
-  padding: 5px 12px;
-  height: 28px;
-  letter-spacing: 0.02em;
-}
-
-.bulk-close {
-  margin-left: 4px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--text-3);
-  font-size: 13px;
-  padding: 0 2px;
-  line-height: 1;
-}
-
-.bulk-close:hover { color: var(--text-1); }
 
 /* === 메인 === */
 .dashboard-main {
@@ -256,14 +125,14 @@
   .dashboard-mid-row { grid-template-columns: 1fr; }
   .dashboard-news-sticky { position: static; }
   .dashboard-main { padding: 14px 16px 36px; }
-  .bulk-bar { padding: 10px 16px 0; }
+  
 }
 
 @media (max-width: 600px) {
   .dashboard-main { padding: 12px 12px 28px; }
   .dashboard-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
-  .bulk-bar { padding: 10px 12px 0; justify-content: stretch; }
-  .btn-bulk { flex: 1; justify-content: center; }
+  
+  
 }
 
 @media (prefers-reduced-motion: reduce) {
