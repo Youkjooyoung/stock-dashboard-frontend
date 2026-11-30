@@ -206,8 +206,13 @@ export default function AdminPage() {
     const handleRoleToggle = async (userId, currentRole) => {
         const next = currentRole === 'ADMIN' ? 'USER' : 'ADMIN';
         if (!window.confirm(`권한을 ${next}로 변경하시겠습니까?`)) return;
-        await api.post(`/admin/users/${userId}/role`);
-        fetchUsers();
+        try {
+            await api.post(`/admin/users/${userId}/role`);
+            fetchUsers();
+        } catch (err) {
+            // 자기 자신·마지막 관리자는 서버가 거부한다.
+            window.alert(err.response?.data?.message || '권한 변경에 실패했습니다.');
+        }
     };
 
     const handleLogout = async () => {

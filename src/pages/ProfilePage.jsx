@@ -164,7 +164,7 @@ export default function ProfilePage() {
               </div>
               <div className={styles['profile-avatar-edit-btn']}>✏</div>
             </div>
-            <input ref={fileRef} type="file" accept="image/*" className={utils['hidden-input']} onChange={handleAvatarChange} />
+            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className={utils['hidden-input']} onChange={handleAvatarChange} />
 
             <div className={styles['profile-meta']}>
               <div className={styles['profile-nickname-row']}>
