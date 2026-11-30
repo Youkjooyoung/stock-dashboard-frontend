@@ -15,8 +15,8 @@ export function buildCsp(apiBaseUrl) {
   return [
     "default-src 'self'",
     "script-src 'self' https://cdn.iamport.kr https://t1.kakaocdn.net",
-    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
-    "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+    "font-src 'self' data: https://cdn.jsdelivr.net",
     "img-src 'self' data: blob: https:",
     `connect-src 'self' ${api} ${ws} https://*.iamport.kr`,
     "frame-src 'self' https://*.iamport.kr https://*.portone.io https://postcode.map.kakao.com",

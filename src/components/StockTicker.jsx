@@ -1,4 +1,5 @@
 import { useStockPrices } from '../hooks/useQueries';
+import { formatBasDt, latestBasDt } from '../utils/marketStatus';
 
 export default function StockTicker() {
   const { data: stocks = [] } = useStockPrices();
@@ -19,7 +20,7 @@ export default function StockTicker() {
 
   return (
     <div className="ticker">
-      <div className="ticker-label">LIVE</div>
+      <div className="ticker-label">{formatBasDt(latestBasDt(stocks))} 종가</div>
       <div className="ticker-track-wrap">
         <div className="ticker-track">
           {items.map((s, i) => {
