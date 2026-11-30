@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useToast } from '../hooks/useToast';
-import { useNavigate } from 'react-router-dom';
-import { useWatchlist, useUserInfo, useSocialLinks } from '../hooks/useQueries';
+import { useWatchlist, useUserInfo, useSocialLinks, usePortfolio, useAlerts } from '../hooks/useQueries';
 import { uploadProfileImage } from '../api/profileApi';
 import { formatShortDate } from '../utils/dateUtils';
 import NicknameModal from './profile/NicknameModal';
@@ -12,7 +11,6 @@ import utils from '../styles/inline-utils.module.css';
 
 /* ── 컴포넌트 ────────────────────────────────── */
 export default function ProfilePage() {
-  const navigate = useNavigate();
   const { showToast } = useToast();
   const fileRef = useRef(null);
 
@@ -20,6 +18,8 @@ export default function ProfilePage() {
   const { data: userInfo, refetch: refetchUserInfo }  = useUserInfo();
   const { data: socialLinks = [] }  = useSocialLinks();
   const { data: watchlistIds = [] } = useWatchlist();
+  const { data: portfolio = [] }    = usePortfolio();
+  const { data: alerts = [] }       = useAlerts();
 
   const email = userInfo?.email || localStorage.getItem('userEmail') || '';
 
@@ -31,7 +31,6 @@ export default function ProfilePage() {
   const currentProvider = provider;
   const loginMethod = currentProvider === 'google' ? 'Google' : currentProvider === 'kakao' ? '카카오' : '이메일';
   const roleLabel   = isSocial ? '소셜 회원' : '일반 회원';
-  const roleClass   = isSocial ? 'google' : 'normal';
 
   const [nickname, setNickname]   = useState('');
   const [avatar, setAvatar]       = useState(localStorage.getItem('userAvatar') || '');
@@ -94,7 +93,7 @@ export default function ProfilePage() {
 
   return (
     <div>
-      <div className={styles['profile-page']}>
+      <div className={section.page}>
 
         {/* ── 아바타 미리보기 모달 ── */}
         {avatarModalOpen && (
@@ -127,54 +126,45 @@ export default function ProfilePage() {
           <NicknameModal onClose={() => setNickModalOpen(false)} onChanged={handleNicknameChanged} />
         )}
 
-        {/* 페이지 헤더 */}
-        <div className={styles['profile-page-header']}>
-          <button className={styles['btn-back']} onClick={() => navigate('/')}>← 대시보드</button>
-          <h2 className={styles['profile-page-title']}>계정 설정</h2>
-        </div>
+        <h1 className={section.title}>계정 설정</h1>
 
-        {/* 프로필 상단 카드 */}
-        <div className={styles['profile-top-card']}>
-          <div className={styles['profile-info-row']}>
-            <div className={styles['profile-avatar-wrap']} onClick={() => fileRef.current?.click()}>
-              <div className={`${styles['profile-avatar']} ${avatarClass ? styles[avatarClass] : ''}`}>
-                {avatar
-                  ? <img src={avatar} alt="avatar" />
-                  : (currentProvider === 'google' ? 'G' : currentProvider === 'kakao' ? 'K' : displayName.charAt(0).toUpperCase())}
+        <div className={section.settings}>
+          <nav className={section.settingsNav} aria-label="설정 항목">
+            <a href="#profile">기본 정보</a>
+            <a href="#security">로그인 · 보안</a>
+            <a href="#social">소셜 계정 연동</a>
+            <a href="#leave">회원 탈퇴</a>
+          </nav>
+
+          <div className={section.settingsMain}>
+            <section id="profile" className={section.card}>
+              <h2 className={section.cardTitle}>기본 정보</h2>
+              <div className={section.identity}>
+                <button type="button" className={styles['profile-avatar-wrap']} onClick={() => fileRef.current?.click()} aria-label="프로필 사진 변경">
+                  <div className={`${styles['profile-avatar']} ${avatarClass ? styles[avatarClass] : ''}`}>
+                    {avatar
+                      ? <img src={avatar} alt="" />
+                      : (currentProvider === 'google' ? 'G' : currentProvider === 'kakao' ? 'K' : displayName.charAt(0).toUpperCase())}
+                  </div>
+                  <span className={styles['profile-avatar-edit-btn']} aria-hidden="true">✏</span>
+                </button>
+                <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className={utils['hidden-input']} onChange={handleAvatarChange} />
+                <div className={section.identityText}>
+                  <p className={section.identityName}>{displayName}</p>
+                  <p className={section.rowDesc}>{loginMethod} 로그인 · {formatShortDate(joinDate)} 가입 · {roleLabel}</p>
+                </div>
+                <button type="button" className={section.btn} onClick={() => setNickModalOpen(true)}>닉네임 변경</button>
               </div>
-              <div className={styles['profile-avatar-edit-btn']}>✏</div>
-            </div>
-            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className={utils['hidden-input']} onChange={handleAvatarChange} />
+              <dl className={section.stats}>
+                <div><dt>관심종목</dt><dd>{watchCount}개</dd></div>
+                <div><dt>포트폴리오 종목</dt><dd>{portfolio.length}개</dd></div>
+                <div><dt>목표가 알림</dt><dd>{alerts.length}개</dd></div>
+              </dl>
+            </section>
 
-            <div className={styles['profile-meta']}>
-              <div className={styles['profile-nickname-row']}>
-                <span className={styles['profile-nickname-display']}>{displayName}</span>
-                <button className={styles['btn-nickname-change']} onClick={() => setNickModalOpen(true)}>변경하기</button>
-              </div>
-              <span className={`${styles['role-badge']} ${styles[roleClass]}`}>{roleLabel}</span>
-            </div>
+            <AccountTab email={email} socialLinks={socialLinks} />
           </div>
         </div>
-
-        {/* 통계 카드 */}
-        <div className={styles['profile-stats']}>
-          <div className={styles['profile-stat-card']}>
-            <div className={styles['profile-stat-value']}>{watchCount}</div>
-            <div className={styles['profile-stat-label']}>즐겨찾기 종목</div>
-          </div>
-          <div className={styles['profile-stat-card']}>
-            <div className={styles['profile-stat-value']}>{loginMethod}</div>
-            <div className={styles['profile-stat-label']}>로그인 방식</div>
-          </div>
-          <div className={styles['profile-stat-card']}>
-            <div className={`${styles['profile-stat-value']} ${styles['profile-stat-value--date']}`}>{formatShortDate(joinDate)}</div>
-            <div className={styles['profile-stat-label']}>가입일</div>
-          </div>
-        </div>
-
-        <section className={section.card}>
-          <AccountTab email={email} isSocial={isSocial} socialLinks={socialLinks} />
-        </section>
       </div>
     </div>
   );
