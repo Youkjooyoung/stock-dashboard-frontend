@@ -9,6 +9,7 @@ import AiAnalysis from './AiAnalysis';
 import CandlestickChart from './CandlestickChart';
 import AnimatedNumber, { formatters } from './AnimatedNumber';
 import { useStockDetail, useStockNews, useCollectTickerHistory } from '../hooks/useQueries';
+import useAuthStore from '../store/authStore';
 import { SkeletonChart, SkeletonNews } from './StockModalSkeleton';
 import { toYYYYMMDD, formatNewsDate } from '../utils/dateUtils';
 import styles from '../styles/components/StockModal.module.css';
@@ -131,19 +132,21 @@ export default function StockModal({ stock, onClose }) {
 
   const collectMutation = useCollectTickerHistory(stock?.srtnCd);
 
-  // 차트를 처음 열었는데 1년치가 안 되면 공공데이터에서 1년치를 자동으로 모은다(종목마다 한 번).
+  // 과거 시세 수집은 공공데이터 호출 한도를 쓰므로 서버가 관리자에게만 허용한다.
+  // 관리자가 차트를 처음 열었는데 1년치가 안 되면 1년치를 자동으로 모은다(종목마다 한 번).
+  const isAdmin = useAuthStore(s => s.role) === 'ADMIN';
   const autoCollected = useRef(new Set());
   const ticker = stock?.srtnCd;
   const { mutate: collect } = collectMutation;
   useEffect(() => {
-    if (activeTab !== 'chart' || chartLoading || !ticker) return;
+    if (!isAdmin || activeTab !== 'chart' || chartLoading || !ticker) return;
     if (detailData.length >= AUTO_COLLECT_MIN_DAYS || autoCollected.current.has(ticker)) return;
     autoCollected.current.add(ticker);
     const end = new Date();
     const start = new Date();
     start.setFullYear(start.getFullYear() - 1);
     collect({ startDate: toYYYYMMDD(start), endDate: toYYYYMMDD(end) });
-  }, [activeTab, chartLoading, ticker, detailData.length, collect]);
+  }, [isAdmin, activeTab, chartLoading, ticker, detailData.length, collect]);
 
   function handleCollect(months) {
     const end = new Date();
@@ -276,34 +279,36 @@ export default function StockModal({ stock, onClose }) {
                     <span className={styles['modal-data-count']}>({detailData.length}일)</span>
                   </div>
                   <div className={styles['modal-chart-controls']}>
-                    <div className={styles['collect-wrap']}>
-                      <button
-                        className={styles['btn-collect']}
-                        onClick={() => setCollectOpen(v => !v)}
-                        disabled={collectMutation.isPending}>
-                        <IconDownload />
-                        {collectMutation.isPending ? '수집 중' : '과거 데이터'}
-                      </button>
-                      <AnimatePresence>
-                        {collectOpen && (
-                          <motion.div
-                            className={styles['collect-dropdown']}
-                            initial={{ opacity: 0, y: -4 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -4 }}
-                            transition={{ duration: 0.12 }}>
-                            {COLLECT_RANGES.map(r => (
-                              <button
-                                key={r.label}
-                                className={styles['collect-option']}
-                                onClick={() => handleCollect(r.months)}>
-                                {r.label}
-                              </button>
-                            ))}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
+                    {isAdmin && (
+                        <div className={styles['collect-wrap']}>
+                        <button
+                          className={styles['btn-collect']}
+                          onClick={() => setCollectOpen(v => !v)}
+                          disabled={collectMutation.isPending}>
+                          <IconDownload />
+                          {collectMutation.isPending ? '수집 중' : '과거 데이터'}
+                        </button>
+                        <AnimatePresence>
+                          {collectOpen && (
+                            <motion.div
+                              className={styles['collect-dropdown']}
+                              initial={{ opacity: 0, y: -4 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -4 }}
+                              transition={{ duration: 0.12 }}>
+                              {COLLECT_RANGES.map(r => (
+                                <button
+                                  key={r.label}
+                                  className={styles['collect-option']}
+                                  onClick={() => handleCollect(r.months)}>
+                                  {r.label}
+                                </button>
+                              ))}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    )}
 
                     <div className={styles['modal-chart-tab-group']} ref={tabGroupRef}>
                       {PERIODS.map((p) => (
