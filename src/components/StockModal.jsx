@@ -61,6 +61,7 @@ const chartOptions = {
 };
 
 const PERIODS = ['일', '주', '월'];
+const AUTO_COLLECT_MIN_DAYS = 200; // 1년 영업일(약 245일)보다 적으면 자동 수집
 const COLLECT_RANGES = [
   { label: '1년',  months: 12 },
   { label: '3년',  months: 36 },
@@ -129,6 +130,20 @@ export default function StockModal({ stock, onClose }) {
   }, [stock?.srtnCd, activeTab]);
 
   const collectMutation = useCollectTickerHistory(stock?.srtnCd);
+
+  // 차트를 처음 열었는데 1년치가 안 되면 공공데이터에서 1년치를 자동으로 모은다(종목마다 한 번).
+  const autoCollected = useRef(new Set());
+  const ticker = stock?.srtnCd;
+  const { mutate: collect } = collectMutation;
+  useEffect(() => {
+    if (activeTab !== 'chart' || chartLoading || !ticker) return;
+    if (detailData.length >= AUTO_COLLECT_MIN_DAYS || autoCollected.current.has(ticker)) return;
+    autoCollected.current.add(ticker);
+    const end = new Date();
+    const start = new Date();
+    start.setFullYear(start.getFullYear() - 1);
+    collect({ startDate: toYYYYMMDD(start), endDate: toYYYYMMDD(end) });
+  }, [activeTab, chartLoading, ticker, detailData.length, collect]);
 
   function handleCollect(months) {
     const end = new Date();
@@ -321,7 +336,7 @@ export default function StockModal({ stock, onClose }) {
                     <SkeletonChart />
                   ) : detailData.length > 0 ? (
                     chartType === 'candle' ? (
-                      <CandlestickChart data={detailData} period={period} height={320} />
+                      <CandlestickChart data={detailData} period={period} height={420} />
                     ) : (
                       <Line
                         data={{
