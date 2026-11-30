@@ -24,6 +24,7 @@ const clearAuthAndRedirect = () => {
   localStorage.removeItem('kakaoNickname');
   localStorage.removeItem('provider');
   localStorage.removeItem('userId');
+  localStorage.removeItem('userRole');
   window.location.href = '/login';
 };
 
@@ -41,13 +42,21 @@ const processQueue = (error, token = null) => {
 const tryRefresh = async () => {
   const refreshToken = localStorage.getItem('refreshToken');
   if (!refreshToken) throw new Error('no refresh token');
-  const res = await axios.post(
-    `${BASE}/auth/refresh`,
-    { refreshToken },
-    { withCredentials: true }
-  );
+  let res;
+  try {
+    res = await axios.post(
+      `${BASE}/auth/refresh`,
+      { refreshToken },
+      { withCredentials: true }
+    );
+  } catch (err) {
+    // 서버는 갱신할 때마다 리프레시 토큰을 바꾼다. 다른 탭이 먼저 바꿨으면 그 탭이 저장한 토큰을 쓴다.
+    if (localStorage.getItem('refreshToken') !== refreshToken) return localStorage.getItem('accessToken');
+    throw err;
+  }
   const newToken = res.data.accessToken;
   localStorage.setItem('accessToken', newToken);
+  if (res.data.refreshToken) localStorage.setItem('refreshToken', res.data.refreshToken);
   return newToken;
 };
 // ─────────────────────────────────────────────────────────

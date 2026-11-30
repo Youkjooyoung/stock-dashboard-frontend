@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import api from '../api/axiosInstance';
 import useAuthStore from '../store/authStore';
 import { API_BASE_URL } from '../config/env';
+import { createOAuthState } from '../utils/oauthState';
 import styles from '../styles/pages/LoginPage.toss.module.css';
 
 export default function LoginPage() {
@@ -27,11 +28,11 @@ export default function LoginPage() {
   }, []);
 
   const handleGoogleLogin = () => {
-    window.location.href = `${API_BASE_URL}/api/auth/google/login`;
+    window.location.href = `${API_BASE_URL}/api/auth/google/login?state=${createOAuthState()}`;
   };
 
   const handleKakaoLogin = () => {
-    window.location.href = `${API_BASE_URL}/api/auth/kakao/login`;
+    window.location.href = `${API_BASE_URL}/api/auth/kakao/login?state=${createOAuthState()}`;
   };
 
   const handleLogin = async () => {

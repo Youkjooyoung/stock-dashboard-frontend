@@ -180,10 +180,10 @@ export default function SignupFormStep({ certInfo, onComplete }) {
         setRecoverLoading(true);
         setRecoverMsg('');
         try {
+            // 서버가 본인인증 결과(impUid)로 이름·전화번호를 직접 확인한다.
             const { data } = await api.post('/auth/recover-account', {
                 email: form.email,
-                name: certInfo.name,
-                phone: certInfo.phone,
+                impUid: certInfo.impUid,
             });
             setRecoverMsg(data.message);
         } catch (err) {

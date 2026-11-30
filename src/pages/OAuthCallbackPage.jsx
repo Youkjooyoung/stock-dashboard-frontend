@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
 import api from '../api/axiosInstance';
+import { consumeOAuthState } from '../utils/oauthState';
 
 export default function OAuthCallbackPage() {
   const navigate = useNavigate();
@@ -12,39 +13,28 @@ export default function OAuthCallbackPage() {
     if (isRequestSent.current) return;
     isRequestSent.current = true;
 
-    const hash   = window.location.hash.slice(1);
-    const query  = window.location.search.slice(1);
-    const params = new URLSearchParams(hash || query);
+    const params = new URLSearchParams(window.location.search);
+    const code   = params.get('code');
+    const state  = params.get('state');
+    // code 가 방문 기록에 남지 않게 주소에서 바로 지운다.
+    window.history.replaceState(null, '', window.location.pathname);
 
-    const accessToken  = params.get('accessToken');
-    const refreshToken = params.get('refreshToken');
-    const code         = params.get('code');
-
-    if (accessToken && refreshToken) {
-      const email    = params.get('email') || '';
-      const nickname = params.get('nickname') || '';
-      const provider = params.get('provider') || 'kakao';
-      const role     = params.get('role') || 'USER';
-      const userId   = params.get('userId') || null;
-      window.history.replaceState(null, '', window.location.pathname);
-      setAuth(email, accessToken, refreshToken, userId, role);
-      localStorage.setItem('kakaoNickname', nickname);
-      localStorage.setItem('provider', provider);
-      navigate(role === 'ADMIN' ? '/admin' : '/');
-    } else if (code) {
-      const provider = window.location.pathname.includes('kakao') ? 'kakao' : 'google';
-      api.get(`/auth/${provider}/exchange?code=${encodeURIComponent(code)}`)
-        .then(res => {
-          const { accessToken, refreshToken, email, nickname, role, userId } = res.data;
-          setAuth(email, accessToken, refreshToken, userId || null, role || 'USER');
-          localStorage.setItem('kakaoNickname', nickname || '');
-          localStorage.setItem('provider', provider);
-          navigate(role === 'ADMIN' ? '/admin' : '/');
-        })
-        .catch(() => navigate('/login'));
-    } else {
+    // 토큰은 주소로 받지 않는다. code 는 이 탭에서 시작한 로그인(state 일치)일 때만 토큰으로 바꾼다.
+    if (!code || !consumeOAuthState(state)) {
       navigate('/login');
+      return;
     }
+
+    const provider = window.location.pathname.includes('kakao') ? 'kakao' : 'google';
+    api.get(`/auth/${provider}/exchange?code=${encodeURIComponent(code)}`)
+      .then(res => {
+        const { accessToken, refreshToken, email, nickname, role, userId } = res.data;
+        setAuth(email, accessToken, refreshToken, userId || null, role || 'USER');
+        localStorage.setItem('kakaoNickname', nickname || '');
+        localStorage.setItem('provider', provider);
+        navigate(role === 'ADMIN' ? '/admin' : '/');
+      })
+      .catch(() => navigate('/login'));
   }, [navigate, setAuth]);
 
   return (
