@@ -42,8 +42,8 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const res = await api.post('/auth/login', { email, password });
-      const { accessToken, refreshToken, userId, role, forcePwChange } = res.data;
-      setAuth(email, accessToken, refreshToken, userId, role);
+      const { accessToken, userId, role, forcePwChange } = res.data;
+      setAuth(email, accessToken, userId, role);
       if (rememberMe) localStorage.setItem('savedEmail', email);
       else localStorage.removeItem('savedEmail');
       if (forcePwChange) {

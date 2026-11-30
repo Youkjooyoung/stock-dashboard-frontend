@@ -28,8 +28,8 @@ export default function OAuthCallbackPage() {
     const provider = window.location.pathname.includes('kakao') ? 'kakao' : 'google';
     api.get(`/auth/${provider}/exchange?code=${encodeURIComponent(code)}`)
       .then(res => {
-        const { accessToken, refreshToken, email, nickname, role, userId } = res.data;
-        setAuth(email, accessToken, refreshToken, userId || null, role || 'USER');
+        const { accessToken, email, nickname, role, userId } = res.data;
+        setAuth(email, accessToken, userId || null, role || 'USER');
         localStorage.setItem('kakaoNickname', nickname || '');
         localStorage.setItem('provider', provider);
         navigate(role === 'ADMIN' ? '/admin' : '/');
