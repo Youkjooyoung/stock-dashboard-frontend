@@ -37,8 +37,9 @@ export default function PortfolioTab({ portfolio, stockPrices }) {
       setPfPrice(''); setPfDate('');
       setPfMsg('추가됐습니다.'); setPfMsgType('success');
       setPfFormOpen(false);
-    } catch {
-      setPfMsg('추가에 실패했습니다.'); setPfMsgType('error');
+    } catch (err) {
+      // 수량·매수가·매수일 범위 등은 서버가 이유를 알려준다.
+      setPfMsg(err.response?.data?.message || '추가에 실패했습니다.'); setPfMsgType('error');
     }
   };
 

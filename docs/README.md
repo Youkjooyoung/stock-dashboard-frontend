@@ -202,8 +202,8 @@ npm run dev
 
 | 구분 | 도메인 | IP |
 |------|--------|----|
-| 프론트엔드 | jyyouk.store | 52.79.153.252 (AWS EC2) |
-| 백엔드 | api.jyyouk.store | 3.37.153.11 (AWS EC2) |
+| 프론트엔드 | jyyouk.store | AWS S3 + CloudFront |
+| 백엔드 | api.jyyouk.store | AWS EC2 (nginx 뒤) |
 
 ---
 

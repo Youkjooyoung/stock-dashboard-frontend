@@ -208,7 +208,8 @@ Resources:
               StringLike:
                 token.actions.githubusercontent.com:sub:
                   - !Sub 'repo:${GitHubRepository}:ref:refs/heads/main'
-                  - !Sub 'repo:Youkjooyoung@*/stock-dashboard-frontend@*:ref:refs/heads/main'
+                  # ID 기반 subject: 계정 이름이 바뀌거나 다른 사람이 같은 이름을 가져도 이 계정·레포(ID)만 허용한다.
+                  - 'repo:Youkjooyoung@117325378/stock-dashboard-frontend@1196017180:ref:refs/heads/main'
       Policies:
         - PolicyName: DeployFrontend
           PolicyDocument:
