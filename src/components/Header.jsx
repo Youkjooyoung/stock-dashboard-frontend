@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { label: '관심종목', path: '/watchlist', personal: true },
   { label: '포트폴리오', path: '/portfolio', personal: true },
   { label: '종목 비교', path: '/compare' },
+  { label: '공지사항', path: '/notices' },
 ];
 
 // 시세는 공공데이터 종가라 실시간이 아니다. 장 상태와 기준일을 그대로 보여 준다.

@@ -97,6 +97,84 @@ function BulkCollect() {
   );
 }
 
+const mmdd = basDt => `${basDt.slice(0, 4)}-${basDt.slice(4, 6)}-${basDt.slice(6, 8)}`;
+
+// 수집 누락 점검: 최근 30일 평일별 저장 건수. 나중에 자동화(RPA)가 같은 API로 매일 점검·재수집한다.
+function CollectGaps() {
+  const { showToast } = useToast();
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(null);
+
+  const load = () => {
+    setLoading(true);
+    api.get('/admin/collect/gaps', { params: { days: 30 } })
+      .then(r => setRows(r.data))
+      .catch(() => showToast('누락 점검 결과를 불러오지 못했습니다.', 'error'))
+      .finally(() => setLoading(false));
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(load, []);
+
+  const recollect = async (basDt) => {
+    setBusy(basDt);
+    try {
+      await api.post('/stock/collect', null, { params: { basDt } });
+      showToast(`${mmdd(basDt)} 시세를 다시 수집했습니다.`, 'success');
+      load();
+    } catch (err) {
+      showToast(err.response?.data?.message || '다시 수집하지 못했습니다.', 'error');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const missing = rows.filter(r => r.missing).length;
+  return (
+    <section className={`${styles.card} ${styles.stack}`} aria-label="수집 누락 점검">
+      <div className={styles.pageHead}>
+        <div>
+          <h2 className={styles.cardTitle}>수집 누락 점검</h2>
+          <p className={styles.pageSub}>최근 30일 평일별 저장 건수입니다. 0건이거나 가장 많은 날의 90% 미만이면 누락으로 표시합니다. 공휴일도 누락으로 보일 수 있습니다.</p>
+        </div>
+        <span className={`${styles.state} ${missing ? styles.stateWarn : styles.stateOk}`}>{loading ? '확인 중' : missing ? `누락 ${missing}일` : '누락 없음'}</span>
+      </div>
+      <TableState loading={loading} empty={rows.length === 0 && '데이터가 없습니다.'}>
+        <div className={styles.tableScroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">날짜</th>
+                <th scope="col" className={styles.right}>저장 건수</th>
+                <th scope="col" className={styles.right}>비율</th>
+                <th scope="col">상태</th>
+                <th scope="col" className={styles.right}>관리</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(r => (
+                <tr key={r.basDt}>
+                  <td className={styles.mono}>{mmdd(r.basDt)}</td>
+                  <td className={`${styles.right} ${styles.mono}`}>{Number(r.count).toLocaleString()}</td>
+                  <td className={`${styles.right} ${styles.mono}`}>{Math.round(r.ratio * 100)}%</td>
+                  <td><span className={`${styles.state} ${r.missing ? styles.stateWarn : styles.stateOk}`}>{r.missing ? '누락' : '정상'}</span></td>
+                  <td className={styles.right}>
+                    {r.missing && (
+                      <button type="button" className={styles.btnSm} disabled={busy !== null} onClick={() => recollect(r.basDt)}>
+                        {busy === r.basDt ? '수집 중…' : '이 날짜 다시 수집'}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </TableState>
+    </section>
+  );
+}
+
 export default function AdminStocks() {
   const { showToast } = useToast();
   const [stocks, setStocks] = useState([]);
@@ -156,6 +234,7 @@ export default function AdminStocks() {
       </div>
 
       <BulkCollect />
+      <CollectGaps />
 
       <section className={styles.tableCard}>
         <div className={styles.toolbarInCard}>

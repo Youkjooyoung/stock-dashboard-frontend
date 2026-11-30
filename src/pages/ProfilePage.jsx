@@ -6,6 +6,8 @@ import { uploadProfileImage } from '../api/profileApi';
 import { formatShortDate } from '../utils/dateUtils';
 import NicknameModal from './profile/NicknameModal';
 import AccountTab from './profile/AccountTab';
+import AiSettingsTab from './profile/AiSettingsTab';
+import InquiryTab from './profile/InquiryTab';
 import styles from '../styles/pages/ProfilePage.module.css';
 import section from '../styles/pages/SectionPage.module.css';
 import utils from '../styles/inline-utils.module.css';
@@ -15,6 +17,8 @@ const SECTIONS = [
   { id: 'profile',  label: '기본 정보' },
   { id: 'security', label: '로그인 · 보안' },
   { id: 'social',   label: '소셜 계정 연동' },
+  { id: 'ai',       label: 'AI 사용' },
+  { id: 'inquiry',  label: '1:1 문의' },
   { id: 'leave',    label: '회원 탈퇴' },
 ];
 
@@ -184,6 +188,8 @@ export default function ProfilePage() {
             )}
 
             <AccountTab email={email} socialLinks={socialLinks} section={activeSection} />
+            {activeSection === 'ai' && <AiSettingsTab />}
+            {activeSection === 'inquiry' && <InquiryTab />}
           </div>
         </div>
       </div>

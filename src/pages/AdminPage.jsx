@@ -6,12 +6,16 @@ import AdminStats from './admin/AdminStats';
 import AdminUsers from './admin/AdminUsers';
 import AdminStocks from './admin/AdminStocks';
 import { AdminAlerts, AdminChats } from './admin/AdminRecords';
+import AdminNotices from './admin/AdminNotices';
+import AdminInquiries from './admin/AdminInquiries';
 import styles from '../styles/pages/AdminPage.module.css';
 
 const NAV_ITEMS = [
   { id: 'stats', label: '대시보드 통계' },
   { id: 'users', label: '회원 관리' },
   { id: 'stocks', label: '주식 종목 관리' },
+  { id: 'notices', label: '공지사항' },
+  { id: 'inquiries', label: '1:1 문의' },
   { id: 'alerts', label: '목표가 알림' },
   { id: 'chats', label: 'AI 채팅 이력' },
 ];
@@ -71,6 +75,8 @@ export default function AdminPage() {
         {tab === 'stats' && <AdminStats onGo={go} />}
         {tab === 'users' && <AdminUsers key={userFilter} initialFilter={userFilter} />}
         {tab === 'stocks' && <AdminStocks />}
+        {tab === 'notices' && <AdminNotices />}
+        {tab === 'inquiries' && <AdminInquiries />}
         {tab === 'alerts' && <AdminAlerts />}
         {tab === 'chats' && <AdminChats />}
       </main>
