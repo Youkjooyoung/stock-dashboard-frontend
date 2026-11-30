@@ -17,6 +17,10 @@ export const QUERY_KEYS = {
   userInfo:        ['user', 'info'],
   portfolio:       ['portfolio'],
   socialLinks:     ['user', 'social'],
+  notices:         ['notices'],
+  myInquiries:     ['inquiries', 'mine'],
+  aiUsage:         ['ai', 'usage'],
+  investStyle:     ['user', 'investStyle'],
 };
 
 // ── 주식 전체 목록 ──────────────────────────────────────────
@@ -150,6 +154,40 @@ export function useDeleteAlert() {
 }
 
 // ── 사용자 정보 ────────────────────────────────────────────
+// ── 공지사항·1:1 문의·AI 사용량·투자 성향 ─────────────────
+export function useNotices() {
+  return useQuery({
+    queryKey: QUERY_KEYS.notices,
+    queryFn:  () => api.get('/notices').then(r => r.data),
+    enabled: isLoggedIn(),
+  });
+}
+
+export function useMyInquiries() {
+  return useQuery({
+    queryKey: QUERY_KEYS.myInquiries,
+    queryFn:  () => api.get('/inquiries').then(r => r.data),
+    enabled: isLoggedIn(),
+  });
+}
+
+export function useAiUsage() {
+  return useQuery({
+    queryKey: QUERY_KEYS.aiUsage,
+    queryFn:  () => api.get('/ai/usage').then(r => r.data),
+    enabled: isLoggedIn(),
+    staleTime: 0,
+  });
+}
+
+export function useInvestStyle() {
+  return useQuery({
+    queryKey: QUERY_KEYS.investStyle,
+    queryFn:  () => api.get('/user/invest-style').then(r => r.data.investStyle || ''),
+    enabled: isLoggedIn(),
+  });
+}
+
 export function useUserInfo() {
   return useQuery({
     queryKey: QUERY_KEYS.userInfo,
