@@ -1,7 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axiosInstance';
+import { getAccessToken } from '../api/tokenStore';
 
-const isLoggedIn = () => !!localStorage.getItem('accessToken');
+const isLoggedIn = () => !!getAccessToken();
 // ── Query Keys ─────────────────────────────────────────────
 export const QUERY_KEYS = {
   stocks:          ['stocks'],

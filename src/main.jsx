@@ -5,6 +5,7 @@ import './index.css';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ToastContainer } from './components/Toast';
+import { restoreSession } from './api/session';
 
 if (!document.documentElement.getAttribute('data-theme')) {
   document.documentElement.setAttribute('data-theme', 'light');
@@ -21,7 +22,8 @@ const queryClient = new QueryClient({
   },
 });
 
-createRoot(document.getElementById('root')).render(
+// 새로고침하면 메모리의 액세스 토큰이 사라지므로, 그리기 전에 쿠키로 다시 받아 온다.
+restoreSession().finally(() => createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
@@ -31,4 +33,4 @@ createRoot(document.getElementById('root')).render(
       </QueryClientProvider>
     </ErrorBoundary>
   </StrictMode>
-);
+));

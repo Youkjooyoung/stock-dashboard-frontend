@@ -3,6 +3,7 @@ import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import FloatingAiChat from './FloatingAiChat';
 import Header from './Header';
 import StockTicker from './StockTicker';
+import useAuthStore from '../store/authStore';
 
 export default function AppLayout() {
   const [autoRefresh, setAutoRefresh] = useState(
@@ -11,7 +12,7 @@ export default function AppLayout() {
   const { pathname } = useLocation();
   const mainRef = useRef(null);
 
-  const token = localStorage.getItem('accessToken');
+  const token = useAuthStore(s => s.token);
 
   const toggleRefresh = () => {
     setAutoRefresh(p => {

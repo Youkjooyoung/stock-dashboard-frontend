@@ -3,6 +3,7 @@ import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { API_BASE_URL } from '../config/env';
 import { authConnectHeaders } from './useStomp';
+import { ensureFreshAccessToken } from '../api/session';
 
 // 서버가 로그인한 본인에게만 보내는 개인 알림 큐.
 // 예전 주소(/topic/alert/{userId})는 userId 만 알면 누구나 구독할 수 있었다.
@@ -21,7 +22,8 @@ export default function useAlertSocket(userId, onAlert) {
 
     const client = new Client({
       webSocketFactory: () => new SockJS(API_BASE_URL + '/ws'),
-      beforeConnect: () => {
+      beforeConnect: async () => {
+        await ensureFreshAccessToken();
         client.connectHeaders = authConnectHeaders();
       },
       onConnect: () => {

@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { API_BASE_URL } from '../config/env';
+import { getAccessToken } from '../api/tokenStore';
+import { ensureFreshAccessToken } from '../api/session';
 
 const EMPTY_HEADERS = {};
 
@@ -9,7 +11,7 @@ const EMPTY_HEADERS = {};
 // 토큰이 갱신된 뒤 재접속할 때 예전(만료된) 토큰을 보내지 않기 위해서다.
 // 서버는 CONNECT 때 인증한 사용자로 채팅 보낸 사람과 개인 알림 대상을 정한다.
 export function authConnectHeaders(baseHeaders = EMPTY_HEADERS) {
-  const token = localStorage.getItem('accessToken');
+  const token = getAccessToken();
   return token ? { ...baseHeaders, Authorization: `Bearer ${token}` } : { ...baseHeaders };
 }
 
@@ -30,7 +32,9 @@ export default function useStomp(topic, { connectHeaders = EMPTY_HEADERS, onMess
     const client = new Client({
       webSocketFactory: () => new SockJS(API_BASE_URL + '/ws', null, sockjsOptions),
       reconnectDelay,
-      beforeConnect: () => {
+      // 서버는 메시지마다 접속 토큰의 만료를 본다. 재접속 전에 곧 만료될 토큰이면 먼저 갱신한다.
+      beforeConnect: async () => {
+        await ensureFreshAccessToken();
         client.connectHeaders = authConnectHeaders(connectHeaders);
       },
       onConnect: () => {

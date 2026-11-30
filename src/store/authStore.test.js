@@ -9,6 +9,7 @@ vi.mock('../api/axiosInstance', () => ({
 describe('authStore', () => {
 	let useAuthStore;
 	let api;
+	let getAccessToken;
 
 	beforeEach(async () => {
 		vi.resetModules();
@@ -17,6 +18,7 @@ describe('authStore', () => {
 		api.post.mockClear();
 		const mod = await import('./authStore');
 		useAuthStore = mod.default;
+		({ getAccessToken } = await import('../api/tokenStore'));
 	});
 
 	describe('초기 상태', () => {
@@ -27,7 +29,7 @@ describe('authStore', () => {
 			expect(state.role).toBe('USER');
 		});
 
-		it('localStorage에 값이 있으면 초기 상태로 복원된다', async () => {
+		it('[보안] 액세스 토큰은 localStorage 에서 복원하지 않고 예전 값은 지운다(새로고침 때는 쿠키로 다시 받음)', async () => {
 			localStorage.setItem('accessToken', 'persisted-access-token');
 			localStorage.setItem('userEmail', 'persist@example.com');
 			localStorage.setItem('userRole', 'ADMIN');
@@ -36,7 +38,8 @@ describe('authStore', () => {
 			const mod = await import('./authStore');
 			const state = mod.default.getState();
 
-			expect(state.token).toBe('persisted-access-token');
+			expect(state.token).toBeNull();
+			expect(localStorage.getItem('accessToken')).toBeNull();
 			expect(state.user).toBe('persist@example.com');
 			expect(state.role).toBe('ADMIN');
 		});
@@ -56,7 +59,9 @@ describe('authStore', () => {
 			expect(state.token).toBe('access-token-123');
 			expect(state.role).toBe('USER');
 
-			expect(localStorage.getItem('accessToken')).toBe('access-token-123');
+			// [보안] 액세스 토큰은 메모리(tokenStore)에만 둔다
+			expect(localStorage.getItem('accessToken')).toBeNull();
+			expect(getAccessToken()).toBe('access-token-123');
 			// [보안] 리프레시 토큰은 HttpOnly 쿠키로만 다룬다
 			expect(localStorage.getItem('refreshToken')).toBeNull();
 			expect(localStorage.getItem('userEmail')).toBe('user@example.com');
