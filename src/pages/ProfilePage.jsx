@@ -1,29 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
 import { useToast } from '../hooks/useToast';
 import { useNavigate } from 'react-router-dom';
-import {
-  Chart as ChartJS, CategoryScale, LinearScale,
-  BarElement, ArcElement, Tooltip, Legend
-} from 'chart.js';
-import {
-  useWatchlist, useWatchlistDetail, useAlerts, useUserInfo,
-  usePortfolio, useStockPrices, useSocialLinks,
-} from '../hooks/useQueries';
+import { useWatchlist, useUserInfo, useSocialLinks } from '../hooks/useQueries';
 import { uploadProfileImage } from '../api/profileApi';
 import { formatShortDate } from '../utils/dateUtils';
 import NicknameModal from './profile/NicknameModal';
 import AccountTab from './profile/AccountTab';
-import WatchlistTab from './profile/WatchlistTab';
-import RateChartTab from './profile/RateChartTab';
-import AlertsTab from './profile/AlertsTab';
-import PortfolioTab from './profile/PortfolioTab';
-import AiTab from './profile/AiTab';
 import styles from '../styles/pages/ProfilePage.module.css';
+import section from '../styles/pages/SectionPage.module.css';
 import utils from '../styles/inline-utils.module.css';
-
-ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend);
-
-const TABS = ['계정 정보', '즐겨찾기', '수익률 차트', '알림 관리', '포트폴리오', 'AI 분석'];
 
 /* ── 컴포넌트 ────────────────────────────────── */
 export default function ProfilePage() {
@@ -35,10 +20,6 @@ export default function ProfilePage() {
   const { data: userInfo, refetch: refetchUserInfo }  = useUserInfo();
   const { data: socialLinks = [] }  = useSocialLinks();
   const { data: watchlistIds = [] } = useWatchlist();
-  const { data: watchlist = [] }    = useWatchlistDetail();
-  const { data: alerts = [] }       = useAlerts();
-  const { data: portfolio = [] }    = usePortfolio();
-  const { data: stockPrices = [] }  = useStockPrices();
 
   const email = userInfo?.email || localStorage.getItem('userEmail') || '';
 
@@ -52,7 +33,6 @@ export default function ProfilePage() {
   const roleLabel   = isSocial ? '소셜 회원' : '일반 회원';
   const roleClass   = isSocial ? 'google' : 'normal';
 
-  const [activeTab, setActiveTab] = useState('계정 정보');
   const [nickname, setNickname]   = useState('');
   const [avatar, setAvatar]       = useState(localStorage.getItem('userAvatar') || '');
 
@@ -150,7 +130,7 @@ export default function ProfilePage() {
         {/* 페이지 헤더 */}
         <div className={styles['profile-page-header']}>
           <button className={styles['btn-back']} onClick={() => navigate('/')}>← 대시보드</button>
-          <h2 className={styles['profile-page-title']}>내 프로필</h2>
+          <h2 className={styles['profile-page-title']}>계정 설정</h2>
         </div>
 
         {/* 프로필 상단 카드 */}
@@ -192,31 +172,9 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* 탭 네비게이션 */}
-        <div className={styles['profile-tabs']}>
-          {TABS.map(t => (
-            <button
-              key={t}
-              className={`${styles['profile-tab-btn']} ${activeTab === t ? styles.active : ''}`}
-              onClick={() => setActiveTab(t)}>
-              {t}
-            </button>
-          ))}
-        </div>
-
-        {/* 탭 컨텐츠 */}
-        <div className={styles['profile-tab-content']}>
-
-          {activeTab === '계정 정보' && (
-            <AccountTab email={email} isSocial={isSocial} socialLinks={socialLinks} />
-          )}
-          {activeTab === '즐겨찾기' && <WatchlistTab watchlist={watchlist} />}
-          {activeTab === '수익률 차트' && <RateChartTab watchlist={watchlist} />}
-          {activeTab === '알림 관리' && <AlertsTab alerts={alerts} />}
-          {activeTab === '포트폴리오' && <PortfolioTab portfolio={portfolio} stockPrices={stockPrices} />}
-          {activeTab === 'AI 분석' && <AiTab portfolio={portfolio} stockPrices={stockPrices} />}
-
-        </div>
+        <section className={section.card}>
+          <AccountTab email={email} isSocial={isSocial} socialLinks={socialLinks} />
+        </section>
       </div>
     </div>
   );

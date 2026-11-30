@@ -138,7 +138,10 @@
   font-weight: 700;
   color: var(--header-text);
   letter-spacing: -0.2px;
+  font-family: inherit;
+  cursor: pointer;
 }
+.header-username:hover { background: var(--header-chip-hover); }
 .provider-badge {
   width: 22px; height: 22px;
   border-radius: 50%;
