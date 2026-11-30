@@ -34,8 +34,9 @@
 .adminBadge {
   padding: 3px 7px;
   border-radius: 6px;
-  background: var(--text-1);
-  color: var(--bm-mint);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-2);
   font-size: 11px;
   font-weight: 800;
 }
@@ -234,7 +235,7 @@
 .rowSelected td { background: var(--surface-2); }
 .truncate { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .badge, .badgeAdmin { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--surface-2); color: var(--text-2); }
-.badgeAdmin { background: var(--text-1); color: var(--bm-mint); font-weight: 800; }
+.badgeAdmin { border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-2); font-weight: 800; }
 .state { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-3); }
 .state::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .stateOk { color: var(--bm-mint-hover); }
