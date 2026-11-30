@@ -33,12 +33,16 @@ export function useStockPrices() {
 }
 
 // ── 개별 종목 히스토리 (모달 차트용) ───────────────────────
+// 종목 일별 시세(날짜 오름차순). 챗봇이 질문에 시세를 붙일 때도 쓴다.
+export function fetchStockDetail(ticker) {
+  return api.get(`/stock/prices/${ticker}`)
+    .then(r => r.data.sort((a, b) => a.basDt.localeCompare(b.basDt)));
+}
+
 export function useStockDetail(ticker) {
   return useQuery({
     queryKey: QUERY_KEYS.stockDetail(ticker),
-    queryFn:  () =>
-      api.get(`/stock/prices/${ticker}`)
-        .then(r => r.data.sort((a, b) => a.basDt.localeCompare(b.basDt))),
+    queryFn:  () => fetchStockDetail(ticker),
     enabled: !!ticker && isLoggedIn(),
     staleTime: 60 * 1000,
   });

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import api from '../api/axiosInstance';
+import { renderMarkdown } from '../utils/markdownLite';
 import styles from '../styles/components/AiAnalysis.module.css';
 
 function buildStockPrompt(stock) {
@@ -53,22 +54,6 @@ ${items.join('\n')}
 2. 수익/손실 종목의 특징
 3. 집중도와 리스크
 4. 다음에 확인할 사항`;
-}
-
-function renderAnalysisText(text) {
-  return text.split('\n\n').map((para, i) => {
-    const lines = para.split('\n');
-    return (
-      <p key={i} className={styles['ai-para']}>
-        {lines.map((line, j) => (
-          <span key={j}>
-            {line}
-            {j < lines.length - 1 && <br />}
-          </span>
-        ))}
-      </p>
-    );
-  });
 }
 
 export default function AiAnalysis({ type, stock, portfolio, priceMap }) {
@@ -130,7 +115,7 @@ export default function AiAnalysis({ type, stock, portfolio, priceMap }) {
 
       {analysis && !loading && (
         <div className={styles['ai-result']}>
-          {renderAnalysisText(analysis)}
+          {renderMarkdown(analysis, styles['ai-para'])}
         </div>
       )}
 
