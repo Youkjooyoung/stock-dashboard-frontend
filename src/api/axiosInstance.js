@@ -47,6 +47,9 @@ export const tryRefresh = async () => {
   setAccessToken(res.data.accessToken);
   return res.data.accessToken;
 };
+
+// 서버가 리프레시 토큰을 거절했는지(401·403). 응답 없는 네트워크 오류나 서버 재시작 중 5xx 면 로그인을 유지한다.
+export const isAuthRejection = (err) => [401, 403].includes(err?.response?.status);
 // ─────────────────────────────────────────────────────────
 
 api.interceptors.response.use(
@@ -84,6 +87,7 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
+        if (!isAuthRejection(refreshError)) return Promise.reject(error);
         clearAuthAndRedirect();
         return Promise.reject(refreshError);
       } finally {

@@ -1,17 +1,19 @@
-import { tryRefresh } from './axiosInstance';
+import { isAuthRejection, tryRefresh } from './axiosInstance';
 import { getAccessToken, isExpiringSoon, setAccessToken } from './tokenStore';
 import useAuthStore from '../store/authStore';
 
 // 로그인했던 사용자인지(비밀이 아닌 표시). 토큰 자체는 메모리와 HttpOnly 쿠키에만 있다.
 const wasLoggedIn = () => !!localStorage.getItem('userEmail');
 
-/** 앱 시작 때 쿠키(리프레시 토큰)로 액세스 토큰을 다시 받는다. 실패하면 로그인 표시를 지운다(로그인 화면으로 감). */
+/** 앱 시작 때 쿠키(리프레시 토큰)로 액세스 토큰을 다시 받는다. 서버가 거절하면 로그인 표시를 지운다(로그인 화면으로 감).
+ *  배포로 서버가 재시작 중이라 응답이 없으면 로그인 표시는 남긴다. 다음 API 호출에서 다시 갱신한다. */
 export async function restoreSession() {
   if (!wasLoggedIn() || getAccessToken()) return;
   try {
     const token = await tryRefresh();
     useAuthStore.setState({ token });
-  } catch {
+  } catch (err) {
+    if (!isAuthRejection(err)) return;
     ['userEmail', 'userId', 'userRole', 'kakaoNickname', 'provider'].forEach(k => localStorage.removeItem(k));
     setAccessToken(null);
     useAuthStore.setState({ token: null, user: null, role: 'USER' });
