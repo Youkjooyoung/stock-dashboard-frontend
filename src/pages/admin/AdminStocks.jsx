@@ -7,8 +7,6 @@ import { PER_PAGE, pageCount, paginate } from './adminList';
 import styles from '../../styles/pages/AdminPage.module.css';
 
 const YEARS = [1, 3, 5, 10];
-const field = (o, ...keys) => keys.map(k => o[k]).find(v => v != null) ?? '';
-
 function rangeParams(years) {
   const end = new Date();
   const start = new Date();
@@ -188,9 +186,9 @@ export default function AdminStocks() {
     setLoading(true);
     api.get('/admin/stocks')
       .then(r => setStocks(r.data.map(s => ({
-        ticker: field(s, 'TICKER', 'ticker'),
-        name: field(s, 'ITEM_NM', 'itemNm', 'name'),
-        market: field(s, 'MARKET', 'market'),
+        ticker: s.ticker,
+        name: s.name,
+        market: s.market,
       }))))
       .catch(() => showToast('종목 목록을 불러오지 못했습니다.', 'error'))
       .finally(() => setLoading(false));
