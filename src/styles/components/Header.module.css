@@ -508,6 +508,22 @@
   gap: 10px;
 }
 
+/* 새 공지·문의 답변 줄: 누르면 해당 화면으로 간다 */
+.alert-link {
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.alert-link .alert-item-title,
+.alert-link .alert-item-desc {
+  display: block;
+}
+
 .alert-item.read {
   opacity: 0.5;
 }

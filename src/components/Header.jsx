@@ -3,7 +3,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
 import useAlertStore from '../store/alertStore';
 import useDarkMode from '../hooks/useDarkMode';
-import { useAlerts, useDeleteAlert, useStockPrices } from '../hooks/useQueries';
+import { useAlerts, useDeleteAlert, useMyInquiries, useNotices, useStockPrices } from '../hooks/useQueries';
+import { countNew, INQUIRIES_SEEN_KEY, NOTICES_SEEN_KEY, SEEN_EVENT } from '../utils/headerNotices';
 import { useToast } from '../hooks/useToast';
 import { formatBasDt, isMarketOpen, latestBasDt } from '../utils/marketStatus';
 import TweaksPanel from './TweaksPanel';
@@ -41,8 +42,20 @@ export default function Header() {
   const { showToast } = useToast();
   const [dark, setDark] = useDarkMode();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { badgeCount, reset } = useAlertStore();
+  const { badgeCount: priceBadgeCount, reset } = useAlertStore();
   const { data: alerts = [] } = useAlerts();
+  const { data: notices = [] } = useNotices();
+  const { data: inquiries = [] } = useMyInquiries();
+  // 공지사항·1:1 문의 화면을 열면(markSeen) 다시 센다.
+  const [, setSeenTick] = useState(0);
+  useEffect(() => {
+    const recount = () => setSeenTick(t => t + 1);
+    window.addEventListener(SEEN_EVENT, recount);
+    return () => window.removeEventListener(SEEN_EVENT, recount);
+  }, []);
+  const newNotices = countNew(notices, 'createdAt', NOTICES_SEEN_KEY);
+  const newAnswers = isAdmin ? 0 : countNew(inquiries, 'answeredAt', INQUIRIES_SEEN_KEY);
+  const badgeCount = priceBadgeCount + newNotices + newAnswers;
   const deleteAlertMutation = useDeleteAlert();
 
   const email    = localStorage.getItem('userEmail') || '';
@@ -79,7 +92,12 @@ export default function Header() {
 
   const handleBellClick = () => {
     setIsAlertOpen(p => !p);
-    if (badgeCount > 0) reset();
+    if (priceBadgeCount > 0) reset();
+  };
+
+  const openFromBell = (path) => {
+    setIsAlertOpen(false);
+    navigate(path);
   };
 
   const markAsRead = (e, alertId) => {
@@ -222,7 +240,23 @@ export default function Header() {
                     )}
                   </div>
                   <div className={styles['alert-dropdown-body']}>
-                    {triggeredAlerts.length === 0 ? (
+                    {newNotices > 0 && (
+                      <button type="button" className={`${styles['alert-item']} ${styles['alert-link']}`} onClick={() => openFromBell('/notices')}>
+                        <span className={styles['alert-item-content']}>
+                          <span className={styles['alert-item-title']}>새 공지 {newNotices}건</span>
+                          <span className={styles['alert-item-desc']}>공지사항에서 확인하세요</span>
+                        </span>
+                      </button>
+                    )}
+                    {newAnswers > 0 && (
+                      <button type="button" className={`${styles['alert-item']} ${styles['alert-link']}`} onClick={() => openFromBell('/profile?section=inquiry')}>
+                        <span className={styles['alert-item-content']}>
+                          <span className={styles['alert-item-title']}>문의 답변 {newAnswers}건</span>
+                          <span className={styles['alert-item-desc']}>계정 설정 › 1:1 문의에서 확인하세요</span>
+                        </span>
+                      </button>
+                    )}
+                    {triggeredAlerts.length === 0 ? (newNotices + newAnswers === 0 &&
                       <div className={styles['alert-empty']}>수신된 알림이 없습니다.</div>
                     ) : (
                       triggeredAlerts.map(a => {

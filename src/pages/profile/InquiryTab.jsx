@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import api from '../../api/axiosInstance';
 import { QUERY_KEYS, useMyInquiries } from '../../hooks/useQueries';
 import { useToast } from '../../hooks/useToast';
 import section from '../../styles/pages/SectionPage.module.css';
+import { INQUIRIES_SEEN_KEY, markSeen } from '../../utils/headerNotices';
 
 const formatDate = v => (v ? new Date(v).toLocaleString('ko-KR') : '');
 
@@ -16,6 +17,8 @@ export default function InquiryTab() {
   const [content, setContent] = useState('');
   const [sending, setSending] = useState(false);
   const [openId, setOpenId] = useState(null);
+
+  useEffect(() => { if (!isLoading) markSeen(INQUIRIES_SEEN_KEY); }, [isLoading]);
 
   const submit = async (e) => {
     e.preventDefault();

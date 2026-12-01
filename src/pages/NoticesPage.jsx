@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNotices } from '../hooks/useQueries';
+import { markSeen, NOTICES_SEEN_KEY } from '../utils/headerNotices';
 import styles from '../styles/pages/SectionPage.module.css';
 
 const formatDate = v => (v ? new Date(v).toLocaleDateString('ko-KR') : '');
@@ -7,6 +8,8 @@ const formatDate = v => (v ? new Date(v).toLocaleDateString('ko-KR') : '');
 export default function NoticesPage() {
   const { data: notices = [], isLoading, isError } = useNotices();
   const [openId, setOpenId] = useState(null);
+
+  useEffect(() => { if (!isLoading) markSeen(NOTICES_SEEN_KEY); }, [isLoading]);
 
   return (
     <div className={styles.page}>
