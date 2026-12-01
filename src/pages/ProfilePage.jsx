@@ -27,10 +27,19 @@ export default function ProfilePage() {
   const { showToast } = useToast();
   const fileRef = useRef(null);
   const location = useLocation();
-  const [activeSection, setActiveSection] = useState(() => {
-    const params = new URLSearchParams(location.search);
-    return params.has('linked') || params.has('linkError') ? 'social' : 'profile';
-  });
+  const sectionFromUrl = (search) => {
+    const params = new URLSearchParams(search);
+    if (params.has('linked') || params.has('linkError')) return 'social';
+    return SECTIONS.some(s => s.id === params.get('section')) ? params.get('section') : null;
+  };
+  const [activeSection, setActiveSection] = useState(() => sectionFromUrl(location.search) || 'profile');
+  // 계정 설정을 보고 있을 때 헤더 알림에서 '?section=inquiry'로 오면 그 탭으로 바꾼다.
+  const [prevSearch, setPrevSearch] = useState(location.search);
+  if (location.search !== prevSearch) {
+    setPrevSearch(location.search);
+    const next = sectionFromUrl(location.search);
+    if (next) setActiveSection(next);
+  }
 
   /* ── React Query 데이터 ── */
   const { data: userInfo, refetch: refetchUserInfo }  = useUserInfo();
