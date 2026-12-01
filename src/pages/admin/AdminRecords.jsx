@@ -6,8 +6,6 @@ import { FilterChips, Pager, SearchBox, TableState } from './AdminUi';
 import { PER_PAGE, formatDate, pageCount, paginate } from './adminList';
 import styles from '../../styles/pages/AdminPage.module.css';
 
-const field = (o, ...keys) => keys.map(k => o[k]).find(v => v != null) ?? '';
-
 // 목표가 알림·AI 채팅 이력: 같은 모양(필터 + 검색 + 표)의 읽기 전용 목록.
 function useAdminList(url, map) {
   const { showToast } = useToast();
@@ -39,14 +37,14 @@ function Head({ title, sub, onRefresh }) {
 
 export function AdminAlerts() {
   const { rows, loading, load } = useAdminList('/admin/alerts', a => ({
-    id: field(a, 'alertId', 'ALERT_ID'),
-    userId: field(a, 'userId', 'USER_ID'),
-    stock: field(a, 'stockName', 'STOCK_NAME'),
-    ticker: field(a, 'ticker', 'TICKER'),
-    price: Number(field(a, 'targetPrice', 'TARGET_PRICE')) || 0,
-    above: field(a, 'alertType', 'ALERT_TYPE') === 'ABOVE',
-    sent: field(a, 'isTriggered', 'IS_TRIGGERED') === 'Y',
-    createdAt: field(a, 'createdAt', 'CREATED_AT'),
+    id: a.alertId,
+    userId: a.userId,
+    stock: a.stockName ?? '',
+    ticker: a.ticker ?? '',
+    price: Number(a.targetPrice) || 0,
+    above: a.alertType === 'ABOVE',
+    sent: a.isTriggered === 'Y',
+    createdAt: a.createdAt,
   }));
   const [filter, setFilter] = useState('ALL');
   const [q, setQ] = useState('');
@@ -113,11 +111,11 @@ export function AdminAlerts() {
 
 export function AdminChats() {
   const { rows, loading, load } = useAdminList('/admin/chats', c => ({
-    id: field(c, 'msgId', 'MSG_ID'),
-    email: field(c, 'userEmail', 'USER_EMAIL'),
-    ticker: field(c, 'ticker', 'TICKER'),
-    content: field(c, 'content', 'CONTENT'),
-    createdAt: field(c, 'createdAt', 'CREATED_AT'),
+    id: c.msgId,
+    email: c.userEmail ?? '',
+    ticker: c.ticker ?? '',
+    content: c.content ?? '',
+    createdAt: c.createdAt,
   }));
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);

@@ -5,13 +5,13 @@ import { formatShortDate } from '../../utils/dateUtils';
 import styles from '../../styles/pages/ProfilePage.module.css';
 import utils from '../../styles/inline-utils.module.css';
 import { upDownColors } from '../../utils/upDownColors';
+import { pickStock } from '../../utils/stockSearch';
 
 export default function PortfolioTab({ portfolio, stockPrices }) {
   const addPortfolioMutation    = useAddPortfolio();
   const deletePortfolioMutation = useDeletePortfolio();
 
-  const [pfTicker,   setPfTicker]   = useState('');
-  const [pfName,     setPfName]     = useState('');
+  const [pfQuery,    setPfQuery]    = useState('');
   const [pfQty,      setPfQty]      = useState('');
   const [pfPrice,    setPfPrice]    = useState('');
   const [pfDate,     setPfDate]     = useState('');
@@ -21,20 +21,24 @@ export default function PortfolioTab({ portfolio, stockPrices }) {
   const [pfSortKey,  setPfSortKey]  = useState('pnl');
   const [pfSortDir,  setPfSortDir]  = useState('desc');
 
+  const pfStock = pickStock(pfQuery, stockPrices);
+
   const handleAddPortfolio = async () => {
-    if (!pfTicker || !pfName || !pfQty || !pfPrice || !pfDate) {
+    if (!pfStock) {
+      setPfMsg('종목은 목록에서 골라 주세요(수집 중인 종목만 담을 수 있습니다).'); setPfMsgType('error'); return;
+    }
+    if (!pfQty || !pfPrice || !pfDate) {
       setPfMsg('모든 항목을 입력해주세요.'); setPfMsgType('error'); return;
     }
     const buyDate = pfDate.replace(/-/g, '');
     try {
       await addPortfolioMutation.mutateAsync({
-        ticker: pfTicker.toUpperCase(),
-        stockName: pfName,
+        ticker: pfStock.srtnCd,
         quantity: parseFloat(pfQty),
         buyPrice: parseInt(pfPrice, 10),
         buyDate,
       });
-      setPfTicker(''); setPfName(''); setPfQty('');
+      setPfQuery(''); setPfQty('');
       setPfPrice(''); setPfDate('');
       setPfMsg('추가됐습니다.'); setPfMsgType('success');
       setPfFormOpen(false);
@@ -303,14 +307,14 @@ export default function PortfolioTab({ portfolio, stockPrices }) {
         <div className={styles['pf-form']}>
           <div className={styles['pf-form-row']}>
             <div className={styles['pf-form-field']}>
-              <label className={styles['pf-form-label']}>종목코드</label>
-              <input className="form-input" placeholder="예: 005930" value={pfTicker}
-                onChange={e => setPfTicker(e.target.value)} maxLength={10} />
-            </div>
-            <div className={styles['pf-form-field']}>
-              <label className={styles['pf-form-label']}>종목명</label>
-              <input className="form-input" placeholder="예: 삼성전자" value={pfName}
-                onChange={e => setPfName(e.target.value)} maxLength={50} />
+              <label className={styles['pf-form-label']} htmlFor="pf-stock">종목</label>
+              <input id="pf-stock" className="form-input" placeholder="종목명 또는 코드로 검색" value={pfQuery}
+                list="pf-stock-list" autoComplete="off" maxLength={60}
+                onChange={e => setPfQuery(e.target.value)} />
+              <datalist id="pf-stock-list">
+                {stockPrices.map(s => <option key={s.srtnCd} value={`${s.itmsNm} (${s.srtnCd})`} />)}
+              </datalist>
+              {pfQuery && !pfStock && <span className={styles['pf-form-label']}>목록에서 골라 주세요</span>}
             </div>
           </div>
           <div className={styles['pf-form-row']}>
