@@ -222,7 +222,8 @@
   white-space: nowrap;
   animation: ticker-scroll 80s linear infinite;
 }
-.ticker-track-wrap:hover .ticker-track { animation-play-state: paused; }
+.ticker-track-wrap:hover .ticker-track,
+.ticker-track-wrap:focus-within .ticker-track { animation-play-state: paused; }
 /* 시세 띠는 흐르는 것이 기능이라 OS의 '애니메이션 줄이기'에서도 멈추지 않는다(마우스를 올리면 멈춤). */
 @media (prefers-reduced-motion: reduce) {
   .ticker .ticker-track {
@@ -238,6 +239,8 @@
   display: inline-flex; align-items: center; gap: 10px;
   padding: 12px 22px;
   font-size: 13px;
+  background: none; border: 0; color: inherit; font-family: inherit;
+  cursor: pointer;
 }
 .ticker-name {
   color: var(--text);

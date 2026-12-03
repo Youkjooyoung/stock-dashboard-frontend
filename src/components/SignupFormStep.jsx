@@ -205,7 +205,9 @@ export default function SignupFormStep({ certInfo, onComplete }) {
                         <h3 className={styles['recover-title']}>탈퇴된 계정 발견</h3>
                         <p className={styles['recover-desc']}>
                             <strong>{form.email}</strong> 계정이 탈퇴 보류 상태입니다.<br/>
-                            복구하시면 해당 이메일로 임시 비밀번호가 발송됩니다.
+                            {/^(kakao_\d+@kakao|google_\d+@google)\.com$/.test(form.email)
+                                ? '복구하시면 가입하신 카카오·구글 로그인으로 이용할 수 있습니다.'
+                                : '복구하시면 해당 이메일로 임시 비밀번호가 발송됩니다.'}
                         </p>
                         {recoverMsg && (
                             <p className={styles['recover-msg']}>{recoverMsg}</p>

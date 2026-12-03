@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useToast } from '../hooks/useToast';
 import useAuthStore from '../store/authStore';
 import api from '../api/axiosInstance';
 import { consumeOAuthState } from '../utils/oauthState';
@@ -7,6 +8,7 @@ import { consumeOAuthState } from '../utils/oauthState';
 export default function OAuthCallbackPage() {
   const navigate = useNavigate();
   const { setAuth } = useAuthStore();
+  const { showToast } = useToast();
   const isRequestSent = useRef(false);
 
   useEffect(() => {
@@ -34,8 +36,12 @@ export default function OAuthCallbackPage() {
         localStorage.setItem('provider', provider);
         navigate(role === 'ADMIN' ? '/admin' : '/'); // 관리자 전용 계정은 관리자 페이지로
       })
-      .catch(() => navigate('/login'));
-  }, [navigate, setAuth]);
+      .catch(err => {
+        // 탈퇴·잠금·관리자 계정 등 서버가 알려 준 이유를 보여 준다.
+        showToast(err.response?.data?.message || '소셜 로그인에 실패했습니다.', 'error');
+        navigate('/login');
+      });
+  }, [navigate, setAuth, showToast]);
 
   return (
     <div className="auth-page">

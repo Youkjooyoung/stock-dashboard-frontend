@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { useStockPrices } from '../hooks/useQueries';
 import { formatBasDt, latestBasDt } from '../utils/marketStatus';
+import StockModal from './StockModal';
 
 export default function StockTicker() {
   const { data: stocks = [] } = useStockPrices();
+  const [selected, setSelected] = useState(null);
 
   if (stocks.length === 0) return null;
 
@@ -27,9 +30,11 @@ export default function StockTicker() {
             const cls  = s.rate > 0 ? 'up' : s.rate < 0 ? 'down' : 'flat';
             const sign = s.rate > 0 ? '▲' : s.rate < 0 ? '▼' : '−';
             return (
-              <span
+              <button
                 key={i}
+                type="button"
                 className="ticker-item"
+                onClick={() => setSelected(s)}
                 title={`${s.itmsNm} ${(s.clpr || 0).toLocaleString()}원 (${sign}${Math.abs(s.rate).toFixed(2)}%)`}>
                 <span className="ticker-name">{s.itmsNm}</span>
                 <span className={`ticker-price ${cls}`}>
@@ -38,11 +43,12 @@ export default function StockTicker() {
                 <span className={`ticker-rate ${cls}`}>
                   {sign}{Math.abs(s.rate).toFixed(2)}%
                 </span>
-              </span>
+              </button>
             );
           })}
         </div>
       </div>
+      <StockModal stock={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

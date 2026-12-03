@@ -22,7 +22,7 @@ export default function AiSettingsTab() {
     try {
       await api.put('/user/invest-style', { investStyle: value });
       queryClient.setQueryData(QUERY_KEYS.investStyle, value);
-      showToast('투자 성향을 저장했습니다.', 'success');
+      showToast(value ? '투자 성향을 저장했습니다.' : '투자 성향을 해제했습니다.', 'success');
     } catch (err) {
       showToast(err.response?.data?.message || '저장하지 못했습니다.', 'error');
     }
