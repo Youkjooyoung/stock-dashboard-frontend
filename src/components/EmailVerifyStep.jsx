@@ -7,13 +7,16 @@ import styles from '../styles/components/EmailVerifyStep.toss.module.css';
 export default function EmailVerifyStep({ email }) {
     const navigate = useNavigate();
     const [resendStatus, setResendStatus] = useState(null);
+    const [errorMsg, setErrorMsg] = useState('');
 
     const handleResend = async () => {
         setResendStatus('loading');
         try {
             await api.post('/auth/resend-verify', { email });
             setResendStatus('sent');
-        } catch {
+            setTimeout(() => setResendStatus(null), 60000); // 60초 뒤 다시 보낼 수 있다(로그인 화면과 같은 간격)
+        } catch (err) {
+            setErrorMsg(err.response?.data?.message || '재발송에 실패했어요. 잠시 후 다시 시도해 주세요.'); // 시간당 횟수 제한 안내 등
             setResendStatus('error');
         }
     };
@@ -33,13 +36,13 @@ export default function EmailVerifyStep({ email }) {
                 <ul className={styles['info-list']}>
                     <li>이메일 수신함을 확인해 주세요.</li>
                     <li>스팸 메일함도 확인해 주세요.</li>
-                    <li>링크는 24시간 동안 유효합니다.</li>
+                    <li>링크는 24시간 동안 유효해요.</li>
                 </ul>
                 {resendStatus === 'sent' && (
-                    <p className="auth-help-msg">인증 메일을 재발송했습니다.</p>
+                    <p className="auth-help-msg auth-success-msg" role="status">인증 메일을 다시 보냈어요. 60초 뒤 다시 보낼 수 있어요.</p>
                 )}
                 {resendStatus === 'error' && (
-                    <p className="auth-error-msg">재발송에 실패했습니다. 잠시 후 다시 시도해주세요.</p>
+                    <p className="auth-error-msg" role="alert">{errorMsg}</p>
                 )}
             </div>
 

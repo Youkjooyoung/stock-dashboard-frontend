@@ -30,9 +30,9 @@ export default class ErrorBoundary extends Component {
       <div className={styles['eb-wrap']}>
         <div className={styles['eb-box']}>
           <div className={styles['eb-icon']}>⚠️</div>
-          <h2 className={styles['eb-title']}>오류가 발생했습니다</h2>
+          <h2 className={styles['eb-title']}>오류가 발생했어요</h2>
           <p className={styles['eb-message']}>
-            예기치 않은 오류가 발생했습니다. 페이지를 새로고침 하거나 로그인 페이지로 이동해주세요.
+            예기치 않은 오류가 발생했어요. 페이지를 새로고침 하거나 로그인 페이지로 이동해 주세요.
           </p>
           {import.meta.env.DEV && this.state.error && (
             <pre className={styles['eb-detail']}>

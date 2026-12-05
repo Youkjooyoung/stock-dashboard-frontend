@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
 import LogoMark from '../components/LogoMark';
 import AdminStats from './admin/AdminStats';
@@ -23,7 +23,10 @@ const NAV_ITEMS = [
 export default function AdminPage() {
   const navigate = useNavigate();
   const { role, logout } = useAuthStore();
-  const [tab, setTab] = useState('stats');
+  // 탭은 주소(?tab=)에 둔다: 새로고침·뒤로 가기·링크 공유에도 같은 탭이 열린다.
+  const [params, setParams] = useSearchParams();
+  const tab = NAV_ITEMS.some(i => i.id === params.get('tab')) ? params.get('tab') : 'stats';
+  const setTab = (next) => setParams({ tab: next });
   const [userFilter, setUserFilter] = useState('ALL');
 
   useEffect(() => {

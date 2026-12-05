@@ -19,7 +19,7 @@ export default function PhoneVerifyStep({ onCertified, onExistingFound }) {
 
     const handleVerify = () => {
         const { IMP } = window;
-        if (!IMP) { showToast('본인인증 모듈 로딩 중입니다. 잠시 후 다시 시도해주세요.', 'warning'); return; }
+        if (!IMP) { showToast('본인인증 모듈 로딩 중이에요. 잠시 후 다시 시도해 주세요.', 'warning'); return; }
 
         IMP.init(import.meta.env.VITE_PORTONE_IMP_KEY);
         IMP.certification({
@@ -27,7 +27,7 @@ export default function PhoneVerifyStep({ onCertified, onExistingFound }) {
             channel_key: 'channel-key-9d22f33f-5c96-4c09-ace1-957763da1b9e',
             popup: true
         }, async (rsp) => {
-            if (!rsp.success) { showToast('본인인증이 실패했습니다.', 'error'); return; }
+            if (!rsp.success) { showToast('본인인증이 실패했어요.', 'error'); return; }
 
             try {
                 const { data } = await api.post('/auth/certify', { impUid: rsp.imp_uid });
@@ -42,8 +42,8 @@ export default function PhoneVerifyStep({ onCertified, onExistingFound }) {
                     return;
                 }
                 onCertified({ name: data.name, phone: data.phone, impUid: rsp.imp_uid });
-            } catch {
-                showToast('본인인증 정보 확인에 실패했습니다.', 'error');
+            } catch (err) {
+                showToast(err.response?.data?.message || '본인인증 정보 확인에 실패했어요.', 'error');
             }
         });
     };
@@ -58,9 +58,9 @@ export default function PhoneVerifyStep({ onCertified, onExistingFound }) {
 
             <div className="auth-body">
                 <ul className={styles['info-list']}>
-                    <li>휴대폰 본인인증을 통해 본인을 확인합니다.</li>
-                    <li>인증 후 휴대폰 번호가 자동으로 입력됩니다.</li>
-                    <li>본인 명의의 휴대폰이 필요합니다.</li>
+                    <li>휴대폰 본인인증을 통해 본인을 확인해요.</li>
+                    <li>인증 후 휴대폰 번호가 자동으로 입력돼요.</li>
+                    <li>본인 명의의 휴대폰이 필요해요.</li>
                 </ul>
             </div>
 

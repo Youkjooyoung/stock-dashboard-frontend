@@ -15,9 +15,9 @@ export default function NoticesPage() {
     <div className={styles.page}>
       <h1 className={styles.title}>공지사항</h1>
       <section className={styles.card}>
-        {isLoading && <p className={styles.rowDesc}>불러오는 중입니다…</p>}
-        {isError && <p className={styles.rowDesc}>공지사항을 불러오지 못했습니다.</p>}
-        {!isLoading && !isError && notices.length === 0 && <p className={styles.rowDesc}>등록된 공지사항이 없습니다.</p>}
+        {isLoading && <p className={styles.rowDesc}>불러오는 중이에요…</p>}
+        {isError && <p className={styles.rowDesc}>공지사항을 불러오지 못했어요.</p>}
+        {!isLoading && !isError && notices.length === 0 && <p className={styles.rowDesc}>등록된 공지사항이 없어요.</p>}
         <ul className={styles.noticeList}>
           {notices.map(n => {
             const open = openId === n.noticeId;

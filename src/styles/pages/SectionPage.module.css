@@ -115,7 +115,7 @@
 .btn:hover { background: var(--surface-hover); }
 .btnPrimary { background: var(--text-1); border-color: var(--text-1); color: var(--surface); font-weight: 700; }
 .btnPrimary:hover { background: var(--text-2); }
-.btnDanger { border-color: var(--c-up); color: var(--c-up); font-weight: 700; }
+.btnDanger { border-color: var(--danger); color: var(--danger); font-weight: 700; }
 .stats {
   margin: 24px 0 0;
   display: grid;

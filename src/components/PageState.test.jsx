@@ -26,6 +26,6 @@ describe('PageState', () => {
 
   it('라우트 로딩 상태를 스크린 리더에 알린다', () => {
     render(<RouteLoading />);
-    expect(screen.getByRole('status')).toHaveTextContent('화면을 불러오는 중입니다.');
+    expect(screen.getByRole('status')).toHaveTextContent('화면을 불러오는 중이에요.');
   });
 });

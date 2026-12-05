@@ -4,6 +4,7 @@ import api from '../../api/axiosInstance';
 import useAuthStore from '../../store/authStore';
 import { useUnlinkSocial } from '../../hooks/useQueries';
 import IdentityVerifyModal from '../../components/IdentityVerifyModal';
+import { useToast } from '../../hooks/useToast';
 import styles from '../../styles/pages/ProfilePage.module.css';
 import section from '../../styles/pages/SectionPage.module.css';
 import utils from '../../styles/inline-utils.module.css';
@@ -14,6 +15,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
   const location = useLocation();
   const { logout } = useAuthStore();
   const unlinkSocialMutation = useUnlinkSocial();
+  const { showToast } = useToast();
 
   const isKakaoOnlyEmail = email.startsWith('kakao_') || email.startsWith('google_');
 
@@ -21,6 +23,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
   const [deleteReason, setDeleteReason]       = useState('');
   const [deleteMsg, setDeleteMsg]             = useState('');
   const [deleteVerifyToken, setDeleteVerifyToken] = useState('');
+  const [deleting, setDeleting] = useState(false);
   const [identityModalOpen, setIdentityModalOpen] = useState(false);
   const [identityPurpose, setIdentityPurpose]     = useState('');
 
@@ -34,10 +37,10 @@ export default function AccountTab({ email, socialLinks, section: active }) {
     if (params.get('linked')) {
       const p = params.get('linked');
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSocialMsg(`${p === 'kakao' ? '카카오' : '구글'} 계정 연동이 완료됐습니다.`);
+      setSocialMsg(`${p === 'kakao' ? '카카오' : '구글'} 계정 연동이 완료됐어요.`);
       setSocialMsgType('success');
     } else if (params.get('linkError')) {
-      setSocialMsg('소셜 계정 연동에 실패했습니다.');
+      setSocialMsg('소셜 계정 연동에 실패했어요.');
       setSocialMsgType('error');
     }
   }, [location.search]);
@@ -47,8 +50,8 @@ export default function AccountTab({ email, socialLinks, section: active }) {
     try {
       const { data } = await api.post(`/auth/link/${provider}/start`);
       window.location.href = data.url;
-    } catch {
-      setSocialMsg('소셜 계정 연동을 시작하지 못했습니다. 잠시 후 다시 시도해주세요.');
+    } catch (err) {
+      setSocialMsg(err.response?.data?.message || '소셜 계정 연동을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');
       setSocialMsgType('error');
     }
   };
@@ -58,12 +61,12 @@ export default function AccountTab({ email, socialLinks, section: active }) {
   const handleLinkGoogle = () => startSocialLink('google');
 
   const handleUnlinkSocial = async (provider) => {
-    if (!window.confirm(`${provider === 'KAKAO' ? '카카오' : '구글'} 연동을 해제하시겠습니까?`)) return;
+    if (!window.confirm(`${provider === 'KAKAO' ? '카카오' : '구글'} 연동을 해제할까요?`)) return;
     try {
       await unlinkSocialMutation.mutateAsync(provider);
-      setSocialMsg('연동이 해제됐습니다.'); setSocialMsgType('success');
-    } catch {
-      setSocialMsg('연동 해제에 실패했습니다.'); setSocialMsgType('error');
+      setSocialMsg('연동이 해제됐어요.'); setSocialMsgType('success');
+    } catch (err) {
+      setSocialMsg(err.response?.data?.message || '연동 해제에 실패했어요.'); setSocialMsgType('error');
     }
   };
 
@@ -90,15 +93,19 @@ export default function AccountTab({ email, socialLinks, section: active }) {
   };
 
   const handleDeleteAccount = async () => {
-    if (!deleteReason.trim()) { setDeleteMsg('탈퇴 사유를 입력해주세요.'); return; }
+    if (!deleteReason.trim()) { setDeleteMsg('탈퇴 사유를 입력해 주세요.'); return; }
+    if (deleting) return;
+    setDeleting(true);
     try {
       await api.delete('/user/account', {
         data: { verifyToken: deleteVerifyToken, deleteReason: deleteReason }
       });
+      showToast('탈퇴 처리됐어요. 14일 안에 본인인증으로 계정을 되살릴 수 있어요.', 'success');
       logout();
       navigate('/login');
     } catch (err) {
-      setDeleteMsg(err.response?.data?.message || '탈퇴 처리 중 오류가 발생했습니다.');
+      setDeleteMsg(err.response?.data?.message || '탈퇴 처리 중 오류가 발생했어요.');
+      setDeleting(false);
     }
   };
 
@@ -109,8 +116,8 @@ export default function AccountTab({ email, socialLinks, section: active }) {
         <IdentityVerifyModal
           title={identityPurpose === 'password' ? '비밀번호 변경 본인인증' : '회원 탈퇴 본인인증'}
           description={identityPurpose === 'password'
-            ? '비밀번호 변경을 위해 본인인증이 필요합니다.'
-            : '회원 탈퇴를 위해 본인인증이 필요합니다.'}
+            ? '비밀번호 변경을 위해 본인인증이 필요해요.'
+            : '회원 탈퇴를 위해 본인인증이 필요해요.'}
           onVerified={handleIdentityVerified}
           onClose={() => setIdentityModalOpen(false)}
         />
@@ -118,34 +125,45 @@ export default function AccountTab({ email, socialLinks, section: active }) {
 
       {/* ── 회원탈퇴 모달 (본인인증 완료 후) ── */}
       {deleteModalOpen && (
-        <div className={styles['profile-modal-overlay']} onClick={() => setDeleteModalOpen(false)}>
-          <div className={styles['profile-modal']} onClick={e => e.stopPropagation()}>
+        // 바깥 클릭으로는 닫지 않는다(실수로 닫으면 본인인증을 다시 해야 함). 취소·✕·Esc 로만 닫는다.
+        <div className={styles['profile-modal-overlay']}>
+          <div
+            className={styles['profile-modal']}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-modal-title"
+            onKeyDown={e => { if (e.key === 'Escape' && !deleting) setDeleteModalOpen(false); }}
+          >
             <div className={styles['profile-modal-header']}>
-              <h3 className={`${styles['profile-modal-title']} ${styles['profile-modal-title--danger']}`}>회원 탈퇴</h3>
-              <button className={styles['profile-modal-close']} onClick={() => setDeleteModalOpen(false)}>✕</button>
+              <h3 id="delete-modal-title" className={`${styles['profile-modal-title']} ${styles['profile-modal-title--danger']}`}>회원 탈퇴</h3>
+              <button type="button" className={styles['profile-modal-close']} onClick={() => setDeleteModalOpen(false)} aria-label="닫기" disabled={deleting}>✕</button>
             </div>
 
             <div className={styles['profile-modal-body']}>
               <p className={styles['delete-modal-desc']}>
-                탈퇴 후 <strong>2주간 보류 상태</strong>로 유지되며, 이후 영구 삭제됩니다.<br/>
-                2주 내 재가입 시 계정을 복구할 수 있습니다.
+                탈퇴 후 <strong>14일간 보류 상태</strong>로 두었다가 영구 삭제해요.<br/>
+                14일 안에는 본인인증으로 계정을 되살릴 수 있어요.
               </p>
               <div className={utils['section-mt-14']}>
-                <label className={`form-label ${utils['label-block']}`}>탈퇴 사유</label>
+                <label htmlFor="delete-reason" className={`form-label ${utils['label-block']}`}>탈퇴 사유</label>
                 <textarea
+                  id="delete-reason"
+                  autoFocus
                   className={`form-input ${utils['delete-textarea']}`}
-                  placeholder="탈퇴 사유를 입력해주세요"
+                  placeholder="탈퇴 사유를 입력해 주세요"
                   value={deleteReason}
                   onChange={e => { setDeleteReason(e.target.value); setDeleteMsg(''); }}
                   rows={3}
                 />
               </div>
-              {deleteMsg && <p className={`${styles['nick-modal-msg']} ${styles.error}`}>{deleteMsg}</p>}
+              {deleteMsg && <p className={`${styles['nick-modal-msg']} ${styles.error}`} role="alert">{deleteMsg}</p>}
             </div>
 
             <div className={styles['profile-modal-footer']}>
-              <button className="btn btn-outline" onClick={() => setDeleteModalOpen(false)}>취소</button>
-              <button className="btn btn-danger" onClick={handleDeleteAccount}>탈퇴 확인</button>
+              <button type="button" className="btn btn-outline" onClick={() => setDeleteModalOpen(false)} disabled={deleting}>취소</button>
+              <button type="button" className="btn btn-danger" onClick={handleDeleteAccount} disabled={deleting}>
+                {deleting ? '처리 중…' : '탈퇴 확인'}
+              </button>
             </div>
           </div>
         </div>
@@ -163,7 +181,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
         <div className={section.row}>
           <div>
             <p className={section.rowTitle}>비밀번호</p>
-            <p className={section.rowDesc}>변경하려면 휴대폰 본인인증이 필요합니다.</p>
+            <p className={section.rowDesc}>변경하려면 휴대폰 본인인증이 필요해요.</p>
           </div>
           <button type="button" className={`${section.btn} ${section.btnPrimary}`} onClick={handleIdentityVerifyForPw}>비밀번호 변경</button>
         </div>
@@ -173,7 +191,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
       {active === 'social' && (
       <section id="social" className={section.card}>
         <h2 className={section.cardTitle}>소셜 계정 연동</h2>
-        <p className={section.rowDesc}>연동하면 다음부터 카카오·구글로도 이 계정에 로그인할 수 있습니다.</p>
+        <p className={section.rowDesc}>연동하면 다음부터 카카오·구글로도 이 계정에 로그인할 수 있어요.</p>
         {socialMsg && (
           <p className={`${styles['social-msg']} ${styles[socialMsgType]}`}>{socialMsg}</p>
         )}
@@ -225,7 +243,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
       <section id="leave" className={`${section.card} ${section.row}`}>
         <div>
           <h2 className={section.cardTitle}>회원 탈퇴</h2>
-          <p className={section.rowDesc}>탈퇴하면 2주 동안 보류된 뒤 개인정보가 삭제됩니다. 보류 중에는 본인인증으로 되살릴 수 있습니다.</p>
+          <p className={section.rowDesc}>탈퇴하면 2주 동안 보류된 뒤 개인정보가 삭제돼요. 보류 중에는 본인인증으로 되살릴 수 있어요.</p>
         </div>
         <button type="button" className={`${section.btn} ${section.btnDanger}`} onClick={handleIdentityVerifyForDelete}>회원 탈퇴</button>
       </section>

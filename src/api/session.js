@@ -1,6 +1,7 @@
 import { isAuthRejection, tryRefresh } from './axiosInstance';
 import { getAccessToken, isExpiringSoon, setAccessToken } from './tokenStore';
 import useAuthStore from '../store/authStore';
+import { clearSession } from './clearSession';
 
 // 로그인했던 사용자인지(비밀이 아닌 표시). 토큰 자체는 메모리와 HttpOnly 쿠키에만 있다.
 const wasLoggedIn = () => !!localStorage.getItem('userEmail');
@@ -14,8 +15,7 @@ export async function restoreSession() {
     useAuthStore.setState({ token });
   } catch (err) {
     if (!isAuthRejection(err)) return;
-    ['userEmail', 'userId', 'userRole', 'kakaoNickname', 'provider'].forEach(k => localStorage.removeItem(k));
-    setAccessToken(null);
+    clearSession();
     useAuthStore.setState({ token: null, user: null, role: 'USER' });
   }
 }

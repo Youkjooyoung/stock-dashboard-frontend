@@ -6,10 +6,12 @@ import styles from '../../styles/pages/ProfilePage.module.css';
 import utils from '../../styles/inline-utils.module.css';
 import { upDownColors } from '../../utils/upDownColors';
 import { pickStock } from '../../utils/stockSearch';
+import { useToast } from '../../hooks/useToast';
 
 export default function PortfolioTab({ portfolio, stockPrices }) {
   const addPortfolioMutation    = useAddPortfolio();
   const deletePortfolioMutation = useDeletePortfolio();
+  const { showToast } = useToast();
 
   const [pfQuery,    setPfQuery]    = useState('');
   const [pfQty,      setPfQty]      = useState('');
@@ -25,10 +27,10 @@ export default function PortfolioTab({ portfolio, stockPrices }) {
 
   const handleAddPortfolio = async () => {
     if (!pfStock) {
-      setPfMsg('종목은 목록에서 골라 주세요(수집 중인 종목만 담을 수 있습니다).'); setPfMsgType('error'); return;
+      setPfMsg('종목은 목록에서 골라 주세요(수집 중인 종목만 담을 수 있어요).'); setPfMsgType('error'); return;
     }
     if (!pfQty || !pfPrice || !pfDate) {
-      setPfMsg('모든 항목을 입력해주세요.'); setPfMsgType('error'); return;
+      setPfMsg('모든 항목을 입력해 주세요.'); setPfMsgType('error'); return;
     }
     const buyDate = pfDate.replace(/-/g, '');
     try {
@@ -40,11 +42,12 @@ export default function PortfolioTab({ portfolio, stockPrices }) {
       });
       setPfQuery(''); setPfQty('');
       setPfPrice(''); setPfDate('');
-      setPfMsg('추가됐습니다.'); setPfMsgType('success');
+      setPfMsg('');
       setPfFormOpen(false);
+      showToast(`${pfStock.itmsNm}을(를) 포트폴리오에 담았어요.`, 'success'); // 폼이 닫혀도 보이게 토스트로
     } catch (err) {
       // 수량·매수가·매수일 범위 등은 서버가 이유를 알려준다.
-      setPfMsg(err.response?.data?.message || '추가에 실패했습니다.'); setPfMsgType('error');
+      setPfMsg(err.response?.data?.message || '추가에 실패했어요.'); setPfMsgType('error');
     }
   };
 
@@ -53,7 +56,7 @@ export default function PortfolioTab({ portfolio, stockPrices }) {
   );
 
   const enriched = portfolio.map(p => {
-    const curPrice  = priceMap[p.ticker] ?? p.buyPrice;
+    const curPrice  = priceMap[p.ticker] || p.buyPrice; // 시세 0/없음은 매수가로(−100% 손실로 잡히지 않게)
     const hasPrice  = !!priceMap[p.ticker];
     const invested  = p.buyPrice * p.quantity;
     const evaluated = curPrice    * p.quantity;
@@ -334,7 +337,7 @@ export default function PortfolioTab({ portfolio, stockPrices }) {
                 onChange={e => setPfDate(e.target.value)} />
             </div>
           </div>
-          {pfMsg && <p className={`feedback-msg ${pfMsgType}`}>{pfMsg}</p>}
+          {pfMsg && <p className={`feedback-msg ${pfMsgType}`} role="alert">{pfMsg}</p>}
           <button
             className="btn btn-primary"
             onClick={handleAddPortfolio}
@@ -345,7 +348,7 @@ export default function PortfolioTab({ portfolio, stockPrices }) {
       )}
 
       {portfolio.length === 0 ? (
-        <div className={styles['profile-empty']}>보유 종목이 없습니다.</div>
+        <div className={styles['profile-empty']}>보유 종목이 없어요.</div>
       ) : (
         <div className={styles['pf-list']}>
           {sortedList.map(p => {
@@ -372,7 +375,14 @@ export default function PortfolioTab({ portfolio, stockPrices }) {
                   )}
                   <button
                     className={styles['btn-pf-delete']}
-                    onClick={() => deletePortfolioMutation.mutate(p.portfolioId)}
+                    type="button"
+                    aria-label={`${p.stockName || p.ticker} 삭제`}
+                    onClick={() => {
+                      if (!window.confirm(`${p.stockName || p.ticker}을(를) 포트폴리오에서 삭제할까요?`)) return;
+                      deletePortfolioMutation.mutate(p.portfolioId, {
+                        onError: err => showToast(err.response?.data?.message || '삭제에 실패했어요.', 'error'),
+                      });
+                    }}
                     disabled={deletePortfolioMutation.isPending}>
                     삭제
                   </button>

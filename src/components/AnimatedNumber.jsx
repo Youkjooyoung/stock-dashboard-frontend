@@ -34,8 +34,10 @@ export default function AnimatedNumber({
     }
 
     // Motion을 사용한 부드러운 카운트업/다운
+    // animate() 는 MotionConfig 를 따르지 않아 '애니메이션 줄이기'를 직접 확인한다.
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const controls = animate(from, to, {
-      duration,
+      duration: reduce ? 0 : duration,
       onUpdate: (latest) => {
         if (node) {
           const formatted = formatter 

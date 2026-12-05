@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../hooks/useToast';
 import useStomp from '../hooks/useStomp';
@@ -7,7 +6,6 @@ import {
   Chart as ChartJS, CategoryScale, LinearScale,
   BarElement, LineElement, PointElement, Title, Tooltip, Legend
 } from 'chart.js';
-import AlertNotification from '../components/AlertNotification';
 import NewsSection from '../components/NewsSection';
 import StockCharts from '../components/StockCharts';
 import StockModal from '../components/StockModal';
@@ -17,26 +15,24 @@ import PageState from '../components/PageState';
 import { SkeletonCards, SkeletonTable } from '../components/StockListSkeleton';
 import { useStockPrices, useWatchlist, useToggleWatchlist, QUERY_KEYS } from '../hooks/useQueries';
 import styles from '../styles/pages/DashboardPage.module.css';
+import { formatBasDt, latestBasDt } from '../utils/marketStatus';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, Tooltip, Legend);
 
 
 export default function DashboardPage() {
-  const navigate = useNavigate();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
 
   const [tab, setTab]               = useState('all');
   const [search, setSearch]         = useState('');
   const [modal, setModal]           = useState(null);
-  const userId = localStorage.getItem('userId');
 
   const {
     data: stocks = [],
     isLoading: stocksLoading,
     isError: stocksError,
     isFetching: stocksFetching,
-    dataUpdatedAt,
     refetch: refetchStocks,
   } = useStockPrices();
 
@@ -55,9 +51,9 @@ export default function DashboardPage() {
     const isWatched = watchlist.includes(itemId);
     try {
       await toggleWatchMutation.mutateAsync({ itemId, isWatched });
-    } catch {
-      showToast('로그인이 필요합니다.', 'warning');
-      navigate('/login');
+    } catch (err) {
+      // 로그인 만료는 axios 인터셉터가 로그인 화면으로 보낸다. 여기서는 서버 안내만 보여준다.
+      showToast(err.response?.data?.message || '관심종목 변경에 실패했어요.', 'error');
     }
   };
 
@@ -65,24 +61,19 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <AlertNotification userId={userId} />
-
       <section className={styles['dashboard-main']} aria-busy={stocksLoading || stocksFetching}>
         <div className={styles['dashboard-heading']}>
           <div>
-            <p className={styles['dashboard-eyebrow']}>MARKET OVERVIEW</p>
-            <h1>오늘의 주식 시장</h1>
+            <p className={styles['dashboard-eyebrow']}>시장 개요</p>
+            <h1>주식 시장 한눈에 보기</h1>
             <p className={styles['dashboard-description']}>
               관심 종목과 주요 지표를 한 화면에서 확인하세요.
             </p>
           </div>
-          <div className={styles['dashboard-sync']} role="status" aria-live="polite">
+          {/* 시세는 실시간이 아니라 직전 거래일 종가다. 푸시마다 읽어 주지 않게 live 영역은 두지 않는다. */}
+          <div className={styles['dashboard-sync']}>
             <span className={`${styles['sync-dot']} ${stocksFetching ? styles.fetching : ''}`} aria-hidden="true" />
-            {stocksFetching
-              ? '최신 시세 확인 중'
-              : dataUpdatedAt
-                ? `${new Date(dataUpdatedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} 업데이트`
-                : '시세 대기 중'}
+            {stocks.length ? `${formatBasDt(latestBasDt(stocks))} 종가 기준` : '시세 대기 중'}
           </div>
         </div>
 
@@ -108,7 +99,7 @@ export default function DashboardPage() {
         ) : stocks.length === 0 ? (
           <PageState
             title="표시할 시세가 아직 없어요"
-            description="데이터 수집이 끝난 뒤 자동으로 표시됩니다. 잠시 후 다시 확인해 주세요."
+            description="데이터 수집이 끝난 뒤 자동으로 표시돼요. 잠시 후 다시 확인해 주세요."
             actionLabel="새로고침"
             onAction={() => refetchStocks()}
           />

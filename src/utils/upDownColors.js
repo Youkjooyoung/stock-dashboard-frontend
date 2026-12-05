@@ -3,7 +3,7 @@
 export function upDownColors() {
   const css = getComputedStyle(document.documentElement);
   return {
-    up: css.getPropertyValue('--c-up').trim() || '#F9262A',
-    down: css.getPropertyValue('--c-down').trim() || '#0073CF',
+    up: css.getPropertyValue('--c-up').trim() || '#D40C1A',
+    down: css.getPropertyValue('--c-down').trim() || '#0068BD',
   };
 }

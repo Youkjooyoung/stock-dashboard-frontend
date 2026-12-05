@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import AutocompleteSearch, { matchesInitial } from './AutocompleteSearch';
 import usePriceFlash from '../hooks/usePriceFlash';
+import { openToClose, changeArrow } from '../utils/stockChange';
 import styles from '../styles/components/StockTable.module.css';
 import utils from '../styles/inline-utils.module.css';
 
@@ -53,7 +54,7 @@ export default function StockTable({
   const _s = loadState();
   const [sortKey, setSortKey]           = useState(_s.sortKey    ?? 'trqu');
   const [sortDir, setSortDir]           = useState(_s.sortDir    ?? 'desc');
-  const [page, setPage]                 = useState(1);
+  const [rawPage, setPage]              = useState(1);
   const [pageSize, setPageSize]         = useState(_s.pageSize   ?? 10);
   const [filterOpen, setFilterOpen]     = useState(false);
   const [filterMarket, setFilterMarket] = useState(_s.filterMarket   ?? 'all');
@@ -101,12 +102,7 @@ export default function StockTable({
           matchesInitial(d.itmsNm || '', search);
         return tab === 'watch' ? matchSearch && watchlist.includes(d.itemId) : matchSearch;
       })
-      .map(d => {
-        const open  = d.mkp  || 0;
-        const close = d.clpr || 0;
-        const rate  = open > 0 ? ((close - open) / open * 100) : 0;
-        return { ...d, rate };
-      })
+      .map(d => ({ ...d, rate: openToClose(d).rate }))
       .filter(d => {
         const market = d.mrktCtg || 'KOSPI';
         if (filterMarket !== 'all' && market !== filterMarket) return false;
@@ -126,6 +122,8 @@ export default function StockTable({
   }, [stocks, watchlist, tab, search, filterMarket, filterRateMin, filterRateMax, filterVolMin, sortKey, sortDir]);
 
   const totalPages = Math.ceil(filtered.length / pageSize);
+  // 관심종목 해제 등으로 목록이 줄면 현재 페이지가 끝을 넘을 수 있다.
+  const page = Math.min(rawPage, Math.max(1, totalPages));
 
   const paginated = useMemo(() => {
     return filtered.slice((page - 1) * pageSize, page * pageSize);
@@ -168,7 +166,7 @@ export default function StockTable({
               aria-selected={tab === 'watch'}
               className={`${styles['stock-tab-btn']} ${tab === 'watch' ? styles.active : ''}`}
               onClick={() => handleTabChange('watch')}>
-              즐겨찾기 ★
+              관심종목 ★
             </button>
           </div>
           <button
@@ -285,7 +283,7 @@ export default function StockTable({
                     <SortIcon colKey={col.key} />
                   </button>
                 ) : (
-                  <span aria-label="즐겨찾기">{col.label}</span>
+                  <span aria-label="관심종목">{col.label}</span>
                 )}
               </th>
             ))}
@@ -295,16 +293,16 @@ export default function StockTable({
           {paginated.length === 0 ? (
             <tr>
               <td colSpan={10} className={styles['table-empty']}>
-                {tab === 'watch' ? '즐겨찾기한 종목이 없습니다.' : '검색 결과가 없습니다.'}
+                {tab === 'watch' ? '관심종목이 없어요.' : '검색 결과가 없어요.'}
               </td>
             </tr>
           ) : paginated.map((d) => {
             const open      = d.mkp  || 0;
             const close     = d.clpr || 0;
             const rate      = d.rate;
-            const diff      = close - open;
+            const { diff }  = openToClose(d);
             const cls       = rate > 0 ? 'up' : rate < 0 ? 'down' : 'zero';
-            const sign      = rate > 0 ? '▲' : rate < 0 ? '▼' : '-';
+            const sign      = changeArrow(rate);
             const isWatched = watchlist.includes(d.itemId);
             const flash     = flashMap.get(d.itemId);
             const flashCls  = flash === 'up' ? styles['flash-up'] : flash === 'down' ? styles['flash-down'] : '';
@@ -339,7 +337,7 @@ export default function StockTable({
                     className={`${styles['watch-star']} ${isWatched ? styles.active : styles.inactive}`}
                     onClick={e => { e.stopPropagation(); onToggleWatch(d.itemId); }}
                     onKeyDown={e => e.stopPropagation()}
-                    aria-label={`${d.itmsNm} ${isWatched ? '즐겨찾기 해제' : '즐겨찾기 추가'}`}
+                    aria-label={`${d.itmsNm} ${isWatched ? '관심종목 해제' : '관심종목 추가'}`}
                     aria-pressed={isWatched}
                   >
                     {isWatched ? '★' : '☆'}
@@ -354,15 +352,14 @@ export default function StockTable({
       <div className={styles['stock-cards']}>
         {paginated.length === 0 ? (
           <div className={styles['stock-cards-empty']}>
-            {tab === 'watch' ? '즐겨찾기한 종목이 없습니다.' : '검색 결과가 없습니다.'}
+            {tab === 'watch' ? '관심종목이 없어요.' : '검색 결과가 없어요.'}
           </div>
         ) : paginated.map((d) => {
-          const open      = d.mkp  || 0;
           const close     = d.clpr || 0;
           const rate      = d.rate;
-          const diff      = close - open;
+          const { diff }  = openToClose(d);
           const cls       = rate > 0 ? 'up' : rate < 0 ? 'down' : 'zero';
-          const sign      = rate > 0 ? '▲' : rate < 0 ? '▼' : '-';
+          const sign      = changeArrow(rate);
           const isWatched = watchlist.includes(d.itemId);
           const flash     = flashMap.get(d.itemId);
           const flashCls  = flash === 'up' ? styles['flash-up'] : flash === 'down' ? styles['flash-down'] : '';
@@ -383,7 +380,7 @@ export default function StockTable({
                   className={`${styles['watch-star']} ${isWatched ? styles.active : styles.inactive}`}
                   onClick={e => { e.stopPropagation(); onToggleWatch(d.itemId); }}
                   onKeyDown={e => e.stopPropagation()}
-                  aria-label={`${d.itmsNm} ${isWatched ? '즐겨찾기 해제' : '즐겨찾기 추가'}`}
+                  aria-label={`${d.itmsNm} ${isWatched ? '관심종목 해제' : '관심종목 추가'}`}
                   aria-pressed={isWatched}>
                   {isWatched ? '★' : '☆'}
                 </button>

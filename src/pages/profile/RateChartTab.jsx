@@ -2,21 +2,17 @@ import { Bar } from 'react-chartjs-2';
 import styles from '../../styles/pages/ProfilePage.module.css';
 import utils from '../../styles/inline-utils.module.css';
 import { upDownColors } from '../../utils/upDownColors';
+import { openToClose, changeArrow, CHANGE_BASIS } from '../../utils/stockChange';
 
 export default function RateChartTab({ watchlist }) {
   const { up, down } = upDownColors();
-  const rateList = watchlist.map(s => {
-    const open  = s.mkp  || 0;
-    const close = s.clpr || 0;
-    const rate  = open > 0 ? ((close - open) / open * 100) : 0;
-    return { ...s, rate };
-  });
+  const rateList = watchlist.map(s => ({ ...s, rate: openToClose(s).rate }));
 
   return (
     <>
-      <div className="section-title">즐겨찾기 종목 수익률</div>
+      <div className="section-title">관심종목 등락률 ({CHANGE_BASIS})</div>
       {rateList.length === 0 ? (
-        <div className={styles['profile-empty']}>즐겨찾기한 종목이 없습니다.</div>
+        <div className={styles['profile-empty']}>관심종목이 없어요.</div>
       ) : (
         <>
           <Bar
@@ -50,10 +46,10 @@ export default function RateChartTab({ watchlist }) {
           <div className={utils['section-mt-20']}>
             {[...rateList].sort((a, b) => b.rate - a.rate).map((s, i) => {
               const cls  = s.rate > 0 ? 'up' : s.rate < 0 ? 'down' : 'zero';
-              const sign = s.rate > 0 ? '▲' : s.rate < 0 ? '▼' : '-';
+              const sign = changeArrow(s.rate);
               const medalClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'other';
               return (
-                <div key={i} className={styles['rank-item']}>
+                <div key={s.srtnCd} className={styles['rank-item']}>
                   <div className={styles['rank-item-left']}>
                     <span className={`${styles['rank-medal']} ${styles[medalClass]}`}>{i + 1}</span>
                     <div>

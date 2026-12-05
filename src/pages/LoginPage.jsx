@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import api from '../api/axiosInstance';
 import useAuthStore from '../store/authStore';
 import { API_BASE_URL } from '../config/env';
@@ -11,8 +11,7 @@ export default function LoginPage() {
   const location = useLocation();
   const { setAuth } = useAuthStore();
 
-  const prefillEmail = location.state?.prefillEmail || '';
-  const [email, setEmail]           = useState(prefillEmail || localStorage.getItem('savedEmail') || '');
+  const [email, setEmail]           = useState(localStorage.getItem('savedEmail') || '');
   const [error, setError]           = useState('');
   const [loading, setLoading]       = useState(false);
   const [password, setPassword]     = useState('');
@@ -38,7 +37,7 @@ export default function LoginPage() {
   const handleLogin = async () => {
     setError('');
     setShowResend(false);
-    if (!email || !password) { setError('이메일과 비밀번호를 입력해주세요.'); return; }
+    if (!email || !password) { setError('이메일과 비밀번호를 입력해 주세요.'); return; }
     setLoading(true);
     try {
       const res = await api.post('/auth/login', { email, password });
@@ -51,9 +50,11 @@ export default function LoginPage() {
         navigate('/change-password');
         return;
       }
-      navigate(role === 'ADMIN' ? '/admin' : '/'); // 관리자 전용 계정은 관리자 페이지로
+      // 관리자 전용 계정은 관리자 페이지로, 그 밖에는 로그인 전에 보려던 화면으로 돌아간다.
+      const from = location.state?.from;
+      navigate(role === 'ADMIN' ? '/admin' : (from && from !== '/login' ? from : '/'), { replace: true });
     } catch (err) {
-      const msg = err.response?.data?.message || '로그인에 실패했습니다.';
+      const msg = err.response?.data?.message || '로그인에 실패했어요.';
       setError(msg);
       if (msg === '이메일 인증이 필요합니다.') setShowResend(true);
     } finally {
@@ -92,8 +93,8 @@ export default function LoginPage() {
           <p className="auth-sub">관심 종목을 관리하고 시장을 분석하세요</p>
 
           <div className="auth-field">
-            <label className="auth-label">이메일</label>
-            <input
+            <label className="auth-label" htmlFor="login-email">이메일</label>
+            <input id="login-email"
               className="auth-input"
               type="email"
               placeholder="email@example.com"
@@ -104,9 +105,9 @@ export default function LoginPage() {
           </div>
 
           <div className="auth-field">
-            <label className="auth-label">비밀번호</label>
+            <label className="auth-label" htmlFor="login-password">비밀번호</label>
             <div className="auth-input-row">
-              <input
+              <input id="login-password"
                 className="auth-input"
                 type={showPw ? 'text' : 'password'}
                 placeholder="비밀번호 입력"
@@ -118,7 +119,7 @@ export default function LoginPage() {
                 type="button"
                 className="auth-input-eye"
                 onClick={() => setShowPw(p => !p)}
-                aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'}>
+                aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPw}>
                 {showPw ? '🙈' : '👁'}
               </button>
             </div>
@@ -133,10 +134,10 @@ export default function LoginPage() {
               />
               아이디 기억하기
             </label>
-            <a href="/forgot-password" className={styles['forgot-link']}>비밀번호 찾기</a>
+            <Link to="/forgot-password" className={styles['forgot-link']}>비밀번호 찾기</Link>
           </div>
 
-          {error && <p className="auth-error-msg">{error}</p>}
+          {error && <p className="auth-error-msg" role="alert">{error}</p>}
 
           {showResend && (
             <div className={styles['resend-box']}>
@@ -153,10 +154,10 @@ export default function LoginPage() {
                   : '인증 메일 재발송'}
               </button>
               {resendStatus === 'sent' && (
-                <p className={styles['resend-msg-success']}>인증 메일을 재발송했습니다. 받은 편지함을 확인해주세요.</p>
+                <p className={styles['resend-msg-success']}>인증 메일을 다시 보냈어요. 받은 편지함을 확인해 주세요.</p>
               )}
               {resendStatus === 'error' && (
-                <p className={styles['resend-msg-error']}>발송에 실패했습니다. 잠시 후 다시 시도해주세요.</p>
+                <p className={styles['resend-msg-error']}>발송에 실패했어요. 잠시 후 다시 시도해 주세요.</p>
               )}
             </div>
           )}

@@ -6,7 +6,7 @@
   position: fixed;
   top: calc(var(--header-h) + 12px);
   right: 20px;
-  z-index: 9999;
+  z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
   gap: 8px;

@@ -1,21 +1,20 @@
 import styles from '../../styles/pages/ProfilePage.module.css';
+import { openToClose, changeArrow } from '../../utils/stockChange';
 
-export default function WatchlistTab({ watchlist }) {
+export default function WatchlistTab({ watchlist, onSelect }) {
   return (
     <>
-      <div className="section-title">즐겨찾기 종목 ({watchlist.length})</div>
+      <div className="section-title">관심종목 ({watchlist.length})</div>
       {watchlist.length === 0 ? (
-        <div className={styles['profile-empty']}>즐겨찾기한 종목이 없습니다.</div>
+        <div className={styles['profile-empty']}>관심종목이 없어요. 대시보드 표에서 ☆를 눌러 추가해 보세요.</div>
       ) : (
-        watchlist.map((s, i) => {
-          const open  = s.mkp  || 0;
+        watchlist.map((s) => {
           const close = s.clpr || 0;
-          const rate  = open > 0 ? ((close - open) / open * 100) : 0;
-          const diff  = close - open;
+          const { diff, rate } = openToClose(s);
           const cls   = rate > 0 ? 'up' : rate < 0 ? 'down' : 'zero';
-          const sign  = rate > 0 ? '▲' : rate < 0 ? '▼' : '-';
+          const sign  = changeArrow(rate);
           return (
-            <div key={i} className={styles['watchlist-item']}>
+            <button type="button" key={s.srtnCd} className={styles['watchlist-item']} onClick={() => onSelect(s)}>
               <div className={styles['watchlist-item-info']}>
                 <p className={styles['item-name']}>{s.itmsNm}</p>
                 <p className={styles['item-code']}>{s.srtnCd} · {s.mrktCtg}</p>
@@ -26,7 +25,7 @@ export default function WatchlistTab({ watchlist }) {
                   {sign} {Math.abs(diff).toLocaleString()} ({rate.toFixed(2)}%)
                 </p>
               </div>
-            </div>
+            </button>
           );
         })
       )}

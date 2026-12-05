@@ -16,7 +16,7 @@ export default function AlertsTab({ alerts }) {
     <>
       <div className="section-title">목표가 알림 ({alerts.length})</div>
       {alerts.length === 0 ? (
-        <div className={styles['profile-empty']}>설정된 알림이 없습니다.</div>
+        <div className={styles['profile-empty']}>설정된 알림이 없어요.</div>
       ) : (
         alerts.map(a => (
           <div

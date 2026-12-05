@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import api from '../api/axiosInstance';
 import { renderMarkdown } from '../utils/markdownLite';
+import { openToClose } from '../utils/stockChange';
 import styles from '../styles/components/AiAnalysis.module.css';
 
 function buildStockPrompt(stock) {
-  const changeSign = stock.vs > 0 ? '+' : '';
+  // 서버 시세에는 전일 대비·시가총액이 없다. 있는 값(시가·고가·저가·종가)만 보낸다.
+  const { diff, rate } = openToClose(stock);
+  const sign = diff > 0 ? '+' : '';
   return `다음 종목을 분석해 주세요.
 
 종목명: ${stock.itmsNm}
 종목코드: ${stock.srtnCd}
-현재가: ${(stock.clpr || 0).toLocaleString()}원
-전일대비: ${changeSign}${(stock.vs || 0).toLocaleString()}원 (${changeSign}${stock.fltRt || 0}%)
+기준일 종가: ${(stock.clpr || 0).toLocaleString()}원
+시가·고가·저가: ${(stock.mkp || 0).toLocaleString()} / ${(stock.hipr || 0).toLocaleString()} / ${(stock.lopr || 0).toLocaleString()}원
+시가 대비: ${sign}${diff.toLocaleString()}원 (${sign}${rate.toFixed(2)}%)
 거래량: ${(stock.trqu || 0).toLocaleString()}주
-시가총액: ${stock.mrktTotAmt ? `${Math.round(stock.mrktTotAmt / 100000000).toLocaleString()}억원` : '정보 없음'}
 
 아래 항목을 중심으로 한국어로 답변해 주세요.
 1. 가격 흐름과 주요 포인트
@@ -28,7 +31,7 @@ function buildPortfolioPrompt(portfolio, priceMap) {
   let totalCur = 0;
 
   const items = portfolio.map((p) => {
-    const cur = priceMap[p.ticker] ?? p.buyPrice;
+    const cur = priceMap[p.ticker] || p.buyPrice;
     const pnl = (cur - p.buyPrice) * p.quantity;
     const rate = p.buyPrice > 0 ? ((cur - p.buyPrice) / p.buyPrice) * 100 : 0;
     totalBuy += p.buyPrice * p.quantity;
@@ -69,7 +72,7 @@ export default function AiAnalysis({ type, stock, portfolio, priceMap }) {
   const handleAnalyze = async () => {
     const prompt = buildPrompt();
     if (!prompt) {
-      setError('분석할 데이터가 없습니다.');
+      setError('분석할 데이터가 없어요.');
       return;
     }
 
@@ -81,7 +84,7 @@ export default function AiAnalysis({ type, stock, portfolio, priceMap }) {
       const res = await api.post('/ai/analyze', { prompt }, { timeout: 60000 });
       setAnalysis(res.data.analysis || '');
     } catch (e) {
-      const msg = e.response?.data?.message || e.response?.data?.error || 'AI 분석 요청에 실패했습니다.';
+      const msg = e.response?.data?.message || e.response?.data?.error || 'AI 분석 요청에 실패했어요.';
       setError(msg);
     } finally {
       setLoading(false);
@@ -107,7 +110,7 @@ export default function AiAnalysis({ type, stock, portfolio, priceMap }) {
           <span className={styles['ai-dot']} />
           <span className={styles['ai-dot']} />
           <span className={styles['ai-dot']} />
-          <span className={styles['ai-loading-text']}>AI가 데이터를 분석하고 있습니다.</span>
+          <span className={styles['ai-loading-text']}>AI가 데이터를 분석하고 있어요.</span>
         </div>
       )}
 
@@ -121,7 +124,7 @@ export default function AiAnalysis({ type, stock, portfolio, priceMap }) {
 
       {!loading && !analysis && !error && (
         <div className={styles['ai-placeholder']}>
-          선택한 데이터를 기반으로 AI 분석을 요청할 수 있습니다.
+          선택한 데이터를 기반으로 AI 분석을 요청할 수 있어요.
         </div>
       )}
     </div>

@@ -1,8 +1,8 @@
 .container {
   position: fixed;
-  top: 20px;
+  bottom: 96px; /* 오른쪽 아래 AI 채팅 버튼(56px) 위 */
   right: 20px;
-  z-index: 9999;
+  z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -29,9 +29,11 @@
   animation: slideOut 0.3s ease forwards;
 }
 
-.success { background-color: #22c55e; }
-.error   { background-color: #ef4444; }
-.info    { background-color: #3b82f6; }
+/* 흰 글자 대비 4.5:1 이상인 어두운 색. 오류는 상승색 설정과 무관하게 빨강 */
+.success { background-color: #047857; }
+.error   { background-color: #B91C1C; }
+.warning { background-color: #B45309; }
+.info    { background-color: #1D4ED8; }
 
 .icon {
   font-size: 16px;

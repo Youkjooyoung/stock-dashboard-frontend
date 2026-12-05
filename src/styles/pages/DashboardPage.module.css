@@ -74,7 +74,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--up);
+  background: var(--danger);
 }
 
 .sync-dot.fetching {

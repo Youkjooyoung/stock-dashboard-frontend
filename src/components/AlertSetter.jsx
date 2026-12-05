@@ -30,8 +30,9 @@ export default function AlertSetter({ stock }) {
   }, [targetPrice, alertType, alerts]);
 
   const handleAdd = async () => {
-    if (!targetPrice) { setMsg('목표가를 입력해주세요.'); return; }
-    if (isDuplicate)  { setMsg('동일한 조건의 알림이 이미 있습니다.'); return; }
+    if (!targetPrice) { setMsg('목표가를 입력해 주세요.'); return; }
+    if (!(Number(targetPrice) > 0)) { setMsg('목표가는 0보다 커야 해요.'); return; }
+    if (isDuplicate)  { setMsg('동일한 조건의 알림이 이미 있어요.'); return; }
     try {
       await addAlert.mutateAsync({
         ticker:      stock.srtnCd,
@@ -44,15 +45,15 @@ export default function AlertSetter({ stock }) {
       setTargetPrice('');
       setTimeout(() => setMsg(''), 2000);
     } catch (err) {
-      setMsg(err.response?.data?.message || '알림 등록에 실패했습니다.');
+      setMsg(err.response?.data?.message || '알림 등록에 실패했어요.');
     }
   };
 
   const handleDelete = async (alertId) => {
     try {
       await deleteAlert.mutateAsync(alertId);
-    } catch {
-      /* ignore */
+    } catch (err) {
+      setMsg(err.response?.data?.message || '알림 삭제에 실패했어요.');
     }
   };
 

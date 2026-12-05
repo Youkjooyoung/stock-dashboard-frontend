@@ -4,7 +4,9 @@
  * @returns {string}
  */
 export function toYYYYMMDD(date) {
-  return date.toISOString().slice(0, 10).replace(/-/g, '');
+  // toISOString 은 UTC 라 한국 시간 0~9시에는 하루 전 날짜가 된다. 로컬 날짜로 만든다.
+  const pad = n => String(n).padStart(2, '0');
+  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
 }
 
 /**

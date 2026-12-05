@@ -32,8 +32,9 @@ export function SearchBox({ label, placeholder, value, onChange }) {
   );
 }
 
-export function Pager({ page, total, count, perPage, onChange }) {
+export function Pager({ page: rawPage, total, count, perPage, onChange }) {
   if (count === 0) return null;
+  const page = Math.min(rawPage, total);
   const from = (page - 1) * perPage + 1;
   const to = Math.min(page * perPage, count);
   return (

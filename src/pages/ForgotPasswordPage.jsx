@@ -11,14 +11,14 @@ export default function ForgotPasswordPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!email) { setError('이메일을 입력해주세요.'); return; }
+        if (!email) { setError('이메일을 입력해 주세요.'); return; }
         setStatus('loading');
         setError('');
         try {
             await api.post('/auth/forgot-password', { email });
             setStatus('sent');
         } catch (err) {
-            setError(err.response?.data?.message || '오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+            setError(err.response?.data?.message || '오류가 발생했어요. 잠시 후 다시 시도해 주세요.');
             setStatus('idle');
         }
     };
@@ -74,8 +74,8 @@ export default function ForgotPasswordPage() {
                     <h1 className="auth-headline">비밀번호를<br/>잊으셨나요?</h1>
                     <p className="auth-sub">가입한 이메일을 입력하시면<br/>재설정 링크를 보내드릴게요</p>
                     <div className="auth-field">
-                        <label className="auth-label">이메일</label>
-                        <input
+                        <label className="auth-label" htmlFor="forgot-email">이메일</label>
+                        <input id="forgot-email"
                             className="auth-input"
                             type="email"
                             placeholder="가입한 이메일 주소"
@@ -84,7 +84,7 @@ export default function ForgotPasswordPage() {
                             autoComplete="email"
                         />
                     </div>
-                    {error && <p className="auth-error-msg">{error}</p>}
+                    {error && <p className="auth-error-msg" role="alert">{error}</p>}
                     <div className="auth-cta-bar">
                         <button
                             className="auth-btn"

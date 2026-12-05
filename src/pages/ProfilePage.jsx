@@ -5,6 +5,7 @@ import { useWatchlist, useUserInfo, useSocialLinks, usePortfolio, useAlerts } fr
 import { uploadProfileImage } from '../api/profileApi';
 import { formatShortDate } from '../utils/dateUtils';
 import NicknameModal from './profile/NicknameModal';
+import { RouteLoading } from '../components/PageState';
 import AccountTab from './profile/AccountTab';
 import AiSettingsTab from './profile/AiSettingsTab';
 import InquiryTab from './profile/InquiryTab';
@@ -42,7 +43,7 @@ export default function ProfilePage() {
   }
 
   /* ── React Query 데이터 ── */
-  const { data: userInfo, refetch: refetchUserInfo }  = useUserInfo();
+  const { data: userInfo, isLoading: userLoading, refetch: refetchUserInfo }  = useUserInfo();
   const { data: socialLinks = [] }  = useSocialLinks();
   const { data: watchlistIds = [] } = useWatchlist();
   const { data: portfolio = [] }    = usePortfolio();
@@ -77,6 +78,7 @@ export default function ProfilePage() {
   const [avatarPreview, setAvatarPreview]   = useState('');
   const [avatarFile, setAvatarFile]           = useState(null);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [avatarUploading, setAvatarUploading] = useState(false);
 
   const watchCount = watchlistIds.length;
   const joinDate   = userInfo?.createdAt || '';
@@ -95,7 +97,8 @@ export default function ProfilePage() {
   };
 
   const handleAvatarConfirm = async () => {
-    if (!avatarFile) return;
+    if (!avatarFile || avatarUploading) return;
+    setAvatarUploading(true);
     try {
         const imageUrl = await uploadProfileImage(avatarFile);
         setAvatar(imageUrl);
@@ -103,11 +106,15 @@ export default function ProfilePage() {
         setAvatarModalOpen(false);
         setAvatarPreview('');
         setAvatarFile(null);
+        setAvatarUploading(false);
+        showToast('프로필 사진을 바꿨어요.', 'success');
     } catch (err) {
-        showToast(err.response?.data?.message || '이미지 업로드에 실패했습니다.', 'error');
+        setAvatarUploading(false);
+        showToast(err.response?.data?.message || '이미지 업로드에 실패했어요.', 'error');
     }
   };
   const handleAvatarCancel = () => {
+    if (avatarUploading) return;
     setAvatarModalOpen(false);
     setAvatarPreview('');
   };
@@ -118,6 +125,9 @@ export default function ProfilePage() {
     setNickModalOpen(false);
   };
 
+  // 불러오기 전에는 '0개'·임시 이메일이 잠깐 보이지 않게 한다.
+  if (userLoading) return <RouteLoading label="계정 정보를 불러오는 중이에요." />;
+
   return (
     <div>
       <div className={section.page}>
@@ -125,24 +135,33 @@ export default function ProfilePage() {
         {/* ── 아바타 미리보기 모달 ── */}
         {avatarModalOpen && (
           <div className={styles['profile-modal-overlay']} onClick={handleAvatarCancel}>
-            <div className={styles['profile-modal']} onClick={e => e.stopPropagation()}>
+            <div
+              className={styles['profile-modal']}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="avatar-modal-title"
+              onClick={e => e.stopPropagation()}
+              onKeyDown={e => { if (e.key === 'Escape') handleAvatarCancel(); }}
+            >
               <div className={styles['profile-modal-header']}>
-                <h3 className={styles['profile-modal-title']}>프로필 사진 변경</h3>
-                <button className={styles['profile-modal-close']} onClick={handleAvatarCancel}>✕</button>
+                <h3 id="avatar-modal-title" className={styles['profile-modal-title']}>프로필 사진 변경</h3>
+                <button type="button" className={styles['profile-modal-close']} onClick={handleAvatarCancel} aria-label="닫기" disabled={avatarUploading}>✕</button>
               </div>
               <div className={`${styles['profile-modal-body']} ${utils['text-center']}`}>
                 <img
                   src={avatarPreview}
-                  alt="preview"
+                  alt="새 프로필 사진 미리보기"
                   className={utils['avatar-preview']}
                 />
                 <p className={utils['avatar-preview-caption']}>
-                  이 사진으로 변경하시겠습니까?
+                  이 사진으로 바꿀까요?
                 </p>
               </div>
               <div className={styles['profile-modal-footer']}>
-                <button className="btn btn-outline" onClick={handleAvatarCancel}>취소</button>
-                <button className="btn btn-primary" onClick={handleAvatarConfirm}>변경완료</button>
+                <button type="button" className="btn btn-outline" onClick={handleAvatarCancel} disabled={avatarUploading}>취소</button>
+                <button type="button" className="btn btn-primary" onClick={handleAvatarConfirm} disabled={avatarUploading} autoFocus>
+                  {avatarUploading ? '올리는 중…' : '바꾸기'}
+                </button>
               </div>
             </div>
           </div>

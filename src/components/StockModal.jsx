@@ -12,6 +12,8 @@ import { useStockDetail, useStockNews, useCollectTickerHistory } from '../hooks/
 import useAuthStore from '../store/authStore';
 import { SkeletonChart, SkeletonNews } from './StockModalSkeleton';
 import { toYYYYMMDD, formatNewsDate } from '../utils/dateUtils';
+import { openToClose, changeArrow, CHANGE_BASIS } from '../utils/stockChange';
+import { formatBasDt } from '../utils/marketStatus';
 import styles from '../styles/components/StockModal.module.css';
 
 let scrollLockCount = 0;
@@ -32,6 +34,9 @@ function unlockBodyScroll() {
     document.documentElement.style.overflow = savedHtmlOverflow;
   }
 }
+
+// canvas 는 CSS 변수를 못 읽으므로 그릴 때 실제 색 값을 꺼낸다.
+const lineColor = () => getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#121212';
 
 const chartOptions = {
   responsive: true,
@@ -112,16 +117,47 @@ export default function StockModal({ stock, onClose }) {
   const [period, setPeriod] = useState('일');
   const [collectOpen, setCollectOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('overview');
+  // 모달은 닫혀도 마운트돼 있어서, 다른 종목을 열면 탭·기간을 처음 상태로 돌린다.
+  const [prevTicker, setPrevTicker] = useState(stock?.srtnCd);
+  if (stock && stock.srtnCd !== prevTicker) {
+    setPrevTicker(stock.srtnCd);
+    setActiveTab('overview');
+    setPeriod('일');
+    setChartType('candle');
+  }
   const tabGroupRef = useRef(null);
   const modalBodyRef = useRef(null);
 
   const { data: detailData = [], isLoading: chartLoading } = useStockDetail(stock?.srtnCd);
   const { data: news = [], isLoading: newsLoading } = useStockNews(stock?.itmsNm);
 
+  // 키보드 사용자: 열리면 닫기 버튼에 포커스, Esc 로 닫기, 닫히면 원래 자리로 포커스를 돌려준다.
+  const closeBtnRef = useRef(null);
+  const boxRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; });
   useEffect(() => {
     if (!stock) return;
     lockBodyScroll();
-    return unlockBodyScroll;
+    const prevFocus = document.activeElement;
+    closeBtnRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key === 'Escape') { onCloseRef.current(); return; }
+      if (e.key !== 'Tab' || !boxRef.current) return;
+      // 포커스가 모달 밖(뒤 페이지)으로 빠지지 않게 처음↔끝에서 돌린다.
+      const items = boxRef.current.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      const inside = boxRef.current.contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      unlockBodyScroll();
+      prevFocus?.focus?.();
+    };
   }, [stock]);
 
   useLayoutEffect(() => {
@@ -165,10 +201,9 @@ export default function StockModal({ stock, onClose }) {
   const high = stock.hipr || 0;
   const low = stock.lopr || 0;
   const vol = stock.trqu || 0;
-  const diff = close - open;
-  const rate = open > 0 ? ((diff / open) * 100) : 0;
+  const { diff, rate } = openToClose(stock);
   const cls = rate > 0 ? 'up' : rate < 0 ? 'down' : 'zero';
-  const sign = rate > 0 ? '▲' : rate < 0 ? '▼' : '−';
+  const sign = changeArrow(rate);
 
   const stats = [
     { label: '시가', value: open, cls: '' },
@@ -176,7 +211,7 @@ export default function StockModal({ stock, onClose }) {
     { label: '고가', value: high, cls: 'up' },
     { label: '저가', value: low, cls: 'down' },
     { label: '거래량', value: vol, cls: '', isVolume: true },
-    { label: '등락률', value: rate, diff, cls, isRate: true },
+    { label: `등락률(${CHANGE_BASIS})`, value: rate, diff, cls, isRate: true },
   ];
 
   return createPortal(
@@ -190,7 +225,11 @@ export default function StockModal({ stock, onClose }) {
         exit="exit">
 
         <motion.div
+          ref={boxRef}
           className={styles['modal-box']}
+          role="dialog"
+          aria-modal="true"
+          aria-label={stock.itmsNm}
           onClick={e => e.stopPropagation()}
           variants={modalVariants}
           initial="hidden"
@@ -206,10 +245,11 @@ export default function StockModal({ stock, onClose }) {
                 <span className={styles['modal-stock-sep']}>·</span>
                 <span className="market-badge">{stock.mrktCtg || 'KOSPI'}</span>
                 <span className={styles['modal-stock-sep']}>·</span>
-                <span className={styles['modal-stock-date']}>{stock.basDt}</span>
+                <span className={styles['modal-stock-date']}>{formatBasDt(stock.basDt)} 종가</span>
               </div>
             </div>
             <button
+              ref={closeBtnRef}
               className={styles['modal-close']}
               onClick={onClose}
               aria-label="닫기">
@@ -222,6 +262,7 @@ export default function StockModal({ stock, onClose }) {
             {TABS.map(t => (
               <button
                 key={t.key}
+                type="button"
                 role="tab"
                 aria-selected={activeTab === t.key}
                 className={`${styles['modal-tab']} ${activeTab === t.key ? styles.active : ''}`}
@@ -314,6 +355,8 @@ export default function StockModal({ stock, onClose }) {
                       {PERIODS.map((p) => (
                         <button
                           key={p}
+                          type="button"
+                          aria-pressed={period === p}
                           className={`${styles['modal-chart-tab']} ${period === p ? styles.active : ''}`}
                           onClick={() => setPeriod(p)}>
                           {p}
@@ -323,11 +366,15 @@ export default function StockModal({ stock, onClose }) {
 
                     <div className={styles['modal-chart-tab-group']}>
                       <button
+                        type="button"
+                        aria-pressed={chartType === 'candle'}
                         className={`${styles['modal-chart-tab']} ${chartType === 'candle' ? styles.active : ''}`}
                         onClick={() => setChartType('candle')}>
                         캔들
                       </button>
                       <button
+                        type="button"
+                        aria-pressed={chartType === 'line'}
                         className={`${styles['modal-chart-tab']} ${chartType === 'line' ? styles.active : ''}`}
                         onClick={() => setChartType('line')}>
                         라인
@@ -352,20 +399,20 @@ export default function StockModal({ stock, onClose }) {
                           datasets: [{
                             label: '종가',
                             data: detailData.map(d => d.clpr),
-                            borderColor: 'var(--text-1)',
+                            borderColor: lineColor(),
                             backgroundColor: 'rgba(11,13,16,0.05)',
                             tension: 0.3,
                             fill: true,
                             pointRadius: 2,
                             pointHoverRadius: 4,
-                            pointBackgroundColor: 'var(--text-1)',
+                            pointBackgroundColor: lineColor(),
                           }]
                         }}
                         options={chartOptions}
                       />
                     )
                   ) : (
-                    <div className={styles['modal-chart-loading']}>데이터가 없습니다.</div>
+                    <div className={styles['modal-chart-loading']}>데이터가 없어요.</div>
                   )}
                 </div>
               </div>
@@ -390,7 +437,7 @@ export default function StockModal({ stock, onClose }) {
                     </a>
                   ))
                 ) : (
-                  <div className={styles['modal-news-empty']}>관련 뉴스가 없습니다.</div>
+                  <div className={styles['modal-news-empty']}>관련 뉴스가 없어요.</div>
                 )}
               </div>
             )}

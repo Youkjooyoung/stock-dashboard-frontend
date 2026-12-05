@@ -13,7 +13,6 @@ export const QUERY_KEYS = {
   news:            (query) => ['news', query],
   stockNews:       (stockName) => ['news', 'stock', stockName],
   alerts:          ['alerts'],
-  alertsByTicker:  (ticker) => ['alerts', ticker],
   userInfo:        ['user', 'info'],
   portfolio:       ['portfolio'],
   socialLinks:     ['user', 'social'],
@@ -89,7 +88,18 @@ export function useToggleWatchlist() {
       isWatched
         ? api.delete(`/user/watchlist/${itemId}`)
         : api.post(`/user/watchlist/${itemId}`),
-    onSuccess: () => {
+    // 별은 누르는 즉시 바뀌고, 실패하면 원래대로 돌린다.
+    onMutate: async ({ itemId, isWatched }) => {
+      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.watchlist });
+      const prev = queryClient.getQueryData(QUERY_KEYS.watchlist);
+      queryClient.setQueryData(QUERY_KEYS.watchlist, (ids = []) =>
+        isWatched ? ids.filter(id => id !== itemId) : [...ids, itemId]);
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      queryClient.setQueryData(QUERY_KEYS.watchlist, ctx?.prev);
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.watchlist });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.watchlistDetail });
     },

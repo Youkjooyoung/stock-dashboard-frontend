@@ -8,6 +8,7 @@ export default function VerifyEmailPage() {
   const [status, setStatus]           = useState('loading');
   const [resendEmail, setResendEmail] = useState('');
   const [resendStatus, setResendStatus] = useState(null);
+  const [errorMsg, setErrorMsg]       = useState('');
   const called = useRef(false);
 
   const handleResend = async () => {
@@ -16,7 +17,9 @@ export default function VerifyEmailPage() {
     try {
       await api.post('/auth/resend-verify', { email: resendEmail });
       setResendStatus('sent');
-    } catch {
+      setTimeout(() => setResendStatus(null), 60000); // 60초 뒤 다시 보낼 수 있다(로그인 화면과 같은 간격)
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || '이메일을 확인하거나 잠시 후 다시 시도해 주세요.');
       setResendStatus('error');
     }
   };
@@ -25,6 +28,7 @@ export default function VerifyEmailPage() {
     if (called.current) return;
     called.current = true;
     const token = new URLSearchParams(window.location.search).get('token');
+    window.history.replaceState(null, '', window.location.pathname); // 토큰이 방문 기록에 남지 않게
     if (!token) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setStatus('error');
@@ -35,7 +39,7 @@ export default function VerifyEmailPage() {
         setStatus('success');
         setTimeout(() => navigate('/login'), 3000);
       })
-      .catch(() => setStatus('error'));
+      .catch(err => { setErrorMsg(err.response?.data?.message || ''); setStatus('error'); });
   }, [navigate]);
 
   if (status === 'loading') {
@@ -59,7 +63,7 @@ export default function VerifyEmailPage() {
           <div className="auth-hero">
             <div className="auth-hero-emoji success">✅</div>
             <h2 className="auth-hero-title">이메일 인증이<br/>완료됐어요</h2>
-            <p className="auth-hero-sub">잠시 후 로그인 페이지로 이동합니다.</p>
+            <p className="auth-hero-sub">잠시 후 로그인 페이지로 이동해요.</p>
           </div>
           <div className="auth-cta-bar">
             <button type="button" className="auth-btn" onClick={() => navigate('/login')}>
@@ -78,14 +82,14 @@ export default function VerifyEmailPage() {
           <div className="auth-hero-emoji">❌</div>
           <h2 className="auth-hero-title">인증에 실패했어요</h2>
           <p className="auth-hero-sub">
-            인증 링크가 만료됐거나 유효하지 않아요.<br/>
-            이메일을 입력하고 인증 메일을 다시 받아보세요.
+            {errorMsg && resendStatus !== 'error' ? errorMsg : '인증 링크가 만료됐거나 유효하지 않아요.'}<br/>
+            이메일을 입력하고 인증 메일을 다시 받아 보세요.
           </p>
         </div>
         <div className="auth-body">
           <div className="auth-field">
-            <label className="auth-label">이메일</label>
-            <input
+            <label className="auth-label" htmlFor="verify-email">이메일</label>
+            <input id="verify-email"
               className="auth-input"
               type="email"
               placeholder="가입한 이메일 주소"
@@ -95,10 +99,10 @@ export default function VerifyEmailPage() {
             />
           </div>
           {resendStatus === 'sent' && (
-            <p className="auth-help-msg">인증 메일을 재발송했습니다. 받은 편지함을 확인해주세요.</p>
+            <p className="auth-help-msg auth-success-msg" role="status">인증 메일을 다시 보냈어요. 받은 편지함을 확인해 주세요. 60초 뒤 다시 보낼 수 있어요.</p>
           )}
           {resendStatus === 'error' && (
-            <p className="auth-error-msg">이메일을 확인하거나 잠시 후 다시 시도해주세요.</p>
+            <p className="auth-error-msg" role="alert">{errorMsg}</p>
           )}
         </div>
         <div className="auth-cta-bar">

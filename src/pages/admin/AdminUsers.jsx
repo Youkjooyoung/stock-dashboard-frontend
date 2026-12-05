@@ -118,7 +118,11 @@ export default function AdminUsers({ initialFilter = 'ALL' }) {
                       <td><span className={u.role === 'ADMIN' ? styles.badgeAdmin : styles.badge}>{u.role === 'ADMIN' ? '관리자' : '일반'}</span></td>
                       <td><span className={`${styles.state} ${st.cls}`}>{st.label}</span></td>
                       <td className={styles.right}>
-                        <button type="button" className={styles.btnSm} onClick={() => setSelectedId(u.userId === selectedId ? null : u.userId)}>
+                        <button type="button" className={styles.btnSm} onClick={() => {
+                          setSelectedId(u.userId === selectedId ? null : u.userId);
+                          // 패널이 표 아래(화면 밖)에 열리므로 그리고 나서 보이는 곳으로 옮긴다
+                          requestAnimationFrame(() => document.getElementById('admin-user-panel')?.scrollIntoView({ block: 'nearest' }));
+                        }}>
                           {u.userId === selectedId ? '닫기' : '관리'}
                         </button>
                       </td>
@@ -133,7 +137,7 @@ export default function AdminUsers({ initialFilter = 'ALL' }) {
       </section>
 
       {selected && (
-        <section className={`${styles.card} ${styles.actionPanel}`} aria-label="선택한 회원 관리">
+        <section id="admin-user-panel" className={`${styles.card} ${styles.actionPanel}`} aria-label="선택한 회원 관리">
           <div>
             <p className={styles.cardTitle}>ID {selected.userId} · {selected.email}</p>
             <p className={styles.pageSub}>{stateOf(selected).label} · 가입 {formatDate(selected.createdAt)}</p>

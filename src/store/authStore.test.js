@@ -122,6 +122,22 @@ describe('authStore', () => {
 			expect(localStorage.getItem('refreshToken')).toBeNull();
 		});
 
+		it('[보안] 이전 사용자의 서버 데이터 캐시·알림 배지·아바타를 지운다(다음 로그인 사용자에게 안 보이게)', async () => {
+			const { queryClient } = await import('../api/queryClient');
+			const useAlertStore = (await import('./alertStore')).default;
+			queryClient.setQueryData(['portfolio'], [{ ticker: '005930' }]);
+			useAlertStore.getState().increment();
+			localStorage.setItem('userAvatar', 'https://x/a.png');
+			sessionStorage.setItem('forcePwChange', 'Y');
+
+			await useAuthStore.getState().logout();
+
+			expect(queryClient.getQueryData(['portfolio'])).toBeUndefined();
+			expect(useAlertStore.getState().badgeCount).toBe(0);
+			expect(localStorage.getItem('userAvatar')).toBeNull();
+			expect(sessionStorage.getItem('forcePwChange')).toBeNull();
+		});
+
 		it('로그아웃하면 상태를 비운다', async () => {
 			useAuthStore.setState({ token: 'at', user: 'u@x.com', role: 'USER' });
 

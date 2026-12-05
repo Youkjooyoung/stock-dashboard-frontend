@@ -7,6 +7,8 @@ export default function StockChat({ ticker, stockName }) {
   const [messages, setMessages]       = useState([]);
   const [input, setInput]             = useState('');
   const [connected, setConnected]     = useState(false);
+  const [errorTicker, setErrorTicker] = useState(null); // 이력을 못 불러온 종목(종목이 바뀌면 자연히 풀린다)
+  const historyError = errorTicker === ticker;
   const [profileImageUrl, setProfileImageUrl] = useState('');
   const listRef = useRef(null);
 
@@ -21,9 +23,16 @@ export default function StockChat({ ticker, stockName }) {
   }, []);
 
   useEffect(() => {
+    let alive = true;
     api.get(`/chat/${ticker}`)
-      .then(res => setMessages(res.data))
-      .catch(() => {});
+      .then(res => {
+        if (!alive) return; // 종목을 바꾼 뒤 늦게 온 이전 종목 이력은 버린다
+        // 이력보다 먼저 소켓으로 받은 이 종목 메시지는 지우지 않고 뒤에 붙인다.
+        const ids = new Set(res.data.map(m => m.msgId));
+        setMessages(prev => [...res.data, ...prev.filter(m => m.ticker === ticker && !ids.has(m.msgId))]);
+      })
+      .catch(() => { if (alive) setErrorTicker(ticker); });
+    return () => { alive = false; };
   }, [ticker]);
 
   // 인증 헤더는 useStomp 가 접속 직전에 최신 토큰으로 넣는다.
@@ -56,7 +65,7 @@ export default function StockChat({ ticker, stockName }) {
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); sendMessage(); }
   };
 
   const formatTime = (dateStr) => {
@@ -78,8 +87,11 @@ export default function StockChat({ ticker, stockName }) {
       </div>
 
       <div className={styles['chat-message-list']} ref={listRef}>
-        {messages.length === 0 && (
-          <div className={styles['chat-empty']}>첫 번째 의견을 남겨보세요!</div>
+        {historyError && (
+          <div className={styles['chat-empty']} role="alert">이전 대화를 불러오지 못했어요. 새 메시지는 계속 받아요.</div>
+        )}
+        {!historyError && messages.length === 0 && (
+          <div className={styles['chat-empty']}>첫 번째 의견을 남겨 보세요!</div>
         )}
         {messages.map((msg, i) => {
           const isMine = isMyMessage(msg);

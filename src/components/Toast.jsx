@@ -53,7 +53,6 @@ const iconVariants = {
       transition: {
         scale: { type: 'spring', stiffness: 300, damping: 15 },
         y: { 
-          repeat: Infinity,
           duration: 1.5,
           ease: 'easeInOut'
         }
@@ -106,6 +105,8 @@ function ToastItem({ id, type, message, onRemove }) {
   const startTimeRef = useRef(0);
   const remainingTimeRef = useRef(DURATIONS[type]);
   const timerRef = useRef(null);
+  // 호버로 멈출 때와 언마운트 때 같이 멈춰야 해서 ref 로 둔다.
+  const intervalRef = useRef(null);
 
   const startTimer = useCallback(() => {
     startTimeRef.current = Date.now();
@@ -114,30 +115,30 @@ function ToastItem({ id, type, message, onRemove }) {
     }, remainingTimeRef.current);
 
     // Progress 애니메이션
-    const progressInterval = setInterval(() => {
+    clearInterval(intervalRef.current);
+    intervalRef.current = setInterval(() => {
       const elapsed = Date.now() - startTimeRef.current;
       const remaining = Math.max(0, remainingTimeRef.current - elapsed);
       const newProgress = (remaining / DURATIONS[type]) * 100;
       setProgress(newProgress);
-      
+
       if (remaining <= 0) {
-        clearInterval(progressInterval);
+        clearInterval(intervalRef.current);
       }
     }, 16); // ~60fps
-
-    return () => clearInterval(progressInterval);
   }, [id, type, onRemove]);
 
   useEffect(() => {
-    const cleanup = startTimer();
+    startTimer();
     return () => {
-      cleanup?.();
-      if (timerRef.current) clearTimeout(timerRef.current);
+      clearInterval(intervalRef.current);
+      clearTimeout(timerRef.current);
     };
   }, [startTimer]);
 
   const handleMouseEnter = () => {
     setIsPaused(true);
+    clearInterval(intervalRef.current);
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       const elapsed = Date.now() - startTimeRef.current;
@@ -183,6 +184,7 @@ function ToastItem({ id, type, message, onRemove }) {
       <motion.button 
         className={styles.close} 
         type="button" 
+        aria-label="알림 닫기"
         onClick={dismiss}
         whileHover={{ scale: 1.2, rotate: 90 }}
         whileTap={{ scale: 0.9 }}
@@ -203,11 +205,13 @@ function ToastItem({ id, type, message, onRemove }) {
   );
 }
 
+let toastSeq = 0;
+
 export function ToastContainer({ children }) {
   const [toasts, setToasts] = useState([]);
 
   const showToast = useCallback((message, type = 'info') => {
-    const id = Date.now();
+    const id = ++toastSeq; // Date.now() 는 같은 ms 에 두 번 부르면 겹친다
     setToasts(prev => [...prev, { id, type, message }]);
   }, []);
 
@@ -218,7 +222,7 @@ export function ToastContainer({ children }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className={styles.container}>
+      <div className={styles.container} role="status" aria-live="polite">
         <AnimatePresence mode="popLayout">
           {toasts.map((t, index) => (
             <ToastItem 
