@@ -1,0 +1,58 @@
+// E2E 용 가짜 백엔드. 앱이 부르는 API 를 브라우저에서 가로채 정해진 응답을 돌려준다.
+export const API_HOST = 'http://api.e2e.test';
+
+export const STOCKS = [
+  { itemId: 1, srtnCd: '005930', itmsNm: '삼성전자', mrktCtg: 'KOSPI', basDt: '20261204', mkp: 70000, clpr: 71400, hipr: 71800, lopr: 69900, trqu: 1200000 },
+  { itemId: 2, srtnCd: '000660', itmsNm: 'SK하이닉스', mrktCtg: 'KOSPI', basDt: '20261204', mkp: 200000, clpr: 196000, hipr: 201000, lopr: 195000, trqu: 800000 },
+  { itemId: 3, srtnCd: '035720', itmsNm: '카카오', mrktCtg: 'KOSDAQ', basDt: '20261204', mkp: 40000, clpr: 40000, hipr: 40500, lopr: 39800, trqu: 300000 },
+];
+
+// exp 가 먼 미래인 가짜 JWT(앱은 exp 만 읽는다)
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+export const TOKEN = `${b64({ alg: 'none' })}.${b64({ sub: 'e2e@test.com', exp: 4102444800 })}.sig`;
+
+/**
+ * @param {import('@playwright/test').Page} page
+ * @returns {Promise<{ calls: {method: string, path: string, body: any}[] }>} 받은 요청 기록
+ */
+export async function mockApi(page, { watchlist = [] } = {}) {
+  const calls = [];
+  const watched = new Set(watchlist);
+
+  await page.route((url) => url.origin === API_HOST, async (route) => {
+    const req = route.request();
+    const method = req.method();
+    const path = new URL(req.url()).pathname.replace(/^\/api/, '');
+    calls.push({ method, path, body: req.postDataJSON?.() ?? null });
+    const json = (body, status = 200) => route.fulfill({ status, json: body });
+
+    if (path === '/auth/login') {
+      const { password } = req.postDataJSON();
+      return password === 'Passw0rd!'
+        ? json({ accessToken: TOKEN, userId: 1, role: 'USER' })
+        : json({ message: '이메일 또는 비밀번호가 틀렸습니다.' }, 400); // 백엔드와 같은 상태 코드
+    }
+    if (path === '/auth/refresh') return json({ message: '로그인이 필요합니다.' }, 401);
+    if (path === '/stock/prices') return json(STOCKS);
+    if (/^\/stock\/prices\/\w+$/.test(path)) return json([]);
+    if (path === '/user/watchlist') return json([...watched]);
+    if (path === '/user/watchlist/detail') return json(STOCKS.filter(s => watched.has(s.itemId)));
+    const w = path.match(/^\/user\/watchlist\/(\d+)$/);
+    if (w) {
+      if (method === 'POST') watched.add(Number(w[1])); else watched.delete(Number(w[1]));
+      return json({});
+    }
+    if (path === '/user/info') return json({ email: 'e2e@test.com', nickname: '테스터', createdAt: '2026-01-01' });
+    if (path === '/ai/usage' || path === '/user/invest-style') return json({});
+    if (method === 'GET') return json([]); // 뉴스·공지·알림·문의·채팅 등 목록은 비어 있음
+    return json({ message: `e2e mock 없음: ${method} ${path}` }, 404); // 웹소켓(SockJS) 접속도 여기서 거절된다
+  });
+
+  return { calls };
+}
+
+export async function login(page, email = 'e2e@test.com', password = 'Passw0rd!') {
+  await page.getByLabel('이메일').fill(email);
+  await page.getByLabel('비밀번호', { exact: true }).fill(password);
+  await page.getByRole('button', { name: '로그인', exact: true }).click();
+}

@@ -27,3 +27,19 @@ describe('tryRefresh (토큰 갱신 요청)', () => {
     expect(getAccessToken()).toBe('new-a');
   });
 });
+
+describe('응답 인터셉터', () => {
+  it('[회귀] /auth/* 요청의 401·403 은 갱신을 시도하지 않고 그대로 돌려준다(로그인 실패 안내가 사라지지 않게)', async () => {
+    vi.resetModules();
+    const axios = (await import('axios')).default;
+    axios.post.mockReset();
+    localStorage.setItem('userEmail', 'a@b.c'); // 예전 로그인 흔적이 남아 있어도
+    await import('./axiosInstance');
+    const onRejected = axios.create.mock.results.at(-1).value.interceptors.response.use.mock.calls.at(-1)[1];
+
+    const err = { config: { url: '/auth/login' }, response: { status: 403, data: { message: '계정이 잠겼습니다.' } } };
+    await expect(onRejected(err)).rejects.toBe(err);
+    expect(axios.post).not.toHaveBeenCalled(); // /auth/refresh 를 부르지 않음
+    localStorage.removeItem('userEmail');
+  });
+});

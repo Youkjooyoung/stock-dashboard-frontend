@@ -55,7 +55,8 @@ api.interceptors.response.use(
     // 메모리 토큰이 없어도 로그인했던 사용자(userEmail)면 쿠키로 갱신을 시도한다.
     const hasToken        = !!getAccessToken() || !!localStorage.getItem('userEmail');
 
-    if (status === 403 && !hasToken) {
+    // 로그인·가입 같은 인증 요청의 401/403(잠김 등)은 그 자체가 답이다. 갱신을 시도하면 실패 시 화면이 새로 열려 안내가 사라진다.
+    if ((status === 403 && !hasToken) || originalRequest?.url?.startsWith('/auth/')) {
       return Promise.reject(error);
     }
 
