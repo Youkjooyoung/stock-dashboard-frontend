@@ -28,7 +28,7 @@ export default function OAuthCallbackPage() {
     }
 
     const provider = window.location.pathname.includes('kakao') ? 'kakao' : 'google';
-    api.get(`/auth/${provider}/exchange?code=${encodeURIComponent(code)}`)
+    api.post(`/auth/${provider}/exchange`, { code })
       .then(res => {
         const { accessToken, email, nickname, role, userId } = res.data;
         setAuth(email, accessToken, userId || null, role || 'USER');
