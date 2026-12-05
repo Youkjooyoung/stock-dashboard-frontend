@@ -51,7 +51,7 @@ export default defineConfig(({ mode }) => ({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
-      include: ['src/**/*.{js,jsx}'],
+      include: ['src/**/*.{js,jsx,ts}'],
       exclude: [
         'src/**/*.{test,spec}.{js,jsx}',
         'src/test/**',

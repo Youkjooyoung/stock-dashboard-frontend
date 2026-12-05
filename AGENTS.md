@@ -3,12 +3,14 @@
 ## Project
 - React 19 + Vite frontend for the stock dashboard.
 - Uses Zustand, React Query, Axios, React Router, Chart.js, lightweight-charts, STOMP/SockJS, and CSS Modules.
-- API calls should go through `src/api/axiosInstance.js`.
+- API calls should go through `src/api/axiosInstance.ts`.
+- TypeScript is adopted gradually (2026-12-05): `src/utils`, `src/api`, `src/config` are `.ts`; components stay `.jsx` until touched. New non-component modules are `.ts`; shared server shapes live in `src/types.ts`. `npm run typecheck` checks only `.ts` files (`allowJs`, no `checkJs`). ESLint does not lint `.ts` yet (no typescript-eslint); tsc `noUnused*` covers unused code.
 
 ## Local Commands
 - Install dependencies: `npm install`
 - Run dev server: `npm run dev`
 - Lint: `npm run lint`
+- Type check: `npm run typecheck`
 - Test: `npm run test:run`
 - E2E: `npm run test:e2e` (Playwright, mocked API in `e2e/mockApi.js`; first run `npx playwright install chromium`)
 - Build: `npm run build`
@@ -26,7 +28,7 @@
 - Dialogs use `useDialog` (Esc, focus trap, focus return, scroll lock); account-settings dialogs use `components/Modal`. Auth password fields use `components/PasswordInput`.
 - Keep user-facing Korean text readable and avoid mojibake.
 - UI copy uses 해요체 (legal pages and admin screens keep their formal tone). Use 관심종목 (not 즐겨찾기), 휴대폰, 중복 확인. Never reword strings compared with server messages.
-- Price change is open → close of the latest trading day (the backend has no previous close). Compute it with `src/utils/stockChange.js` (`openToClose`, `changeArrow`) and label it `CHANGE_BASIS` ('시가 대비'), never '전일 대비'. Show dates with `formatBasDt`.
+- Price change is open → close of the latest trading day (the backend has no previous close). Compute it with `src/utils/stockChange.ts` (`openToClose`, `changeArrow`) and label it `CHANGE_BASIS` ('시가 대비'), never '전일 대비'. Show dates with `formatBasDt`.
 - Charts: Chart.js for bar/doughnut/line, lightweight-charts only for the candlestick chart (`CandlestickChart.jsx`). Kept both on purpose (2026-12-05): lightweight-charts has no doughnut or category bars, and Chart.js needs an extra plugin for candles.
 - Errors and destructive actions use `--danger`, not the up color (`--c-up` turns green when the user picks green-up). Layering uses the `--z-*` tokens in `tokens.css`.
 - Do not expose backend API keys, OAuth client secrets, JWT secrets, payment secrets, or AWS keys in frontend code.
@@ -52,4 +54,4 @@ These rules come from the 2026-10-15 security review.
 - Site logo/title, AI wording, and OpenAI documentation are current.
 - WebSocket hooks are stabilized for callback freshness and reconnect behavior.
 - Vite vendor chunking is package-aware; the docs-only Mermaid chunk is lazy-loaded through `/docs`.
-- Required final checks before handoff: `npm run lint`, `npm run test:run`, `npm run test:e2e`, `npm run build`, GitHub Actions deploy success.
+- Required final checks before handoff: `npm run lint`, `npm run typecheck`, `npm run test:run`, `npm run test:e2e`, `npm run build`, GitHub Actions deploy success.

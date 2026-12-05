@@ -3,9 +3,9 @@
  * @param {Date} date
  * @returns {string}
  */
-export function toYYYYMMDD(date) {
+export function toYYYYMMDD(date: Date): string {
   // toISOString 은 UTC 라 한국 시간 0~9시에는 하루 전 날짜가 된다. 로컬 날짜로 만든다.
-  const pad = n => String(n).padStart(2, '0');
+  const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
 }
 
@@ -14,7 +14,7 @@ export function toYYYYMMDD(date) {
  * @param {string} iso
  * @returns {string}
  */
-export function isoToApiDate(iso) {
+export function isoToApiDate(iso: string): string {
   return iso.replace(/-/g, '');
 }
 
@@ -23,7 +23,7 @@ export function isoToApiDate(iso) {
  * @param {string} dateStr
  * @returns {string}
  */
-export function formatNewsDate(dateStr) {
+export function formatNewsDate(dateStr: string): string {
   try {
     return new Date(dateStr).toLocaleDateString('ko-KR', {
       month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -38,7 +38,7 @@ export function formatNewsDate(dateStr) {
  * @param {string} str
  * @returns {string}
  */
-export function formatShortDate(str) {
+export function formatShortDate(str: string | null | undefined): string {
   if (!str) return '-';
   if (str.includes('T')) return str.slice(0, 10);
   if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
