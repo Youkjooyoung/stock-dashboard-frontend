@@ -36,3 +36,7 @@ docs-export.tar.gz
 *.tar.gz
 
 
+
+# Playwright E2E 결과물
+test-results/
+playwright-report/
