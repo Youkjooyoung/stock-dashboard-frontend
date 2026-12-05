@@ -1,6 +1,6 @@
 import axios from './axiosInstance';
 
-export const uploadProfileImage = async (file) => {
+export const uploadProfileImage = async (file: File): Promise<string> => {
     const formData = new FormData();
     formData.append('file', file);
 

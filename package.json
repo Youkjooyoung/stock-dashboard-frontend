@@ -12,6 +12,7 @@
     "test:run": "vitest run",
     "test:ui": "vitest --ui",
     "test:e2e": "playwright test",
+    "typecheck": "tsc",
     "coverage": "vitest run --coverage",
     "docs:export": "node scripts/export-docs.mjs"
   },
@@ -48,6 +49,7 @@
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
     "jsdom": "^25.0.1",
+    "typescript": "^7.0.2",
     "vite": "^8.0.1",
     "vitest": "^5.1.2"
   }

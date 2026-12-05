@@ -26,9 +26,9 @@ const clearAuthAndRedirect = () => {
 
 // ── 동시 401 처리용 큐 패턴 ──────────────────────────────
 let isRefreshing = false;
-let failedQueue  = [];          // { resolve, reject }[]
+let failedQueue: { resolve: (token: string | null) => void; reject: (err: unknown) => void }[] = [];
 
-const processQueue = (error, token = null) => {
+const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue.forEach(({ resolve, reject }) => {
     error ? reject(error) : resolve(token);
   });
@@ -36,7 +36,7 @@ const processQueue = (error, token = null) => {
 };
 
 // 리프레시 토큰은 HttpOnly 쿠키라 브라우저가 붙인다. 여러 탭이 동시에 갱신해도 서버가 30초 유예로 받아 준다.
-export const tryRefresh = async () => {
+export const tryRefresh = async (): Promise<string> => {
   // 본문 없이(null) 보내면 axios 가 폼 형식 Content-Type 을 붙여 서버가 415 로 거부한다. 빈 JSON 을 보낸다.
   const res = await axios.post(`${BASE}/auth/refresh`, {}, { withCredentials: true, timeout: 10000 });
   setAccessToken(res.data.accessToken);
@@ -44,7 +44,7 @@ export const tryRefresh = async () => {
 };
 
 // 서버가 리프레시 토큰을 거절했는지(401·403). 응답 없는 네트워크 오류나 서버 재시작 중 5xx 면 로그인을 유지한다.
-export const isAuthRejection = (err) => [401, 403].includes(err?.response?.status);
+export const isAuthRejection = (err: unknown) => [401, 403].includes((err as { response?: { status?: number } } | null)?.response?.status ?? 0);
 // ─────────────────────────────────────────────────────────
 
 api.interceptors.response.use(
