@@ -4,6 +4,7 @@ import api from '../api/axiosInstance';
 import useAuthStore from '../store/authStore';
 import IdentityVerifyModal from '../components/IdentityVerifyModal';
 import shared from '../styles/pages/AuthShared.module.css';
+import PasswordInput from '../components/PasswordInput';
 
 import { validatePassword, PASSWORD_HINT } from '../utils/password';
 
@@ -23,8 +24,6 @@ export default function ChangePasswordPage() {
   const [msg, setMsg]             = useState('');
   const [msgType, setMsgType]     = useState('');
   const [loading, setLoading]     = useState(false);
-  const [showNew, setShowNew]     = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
 
   useEffect(() => {
     if (!isForcePwChange && !stateVerifyToken) navigate('/profile');
@@ -98,44 +97,25 @@ export default function ChangePasswordPage() {
 
           <div className="auth-field">
             <label className="auth-label" htmlFor="change-password">새 비밀번호</label>
-            <div className="auth-input-row">
-              <input id="change-password"
-                className="auth-input"
-                type={showNew ? 'text' : 'password'}
+            <PasswordInput
+                id="change-password"
                 placeholder={PASSWORD_HINT}
                 value={newPw}
                 onChange={e => { setNewPw(e.target.value); setMsg(''); }}
                 autoComplete="new-password"
-              />
-              <button
-                type="button"
-                className="auth-input-eye"
-                onClick={() => setShowNew(p => !p)}
-                aria-label={showNew ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showNew}>
-                {showNew ? '🙈' : '👁'}
-              </button>
-            </div>
+            />
           </div>
 
           <div className="auth-field">
             <label className="auth-label" htmlFor="change-password-confirm">새 비밀번호 확인</label>
-            <div className="auth-input-row">
-              <input id="change-password-confirm"
-                className={`auth-input ${confirmPw && newPw !== confirmPw ? 'error' : ''}`}
-                type={showConfirm ? 'text' : 'password'}
+            <PasswordInput
+                id="change-password-confirm"
                 placeholder="다시 한 번 입력"
                 value={confirmPw}
                 onChange={e => { setConfirmPw(e.target.value); setMsg(''); }}
                 autoComplete="new-password"
-              />
-              <button
-                type="button"
-                className="auth-input-eye"
-                onClick={() => setShowConfirm(p => !p)}
-                aria-label={showConfirm ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showConfirm}>
-                {showConfirm ? '🙈' : '👁'}
-              </button>
-            </div>
+                invalid={!!confirmPw && newPw !== confirmPw}
+            />
             {confirmPw && newPw !== confirmPw && (
               <p className="auth-error-msg" role="alert">비밀번호가 일치하지 않아요</p>
             )}

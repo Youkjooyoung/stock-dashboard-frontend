@@ -74,8 +74,8 @@ export default function Header() {
     catch { return []; }
   });
 
-  const triggeredAlerts = alerts.filter(a => a.isTriggered === 'Y' || a.IS_TRIGGERED === 'Y')
-                                .sort((a, b) => new Date(b.triggeredAt || b.TRIGGERED_AT || b.createdAt || b.CREATED_AT) - new Date(a.triggeredAt || a.TRIGGERED_AT || a.createdAt || a.CREATED_AT));
+  const triggeredAlerts = alerts.filter(a => a.isTriggered === 'Y')
+                                .sort((a, b) => new Date(b.triggeredAt || b.createdAt) - new Date(a.triggeredAt || a.createdAt));
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -120,7 +120,7 @@ export default function Header() {
   };
 
   const markAllAsRead = () => {
-    const allIds = triggeredAlerts.map(a => a.alertId || a.ALERT_ID);
+    const allIds = triggeredAlerts.map(a => a.alertId);
     const merged = Array.from(new Set([...readAlerts, ...allIds]));
     setReadAlerts(merged);
     localStorage.setItem('readAlerts', JSON.stringify(merged));
@@ -140,7 +140,7 @@ export default function Header() {
     if (!window.confirm('수신된 모든 알림을 삭제할까요?')) return;
     try {
       await Promise.all(
-        triggeredAlerts.map(a => deleteAlertMutation.mutateAsync(a.alertId || a.ALERT_ID))
+        triggeredAlerts.map(a => deleteAlertMutation.mutateAsync(a.alertId))
       );
     } catch (err) {
       showToast(err.response?.data?.message || '일부 알림 삭제에 실패했어요.', 'error');
@@ -267,24 +267,24 @@ export default function Header() {
                       <div className={styles['alert-empty']}>수신된 알림이 없어요.</div>
                     ) : (
                       triggeredAlerts.map(a => {
-                        const alertId = a.alertId || a.ALERT_ID;
+                        const alertId = a.alertId;
                         const isRead = readAlerts.includes(alertId);
                         return (
                           <div key={alertId} className={`${styles['alert-item']} ${isRead ? styles.read : ''}`}>
                             <div className={styles['alert-item-content']}>
-                              <div className={styles['alert-item-title']}>{a.stockName || a.STOCK_NAME}</div>
+                              <div className={styles['alert-item-title']}>{a.stockName}</div>
                               <div className={styles['alert-item-desc']}>
-                                목표가 {(a.targetPrice || a.TARGET_PRICE)?.toLocaleString()}원 {(a.alertType || a.ALERT_TYPE) === 'ABOVE' ? '이상' : '이하'} 도달!
+                                목표가 {a.targetPrice?.toLocaleString()}원 {a.alertType === 'ABOVE' ? '이상' : '이하'} 도달!
                               </div>
                               <div className={styles['alert-item-time']}>
-                                {new Date(a.triggeredAt || a.TRIGGERED_AT || a.createdAt || a.CREATED_AT).toLocaleString('ko-KR')}
+                                {new Date(a.triggeredAt || a.createdAt).toLocaleString('ko-KR')}
                               </div>
                             </div>
                             <div className={styles['alert-item-actions']}>
                               {!isRead && (
-                                <button type="button" className={styles['alert-action-btn']} onClick={(e) => markAsRead(e, alertId)} aria-label={`${a.stockName || a.STOCK_NAME} 알림 읽음 처리`}>✓</button>
+                                <button type="button" className={styles['alert-action-btn']} onClick={(e) => markAsRead(e, alertId)} aria-label={`${a.stockName} 알림 읽음 처리`}>✓</button>
                               )}
-                              <button type="button" className={`${styles['alert-action-btn']} ${styles.delete}`} onClick={(e) => deleteAlert(e, alertId)} aria-label={`${a.stockName || a.STOCK_NAME} 알림 삭제`}>✕</button>
+                              <button type="button" className={`${styles['alert-action-btn']} ${styles.delete}`} onClick={(e) => deleteAlert(e, alertId)} aria-label={`${a.stockName} 알림 삭제`}>✕</button>
                             </div>
                           </div>
                         );

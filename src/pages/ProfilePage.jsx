@@ -5,6 +5,7 @@ import { useWatchlist, useUserInfo, useSocialLinks, usePortfolio, useAlerts } fr
 import { uploadProfileImage } from '../api/profileApi';
 import { formatShortDate } from '../utils/dateUtils';
 import NicknameModal from './profile/NicknameModal';
+import Modal from '../components/Modal';
 import { RouteLoading } from '../components/PageState';
 import AccountTab from './profile/AccountTab';
 import AiSettingsTab from './profile/AiSettingsTab';
@@ -134,37 +135,20 @@ export default function ProfilePage() {
 
         {/* ── 아바타 미리보기 모달 ── */}
         {avatarModalOpen && (
-          <div className={styles['profile-modal-overlay']} onClick={handleAvatarCancel}>
-            <div
-              className={styles['profile-modal']}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="avatar-modal-title"
-              onClick={e => e.stopPropagation()}
-              onKeyDown={e => { if (e.key === 'Escape') handleAvatarCancel(); }}
-            >
-              <div className={styles['profile-modal-header']}>
-                <h3 id="avatar-modal-title" className={styles['profile-modal-title']}>프로필 사진 변경</h3>
-                <button type="button" className={styles['profile-modal-close']} onClick={handleAvatarCancel} aria-label="닫기" disabled={avatarUploading}>✕</button>
-              </div>
-              <div className={`${styles['profile-modal-body']} ${utils['text-center']}`}>
-                <img
-                  src={avatarPreview}
-                  alt="새 프로필 사진 미리보기"
-                  className={utils['avatar-preview']}
-                />
-                <p className={utils['avatar-preview-caption']}>
-                  이 사진으로 바꿀까요?
-                </p>
-              </div>
-              <div className={styles['profile-modal-footer']}>
-                <button type="button" className="btn btn-outline" onClick={handleAvatarCancel} disabled={avatarUploading}>취소</button>
-                <button type="button" className="btn btn-primary" onClick={handleAvatarConfirm} disabled={avatarUploading} autoFocus>
-                  {avatarUploading ? '올리는 중…' : '바꾸기'}
-                </button>
-              </div>
-            </div>
-          </div>
+          <Modal
+            title="프로필 사진 변경"
+            onClose={handleAvatarCancel}
+            busy={avatarUploading}
+            bodyClassName={utils['text-center']}
+            footer={<>
+              <button type="button" className="btn btn-outline" onClick={handleAvatarCancel} disabled={avatarUploading}>취소</button>
+              <button type="button" className="btn btn-primary" onClick={handleAvatarConfirm} disabled={avatarUploading} autoFocus>
+                {avatarUploading ? '올리는 중…' : '바꾸기'}
+              </button>
+            </>}>
+            <img src={avatarPreview} alt="새 프로필 사진 미리보기" className={utils['avatar-preview']} />
+            <p className={utils['avatar-preview-caption']}>이 사진으로 바꿀까요?</p>
+          </Modal>
         )}
 
         {/* ── 닉네임 변경 모달 ── */}

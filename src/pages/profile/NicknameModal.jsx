@@ -78,66 +78,48 @@ export default function NicknameModal({ onClose, onChanged }) {
   const cooldownDays = getCooldownDays();
 
   return (
-    <div className={styles['profile-modal-overlay']} onClick={onClose}>
-      <div
-        className={styles['profile-modal']}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="nick-modal-title"
-        onClick={e => e.stopPropagation()}
-        onKeyDown={e => { if (e.key === 'Escape') onClose(); }}
-      >
-        <div className={styles['profile-modal-header']}>
-          <h3 id="nick-modal-title" className={styles['profile-modal-title']}>닉네임 변경</h3>
-          <button type="button" className={styles['profile-modal-close']} onClick={onClose} aria-label="닫기">✕</button>
-        </div>
-
-        <div className={styles['profile-modal-body']}>
-          {cooldownDays > 0 ? (
-            <p className={styles['nick-cooldown-msg']}>
-              닉네임은 <strong>{cooldownDays}일</strong> 뒤에 바꿀 수 있어요.<br/>
-              <span className={styles['nick-cooldown-sub']}>닉네임은 바꾼 뒤 30일 동안 다시 바꿀 수 없어요.</span>
-            </p>
-          ) : (
-            <>
-              <div className={styles['nick-modal-input-row']}>
-                <input
-                  className="form-input"
-                  aria-label="새 닉네임"
-                  aria-describedby="nick-modal-hint"
-                  autoFocus
-                  placeholder="새 닉네임 입력"
-                  value={nickModalInput}
-                  onChange={e => handleNickInputChange(e.target.value)}
-                  maxLength={8}
-                  onKeyDown={e => e.key === 'Enter' && handleCheckDuplicate()}
-                />
-                <button type="button" className={styles['btn-check-dup']} onClick={handleCheckDuplicate}>
-                  중복 확인
-                </button>
-              </div>
-              <p id="nick-modal-hint" className={styles['nick-modal-hint']}>
-                한글만: 2~8자 &nbsp;|&nbsp; 영문·한글·숫자 혼합: 4~8자 &nbsp;|&nbsp; 특수문자 불가
-              </p>
-              {nickModalMsg && (
-                <p className={`${styles['nick-modal-msg']} ${nickModalMsgType ? styles[nickModalMsgType] : ''}`} role="status">{nickModalMsg}</p>
-              )}
-            </>
-          )}
-        </div>
-
-        <div className={styles['profile-modal-footer']}>
-          <button type="button" className="btn btn-outline" onClick={onClose}>취소</button>
-          {cooldownDays === 0 && (
-            <button
-              className="btn btn-primary"
-              onClick={handleConfirmNickname}
-              disabled={!nickDupOk}>
-              변경완료
+    <Modal
+      title="닉네임 변경"
+      onClose={onClose}
+      footer={<>
+        <button type="button" className="btn btn-outline" onClick={onClose}>취소</button>
+        {cooldownDays === 0 && (
+          <button type="button" className="btn btn-primary" onClick={handleConfirmNickname} disabled={!nickDupOk}>
+            변경완료
+          </button>
+        )}
+      </>}>
+      {cooldownDays > 0 ? (
+        <p className={styles['nick-cooldown-msg']}>
+          닉네임은 <strong>{cooldownDays}일</strong> 뒤에 바꿀 수 있어요.<br/>
+          <span className={styles['nick-cooldown-sub']}>닉네임은 바꾼 뒤 30일 동안 다시 바꿀 수 없어요.</span>
+        </p>
+      ) : (
+        <>
+          <div className={styles['nick-modal-input-row']}>
+            <input
+              className="form-input"
+              aria-label="새 닉네임"
+              aria-describedby="nick-modal-hint"
+              autoFocus
+              placeholder="새 닉네임 입력"
+              value={nickModalInput}
+              onChange={e => handleNickInputChange(e.target.value)}
+              maxLength={8}
+              onKeyDown={e => e.key === 'Enter' && handleCheckDuplicate()}
+            />
+            <button type="button" className={styles['btn-check-dup']} onClick={handleCheckDuplicate}>
+              중복 확인
             </button>
+          </div>
+          <p id="nick-modal-hint" className={styles['nick-modal-hint']}>
+            한글만: 2~8자 &nbsp;|&nbsp; 영문·한글·숫자 혼합: 4~8자 &nbsp;|&nbsp; 특수문자 불가
+          </p>
+          {nickModalMsg && (
+            <p className={`${styles['nick-modal-msg']} ${nickModalMsgType ? styles[nickModalMsgType] : ''}`} role="status">{nickModalMsg}</p>
           )}
-        </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Modal>
   );
 }

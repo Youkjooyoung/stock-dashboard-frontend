@@ -21,7 +21,8 @@
 ## Coding Rules
 - Use CSS Modules for component styling and existing design tokens from `src/styles/global.css`.
 - Keep auth state in `authStore` and notification state in `alertStore`.
-- Use React Query for server state and invalidate affected query keys after mutations.
+- Use React Query for server state and invalidate affected query keys after mutations. Admin screens use `src/pages/admin/adminQueries.js` (`useAdminQuery`, `useAdminRun`, which invalidates every `['admin']` key).
+- Dialogs use `useDialog` (Esc, focus trap, focus return, scroll lock); account-settings dialogs use `components/Modal`. Auth password fields use `components/PasswordInput`.
 - Keep user-facing Korean text readable and avoid mojibake.
 - UI copy uses 해요체 (legal pages and admin screens keep their formal tone). Use 관심종목 (not 즐겨찾기), 휴대폰, 중복 확인. Never reword strings compared with server messages.
 - Price change is open → close of the latest trading day (the backend has no previous close). Compute it with `src/utils/stockChange.js` (`openToClose`, `changeArrow`) and label it `CHANGE_BASIS` ('시가 대비'), never '전일 대비'. Show dates with `formatBasDt`.

@@ -49,8 +49,17 @@ export function Pager({ page: rawPage, total, count, perPage, onChange }) {
   );
 }
 
-export function TableState({ loading, empty, children }) {
+// 불러오기 실패를 '결과 없음'과 구분해 보여 주고 다시 시도할 수 있게 한다.
+export function TableState({ loading, error, onRetry, empty, children }) {
   if (loading) return <p className={styles.empty}>불러오는 중입니다…</p>;
+  if (error) {
+    return (
+      <p className={styles.empty} role="alert">
+        목록을 불러오지 못했습니다.{' '}
+        {onRetry && <button type="button" className={styles.btnSm} onClick={onRetry}>다시 시도</button>}
+      </p>
+    );
+  }
   if (empty) return <p className={styles.empty}>{empty}</p>;
   return children;
 }

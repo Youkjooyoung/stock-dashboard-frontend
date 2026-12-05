@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axiosInstance';
+import PasswordInput from '../components/PasswordInput';
 
 import { validatePassword, PASSWORD_HINT } from '../utils/password';
 
@@ -9,8 +10,6 @@ export default function ResetPasswordPage() {
     const [token, setToken]             = useState('');
     const [password, setPassword]       = useState('');
     const [passwordConfirm, setPasswordConfirm] = useState('');
-    const [showPw, setShowPw]           = useState(false);
-    const [showPwC, setShowPwC]         = useState(false);
     const [status, setStatus]           = useState('idle');
     const [error, setError]             = useState('');
     const [pwError, setPwError]         = useState('');
@@ -96,44 +95,25 @@ export default function ResetPasswordPage() {
 
                     <div className="auth-field">
                         <label className="auth-label" htmlFor="reset-password">새 비밀번호</label>
-                        <div className="auth-input-row">
-                            <input id="reset-password"
-                                className="auth-input"
-                                type={showPw ? 'text' : 'password'}
-                                placeholder={PASSWORD_HINT}
-                                value={password}
-                                onChange={e => setPassword(e.target.value)}
-                                autoComplete="new-password"
-                            />
-                            <button
-                                type="button"
-                                className="auth-input-eye"
-                                onClick={() => setShowPw(p => !p)}
-                                aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPw}>
-                                {showPw ? '🙈' : '👁'}
-                            </button>
-                        </div>
+                        <PasswordInput
+                            id="reset-password"
+                            placeholder={PASSWORD_HINT}
+                            value={password}
+                            onChange={e => setPassword(e.target.value)}
+                            autoComplete="new-password"
+                        />
                     </div>
 
                     <div className="auth-field">
                         <label className="auth-label" htmlFor="reset-password-confirm">비밀번호 확인</label>
-                        <div className="auth-input-row">
-                            <input id="reset-password-confirm"
-                                className={`auth-input ${passwordConfirm && password !== passwordConfirm ? 'error' : ''}`}
-                                type={showPwC ? 'text' : 'password'}
-                                placeholder="다시 한 번 입력"
-                                value={passwordConfirm}
-                                onChange={e => setPasswordConfirm(e.target.value)}
-                                autoComplete="new-password"
-                            />
-                            <button
-                                type="button"
-                                className="auth-input-eye"
-                                onClick={() => setShowPwC(p => !p)}
-                                aria-label={showPwC ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPwC}>
-                                {showPwC ? '🙈' : '👁'}
-                            </button>
-                        </div>
+                        <PasswordInput
+                            id="reset-password-confirm"
+                            placeholder="다시 한 번 입력"
+                            value={passwordConfirm}
+                            onChange={e => setPasswordConfirm(e.target.value)}
+                            autoComplete="new-password"
+                            invalid={!!passwordConfirm && password !== passwordConfirm}
+                        />
                         {passwordConfirm && password !== passwordConfirm && (
                             <p className="auth-error-msg" role="alert">비밀번호가 일치하지 않아요</p>
                         )}

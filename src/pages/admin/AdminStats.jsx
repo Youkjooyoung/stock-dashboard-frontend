@@ -1,21 +1,14 @@
-import { useEffect, useState } from 'react';
-import api from '../../api/axiosInstance';
 import { useStockPrices } from '../../hooks/useQueries';
+import { useAdminQuery } from './adminQueries';
 import { formatBasDt, latestBasDt } from '../../utils/marketStatus';
 import styles from '../../styles/pages/AdminPage.module.css';
 
 export default function AdminStats({ onGo }) {
-  const [stats, setStats] = useState(null);
-  const [top, setTop] = useState([]);
-  const [bulk, setBulk] = useState(null);
+  const { data: stats = null, refetch: refetchStats } = useAdminQuery('/admin/stats');
+  const { data: top = [], refetch: refetchTop } = useAdminQuery('/admin/watchlist/top');
+  const { data: bulk = null, refetch: refetchBulk } = useAdminQuery('/stock/collect/history/status');
   const { data: prices = [] } = useStockPrices();
-
-  const load = () => {
-    api.get('/admin/stats').then(r => setStats(r.data)).catch(() => {});
-    api.get('/admin/watchlist/top').then(r => setTop(r.data)).catch(() => {});
-    api.get('/stock/collect/history/status').then(r => setBulk(r.data)).catch(() => {});
-  };
-  useEffect(load, []);
+  const load = () => { refetchStats(); refetchTop(); refetchBulk(); };
 
   const total = stats?.totalUsers ?? 0;
   const verified = stats?.verifiedUsers ?? 0;
