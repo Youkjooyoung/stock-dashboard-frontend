@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import api from '../api/axiosInstance';
+import useDialog from '../hooks/useDialog';
 import styles from '../styles/components/IdentityVerifyModal.module.css';
 
 export default function IdentityVerifyModal({ onVerified, onClose, title, description }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const dialogRef = useDialog(true, onClose);
 
     useEffect(() => {
         const script = document.createElement('script');
@@ -56,12 +58,12 @@ export default function IdentityVerifyModal({ onVerified, onClose, title, descri
     return (
         <div className={styles.overlay} onClick={onClose}>
             <div
+                ref={dialogRef}
                 className={styles.modal}
                 role="dialog"
                 aria-modal="true"
                 aria-label={title || '본인인증'}
                 onClick={e => e.stopPropagation()}
-                onKeyDown={e => { if (e.key === 'Escape') onClose(); }}
             >
                 <h3 className={styles.title}>{title || '본인인증'}</h3>
                 <p className={styles.desc}>

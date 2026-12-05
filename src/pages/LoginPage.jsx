@@ -5,6 +5,7 @@ import useAuthStore from '../store/authStore';
 import { API_BASE_URL } from '../config/env';
 import { createOAuthState } from '../utils/oauthState';
 import styles from '../styles/pages/LoginPage.toss.module.css';
+import PasswordInput from '../components/PasswordInput';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -16,7 +17,6 @@ export default function LoginPage() {
   const [loading, setLoading]       = useState(false);
   const [password, setPassword]     = useState('');
   const [rememberMe, setRememberMe] = useState(!!localStorage.getItem('savedEmail'));
-  const [showPw, setShowPw]         = useState(false);
   const [showResend, setShowResend] = useState(false);
   const [resendStatus, setResendStatus] = useState(null);
   const [cooldown, setCooldown]     = useState(0);
@@ -106,23 +106,13 @@ export default function LoginPage() {
 
           <div className="auth-field">
             <label className="auth-label" htmlFor="login-password">비밀번호</label>
-            <div className="auth-input-row">
-              <input id="login-password"
-                className="auth-input"
-                type={showPw ? 'text' : 'password'}
+            <PasswordInput
+                id="login-password"
                 placeholder="비밀번호 입력"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 autoComplete="current-password"
-              />
-              <button
-                type="button"
-                className="auth-input-eye"
-                onClick={() => setShowPw(p => !p)}
-                aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPw}>
-                {showPw ? '🙈' : '👁'}
-              </button>
-            </div>
+            />
           </div>
 
           <div className={styles['remember-row']}>

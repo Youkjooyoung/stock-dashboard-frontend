@@ -15,25 +15,7 @@ import { toYYYYMMDD, formatNewsDate } from '../utils/dateUtils';
 import { openToClose, changeArrow, CHANGE_BASIS } from '../utils/stockChange';
 import { formatBasDt } from '../utils/marketStatus';
 import styles from '../styles/components/StockModal.module.css';
-
-let scrollLockCount = 0;
-let savedHtmlOverflow = '';
-
-function lockBodyScroll() {
-  if (scrollLockCount === 0) {
-    const html = document.documentElement;
-    savedHtmlOverflow = html.style.overflow;
-    html.style.overflow = 'hidden';
-  }
-  scrollLockCount += 1;
-}
-
-function unlockBodyScroll() {
-  scrollLockCount = Math.max(0, scrollLockCount - 1);
-  if (scrollLockCount === 0) {
-    document.documentElement.style.overflow = savedHtmlOverflow;
-  }
-}
+import useDialog from '../hooks/useDialog';
 
 // canvas 는 CSS 변수를 못 읽으므로 그릴 때 실제 색 값을 꺼낸다.
 const lineColor = () => getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#121212';
@@ -131,34 +113,9 @@ export default function StockModal({ stock, onClose }) {
   const { data: detailData = [], isLoading: chartLoading } = useStockDetail(stock?.srtnCd);
   const { data: news = [], isLoading: newsLoading } = useStockNews(stock?.itmsNm);
 
-  // 키보드 사용자: 열리면 닫기 버튼에 포커스, Esc 로 닫기, 닫히면 원래 자리로 포커스를 돌려준다.
+  // 열리면 닫기 버튼에 포커스, Esc·포커스 가두기·포커스 복귀·스크롤 잠금은 useDialog 가 맡는다.
   const closeBtnRef = useRef(null);
-  const boxRef = useRef(null);
-  const onCloseRef = useRef(onClose);
-  useEffect(() => { onCloseRef.current = onClose; });
-  useEffect(() => {
-    if (!stock) return;
-    lockBodyScroll();
-    const prevFocus = document.activeElement;
-    closeBtnRef.current?.focus();
-    const onKey = (e) => {
-      if (e.key === 'Escape') { onCloseRef.current(); return; }
-      if (e.key !== 'Tab' || !boxRef.current) return;
-      // 포커스가 모달 밖(뒤 페이지)으로 빠지지 않게 처음↔끝에서 돌린다.
-      const items = boxRef.current.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])');
-      if (!items.length) return;
-      const first = items[0], last = items[items.length - 1];
-      const inside = boxRef.current.contains(document.activeElement);
-      if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      unlockBodyScroll();
-      prevFocus?.focus?.();
-    };
-  }, [stock]);
+  const boxRef = useDialog(!!stock, onClose, closeBtnRef);
 
   useLayoutEffect(() => {
     const el = modalBodyRef.current;

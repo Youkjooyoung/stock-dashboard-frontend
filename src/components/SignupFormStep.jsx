@@ -5,6 +5,7 @@ import AddressSearch from './AddressSearch';
 import { useToast } from '../hooks/useToast';
 import { validatePassword } from '../utils/password';
 import styles from '../styles/components/SignupFormStep.toss.module.css';
+import PasswordInput from './PasswordInput';
 
 const STRENGTH_LABELS = ['', '약함', '보통', '강함', '매우 강함'];
 
@@ -47,8 +48,6 @@ export default function SignupFormStep({ certInfo, onComplete }) {
         address: '', addressDetail: '', agreedTerms: false,
     });
     const [loading, setLoading]   = useState(false);
-    const [showPw, setShowPw]     = useState(false);
-    const [showPwC, setShowPwC]   = useState(false);
     const [touched, setTouched]   = useState({});
     const [recoverModal, setRecoverModal] = useState(false);
     const [recoverLoading, setRecoverLoading] = useState(false);
@@ -271,23 +270,15 @@ export default function SignupFormStep({ certInfo, onComplete }) {
                     <label className="auth-label" htmlFor="signup-password">
                         비밀번호 <span className={styles.required}>*</span>
                     </label>
-                    <div className="auth-input-row">
-                        <input id="signup-password"
-                            className={`auth-input ${errors.password ? 'error' : ''}`} aria-invalid={!!errors.password}
-                            name="password" type={showPw ? 'text' : 'password'}
-                            placeholder="영문 대소문자·숫자·특수문자 포함 8자 이상"
-                            value={form.password}
-                            onChange={change}
-                            autoComplete="new-password"
-                        />
-                        <button
-                            type="button"
-                            className="auth-input-eye"
-                            onClick={() => setShowPw(p => !p)}
-                            aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPw}>
-                            {showPw ? '🙈' : '👁'}
-                        </button>
-                    </div>
+                    <PasswordInput
+                        id="signup-password"
+                        name="password"
+                        placeholder="영문 대소문자·숫자·특수문자 포함 8자 이상"
+                        value={form.password}
+                        onChange={change}
+                        autoComplete="new-password"
+                        invalid={!!errors.password}
+                    />
 
                     {form.password && (
                         <div className={styles['strength-wrap']}>
@@ -313,23 +304,15 @@ export default function SignupFormStep({ certInfo, onComplete }) {
                     <label className="auth-label" htmlFor="signup-password-confirm">
                         비밀번호 확인 <span className={styles.required}>*</span>
                     </label>
-                    <div className="auth-input-row">
-                        <input id="signup-password-confirm"
-                            className={`auth-input ${pwMismatch ? 'error' : ''}`}
-                            name="passwordConfirm" type={showPwC ? 'text' : 'password'}
-                            placeholder="비밀번호를 다시 입력하세요"
-                            value={form.passwordConfirm}
-                            onChange={change}
-                            autoComplete="new-password"
-                        />
-                        <button
-                            type="button"
-                            className="auth-input-eye"
-                            onClick={() => setShowPwC(p => !p)}
-                            aria-label={showPwC ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPwC}>
-                            {showPwC ? '🙈' : '👁'}
-                        </button>
-                    </div>
+                    <PasswordInput
+                        id="signup-password-confirm"
+                        name="passwordConfirm"
+                        placeholder="비밀번호를 다시 입력하세요"
+                        value={form.passwordConfirm}
+                        onChange={change}
+                        autoComplete="new-password"
+                        invalid={pwMismatch}
+                    />
                     {form.passwordConfirm && (
                         pwMatch
                             ? <span className={styles['msg-ok']}>✓ 비밀번호가 일치해요.</span>

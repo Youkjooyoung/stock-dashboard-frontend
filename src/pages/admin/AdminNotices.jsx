@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import api from '../../api/axiosInstance';
-import { useToast } from '../../hooks/useToast';
-import { QUERY_KEYS } from '../../hooks/useQueries';
+import { QUERY_KEYS, useNotices } from '../../hooks/useQueries';
+import { useAdminRun } from './adminQueries';
 import { TableState } from './AdminUi';
 import { formatDate } from './adminList';
 import styles from '../../styles/pages/AdminPage.module.css';
@@ -11,53 +10,28 @@ const EMPTY = { noticeId: null, title: '', content: '', pinned: false };
 
 /** 관리자 공지사항: 목록·작성·수정·삭제·고정. 자동화(RPA)가 올린 글은 "자동 안내"로 보인다. */
 export default function AdminNotices() {
-  const { showToast } = useToast();
-  const queryClient = useQueryClient();
-  const [notices, setNotices] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // 헤더 공지 알림과 같은 쿼리를 쓴다. 바꾸면 헤더 목록도 함께 새로 받는다.
+  const { data: notices = [], isLoading, isError, refetch } = useNotices();
+  const run = useAdminRun(QUERY_KEYS.notices);
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
-
-  const load = () => {
-    setLoading(true);
-    api.get('/notices')
-      .then(r => {
-        setNotices(r.data);
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notices }); // 헤더 공지 목록도 새로 받게
-      })
-      .catch(() => showToast('공지사항을 불러오지 못했습니다.', 'error'))
-      .finally(() => setLoading(false));
-  };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(load, []);
 
   const save = async (e) => {
     e.preventDefault();
     setSaving(true);
     const body = { title: form.title, content: form.content, pinned: form.pinned };
-    try {
-      if (form.noticeId) await api.put(`/admin/notices/${form.noticeId}`, body);
-      else await api.post('/admin/notices', body);
-      showToast(form.noticeId ? '공지사항을 수정했습니다.' : '공지사항을 올렸습니다.', 'success');
-      setForm(EMPTY);
-      load();
-    } catch (err) {
-      showToast(err.response?.data?.message || '저장하지 못했습니다.', 'error');
-    } finally {
-      setSaving(false);
-    }
+    const ok = await run(
+      () => form.noticeId ? api.put(`/admin/notices/${form.noticeId}`, body) : api.post('/admin/notices', body),
+      form.noticeId ? '공지사항을 수정했습니다.' : '공지사항을 올렸습니다.',
+      '저장하지 못했습니다.');
+    if (ok) setForm(EMPTY);
+    setSaving(false);
   };
 
   const remove = async (n) => {
     if (!window.confirm(`"${n.title}" 공지를 삭제할까요?`)) return;
-    try {
-      await api.delete(`/admin/notices/${n.noticeId}`);
-      showToast('공지사항을 삭제했습니다.', 'success');
-      if (form.noticeId === n.noticeId) setForm(EMPTY);
-      load();
-    } catch (err) {
-      showToast(err.response?.data?.message || '삭제하지 못했습니다.', 'error');
-    }
+    const ok = await run(() => api.delete(`/admin/notices/${n.noticeId}`), '공지사항을 삭제했습니다.', '삭제하지 못했습니다.');
+    if (ok && form.noticeId === n.noticeId) setForm(EMPTY);
   };
 
   return (
@@ -67,7 +41,7 @@ export default function AdminNotices() {
           <h1 className={styles.pageTitle}>공지사항</h1>
           <p className={styles.pageSub}>올린 공지는 사용자 화면의 공지사항 탭에 바로 보입니다. 자동화가 올린 글은 "자동 안내"로 표시됩니다.</p>
         </div>
-        <button type="button" className={styles.btn} onClick={load}>새로고침</button>
+        <button type="button" className={styles.btn} onClick={() => refetch()}>새로고침</button>
       </div>
 
       <form className={`${styles.card} ${styles.stack}`} onSubmit={save} aria-label={form.noticeId ? '공지 수정' : '새 공지'}>
@@ -93,7 +67,7 @@ export default function AdminNotices() {
       </form>
 
       <section className={styles.tableCard}>
-        <TableState loading={loading} empty={notices.length === 0 && '등록된 공지사항이 없습니다.'}>
+        <TableState loading={isLoading} error={isError} onRetry={refetch} empty={notices.length === 0 && '등록된 공지사항이 없습니다.'}>
           <div className={styles.tableScroll}>
             <table className={styles.table}>
               <thead>

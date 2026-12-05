@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import api from '../../api/axiosInstance';
-import { useToast } from '../../hooks/useToast';
+import { useAdminQuery, useAdminRun } from './adminQueries';
 import { maskEmail } from '../../utils/maskEmail';
 import { FilterChips, Pager, SearchBox, TableState } from './AdminUi';
 import { PER_PAGE, formatDate, pageCount, paginate } from './adminList';
@@ -22,23 +22,12 @@ function stateOf(u) {
 }
 
 export default function AdminUsers({ initialFilter = 'ALL' }) {
-  const { showToast } = useToast();
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { data: users = [], isLoading, isError, refetch } = useAdminQuery('/admin/users');
+  const run = useAdminRun();
   const [filter, setFilter] = useState(initialFilter);
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState(null);
-
-  const load = () => {
-    setLoading(true);
-    api.get('/admin/users')
-      .then(r => setUsers(r.data))
-      .catch(() => showToast('회원 목록을 불러오지 못했습니다.', 'error'))
-      .finally(() => setLoading(false));
-  };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(load, []);
 
   const list = useMemo(() => {
     const k = q.trim().toLowerCase();
@@ -56,17 +45,6 @@ export default function AdminUsers({ initialFilter = 'ALL' }) {
     { value: 'UNVERIFIED', label: '이메일 미인증', count: users.filter(isUnverified).length },
   ];
 
-  const run = async (request, okMessage) => {
-    try {
-      await request();
-      if (okMessage) showToast(okMessage, 'success');
-      load();
-    } catch (err) {
-      // 자기 자신·마지막 관리자 권한 변경 같은 것은 서버가 이유와 함께 거부한다.
-      showToast(err.response?.data?.message || '처리하지 못했습니다.', 'error');
-    }
-  };
-
   const unlock = u => window.confirm('이 계정의 잠금을 해제할까요?')
     && run(() => api.post(`/admin/users/${u.userId}/unlock`), '잠금을 해제했습니다.');
   const resend = u => run(() => api.post(`/admin/users/${u.userId}/resend-verify`), '인증 메일을 다시 보냈습니다.');
@@ -83,7 +61,7 @@ export default function AdminUsers({ initialFilter = 'ALL' }) {
           <h1 className={styles.pageTitle}>회원 관리</h1>
           <p className={styles.pageSub}>이메일은 가운데를 가려서 보여 줍니다. 전체 주소는 회원을 선택했을 때만 보입니다.</p>
         </div>
-        <button type="button" className={styles.btn} onClick={load}>새로고침</button>
+        <button type="button" className={styles.btn} onClick={() => refetch()}>새로고침</button>
       </div>
 
       <div className={styles.toolbar}>
@@ -92,7 +70,7 @@ export default function AdminUsers({ initialFilter = 'ALL' }) {
       </div>
 
       <section className={styles.tableCard}>
-        <TableState loading={loading} empty={list.length === 0 && '조건에 맞는 회원이 없습니다.'}>
+        <TableState loading={isLoading} error={isError} onRetry={refetch} empty={list.length === 0 && '조건에 맞는 회원이 없습니다.'}>
           <div className={styles.tableScroll}>
             <table className={styles.table}>
               <thead>

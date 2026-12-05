@@ -7,7 +7,6 @@ const isLoggedIn = () => !!getAccessToken();
 export const QUERY_KEYS = {
   stocks:          ['stocks'],
   stockDetail:     (ticker) => ['stocks', ticker],
-  stockRange:      (ticker, start, end) => ['stocks', ticker, 'range', start, end],
   watchlist:       ['watchlist'],
   watchlistDetail: ['watchlist', 'detail'],
   news:            (query) => ['news', query],
@@ -44,19 +43,6 @@ export function useStockDetail(ticker) {
     queryFn:  () => fetchStockDetail(ticker),
     enabled: !!ticker && isLoggedIn(),
     staleTime: 60 * 1000,
-  });
-}
-
-// ── 종목 범위 조회 (비교 페이지용) ─────────────────────────
-export function useStockRange(ticker, startDate, endDate, enabled = true) {
-  return useQuery({
-    queryKey: QUERY_KEYS.stockRange(ticker, startDate, endDate),
-    queryFn:  () =>
-      api.get(`/stock/prices/${ticker}/range`, {
-        params: { startDate, endDate },
-      }).then(r => ({ ticker, data: r.data })),
-    enabled: enabled && !!ticker && !!startDate && !!endDate && isLoggedIn(),
-    staleTime: 5 * 60 * 1000,
   });
 }
 

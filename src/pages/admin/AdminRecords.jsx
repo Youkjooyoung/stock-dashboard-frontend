@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import api from '../../api/axiosInstance';
-import { useToast } from '../../hooks/useToast';
+import { useMemo, useState } from 'react';
+import { useAdminQuery } from './adminQueries';
 import { maskEmail } from '../../utils/maskEmail';
 import { FilterChips, Pager, SearchBox, TableState } from './AdminUi';
 import { PER_PAGE, formatDate, pageCount, paginate } from './adminList';
@@ -8,19 +7,11 @@ import styles from '../../styles/pages/AdminPage.module.css';
 
 // 목표가 알림·AI 채팅 이력: 같은 모양(필터 + 검색 + 표)의 읽기 전용 목록.
 function useAdminList(url, map) {
-  const { showToast } = useToast();
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const load = () => {
-    setLoading(true);
-    api.get(url)
-      .then(r => setRows(r.data.map(map)))
-      .catch(() => showToast('목록을 불러오지 못했습니다.', 'error'))
-      .finally(() => setLoading(false));
-  };
+  const { data, isLoading, isError, refetch } = useAdminQuery(url);
+  // map 은 호출마다 새 함수라 deps 에 넣지 않는다(같은 url 이면 모양이 같다).
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(load, []);
-  return { rows, loading, load };
+  const rows = useMemo(() => (data || []).map(map), [data]);
+  return { rows, loading: isLoading, error: isError, load: refetch };
 }
 
 function Head({ title, sub, onRefresh }) {
@@ -30,13 +21,13 @@ function Head({ title, sub, onRefresh }) {
         <h1 className={styles.pageTitle}>{title}</h1>
         <p className={styles.pageSub}>{sub}</p>
       </div>
-      <button type="button" className={styles.btn} onClick={onRefresh}>새로고침</button>
+      <button type="button" className={styles.btn} onClick={() => onRefresh()}>새로고침</button>
     </div>
   );
 }
 
 export function AdminAlerts() {
-  const { rows, loading, load } = useAdminList('/admin/alerts', a => ({
+  const { rows, loading, error, load } = useAdminList('/admin/alerts', a => ({
     id: a.alertId,
     userId: a.userId,
     stock: a.stockName ?? '',
@@ -73,7 +64,7 @@ export function AdminAlerts() {
         <SearchBox label="알림 검색" placeholder="종목명 · 코드 · 사용자 ID" value={q} onChange={v => { setQ(v); setPage(1); }} />
       </div>
       <section className={styles.tableCard}>
-        <TableState loading={loading} empty={list.length === 0 && '조건에 맞는 알림이 없습니다.'}>
+        <TableState loading={loading} error={error} onRetry={load} empty={list.length === 0 && '조건에 맞는 알림이 없습니다.'}>
           <div className={styles.tableScroll}>
             <table className={styles.table}>
               <thead>
@@ -110,7 +101,7 @@ export function AdminAlerts() {
 }
 
 export function AdminChats() {
-  const { rows, loading, load } = useAdminList('/admin/chats', c => ({
+  const { rows, loading, error, load } = useAdminList('/admin/chats', c => ({
     id: c.msgId,
     email: c.userEmail ?? '',
     ticker: c.ticker ?? '',
@@ -132,7 +123,7 @@ export function AdminChats() {
         <SearchBox label="채팅 검색" placeholder="내용 · 종목코드" value={q} onChange={v => { setQ(v); setPage(1); }} />
       </div>
       <section className={styles.tableCard}>
-        <TableState loading={loading} empty={list.length === 0 && '조건에 맞는 기록이 없습니다.'}>
+        <TableState loading={loading} error={error} onRetry={load} empty={list.length === 0 && '조건에 맞는 기록이 없습니다.'}>
           <div className={styles.tableScroll}>
             <table className={styles.table}>
               <thead>

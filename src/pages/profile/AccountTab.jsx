@@ -4,6 +4,7 @@ import api from '../../api/axiosInstance';
 import useAuthStore from '../../store/authStore';
 import { useUnlinkSocial } from '../../hooks/useQueries';
 import IdentityVerifyModal from '../../components/IdentityVerifyModal';
+import Modal from '../../components/Modal';
 import { useToast } from '../../hooks/useToast';
 import styles from '../../styles/pages/ProfilePage.module.css';
 import section from '../../styles/pages/SectionPage.module.css';
@@ -126,47 +127,36 @@ export default function AccountTab({ email, socialLinks, section: active }) {
       {/* ── 회원탈퇴 모달 (본인인증 완료 후) ── */}
       {deleteModalOpen && (
         // 바깥 클릭으로는 닫지 않는다(실수로 닫으면 본인인증을 다시 해야 함). 취소·✕·Esc 로만 닫는다.
-        <div className={styles['profile-modal-overlay']}>
-          <div
-            className={styles['profile-modal']}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-modal-title"
-            onKeyDown={e => { if (e.key === 'Escape' && !deleting) setDeleteModalOpen(false); }}
-          >
-            <div className={styles['profile-modal-header']}>
-              <h3 id="delete-modal-title" className={`${styles['profile-modal-title']} ${styles['profile-modal-title--danger']}`}>회원 탈퇴</h3>
-              <button type="button" className={styles['profile-modal-close']} onClick={() => setDeleteModalOpen(false)} aria-label="닫기" disabled={deleting}>✕</button>
-            </div>
-
-            <div className={styles['profile-modal-body']}>
-              <p className={styles['delete-modal-desc']}>
-                탈퇴 후 <strong>14일간 보류 상태</strong>로 두었다가 영구 삭제해요.<br/>
-                14일 안에는 본인인증으로 계정을 되살릴 수 있어요.
-              </p>
-              <div className={utils['section-mt-14']}>
-                <label htmlFor="delete-reason" className={`form-label ${utils['label-block']}`}>탈퇴 사유</label>
-                <textarea
-                  id="delete-reason"
-                  autoFocus
-                  className={`form-input ${utils['delete-textarea']}`}
-                  placeholder="탈퇴 사유를 입력해 주세요"
-                  value={deleteReason}
-                  onChange={e => { setDeleteReason(e.target.value); setDeleteMsg(''); }}
-                  rows={3}
-                />
-              </div>
-              {deleteMsg && <p className={`${styles['nick-modal-msg']} ${styles.error}`} role="alert">{deleteMsg}</p>}
-            </div>
-
-            <div className={styles['profile-modal-footer']}>
-              <button type="button" className="btn btn-outline" onClick={() => setDeleteModalOpen(false)} disabled={deleting}>취소</button>
-              <button type="button" className="btn btn-danger" onClick={handleDeleteAccount} disabled={deleting}>
-                {deleting ? '처리 중…' : '탈퇴 확인'}
-              </button>
-            </div>
+        <Modal
+          title="회원 탈퇴"
+          danger
+          closeOnOverlay={false}
+          busy={deleting}
+          onClose={() => setDeleteModalOpen(false)}
+          footer={<>
+            <button type="button" className="btn btn-outline" onClick={() => setDeleteModalOpen(false)} disabled={deleting}>취소</button>
+            <button type="button" className="btn btn-danger" onClick={handleDeleteAccount} disabled={deleting}>
+              {deleting ? '처리 중…' : '탈퇴 확인'}
+            </button>
+          </>}>
+          <p className={styles['delete-modal-desc']}>
+            탈퇴 후 <strong>14일간 보류 상태</strong>로 두었다가 영구 삭제해요.<br/>
+            14일 안에는 본인인증으로 계정을 되살릴 수 있어요.
+          </p>
+          <div className={utils['section-mt-14']}>
+            <label htmlFor="delete-reason" className={`form-label ${utils['label-block']}`}>탈퇴 사유</label>
+            <textarea
+              id="delete-reason"
+              autoFocus
+              className={`form-input ${utils['delete-textarea']}`}
+              placeholder="탈퇴 사유를 입력해 주세요"
+              value={deleteReason}
+              onChange={e => { setDeleteReason(e.target.value); setDeleteMsg(''); }}
+              rows={3}
+            />
           </div>
-        </div>
+          {deleteMsg && <p className={`${styles['nick-modal-msg']} ${styles.error}`} role="alert">{deleteMsg}</p>}
+        </Modal>
       )}
 
       {active === 'security' && (

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import api from '../../api/axiosInstance';
-import { useToast } from '../../hooks/useToast';
+import { useAdminQuery, useAdminRun } from './adminQueries';
 import { maskEmail } from '../../utils/maskEmail';
 import { FilterChips, TableState } from './AdminUi';
 import { formatDate } from './adminList';
@@ -8,22 +8,12 @@ import styles from '../../styles/pages/AdminPage.module.css';
 
 /** 관리자 1:1 문의: 상태 필터·답변. 나중에 자동화(RPA)가 분류·답변 초안을 만들 자리. */
 export default function AdminInquiries() {
-  const { showToast } = useToast();
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState('OPEN');
+  // 상태 필터가 쿼리 키에 들어가므로 필터를 바꾸면 알아서 다시 불러온다.
+  const { data: rows = [], isLoading, isError, refetch } = useAdminQuery('/admin/inquiries', status === 'ALL' ? undefined : { status });
+  const run = useAdminRun();
   const [selected, setSelected] = useState(null);
   const [answer, setAnswer] = useState('');
-
-  const load = (s = status) => {
-    setLoading(true);
-    api.get('/admin/inquiries', { params: s === 'ALL' ? {} : { status: s } })
-      .then(r => setRows(r.data))
-      .catch(() => showToast('문의를 불러오지 못했습니다.', 'error'))
-      .finally(() => setLoading(false));
-  };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => load(status), [status]);
 
   const open = (q) => {
     setSelected(q);
@@ -34,14 +24,9 @@ export default function AdminInquiries() {
 
   const submit = async (e) => {
     e.preventDefault();
-    try {
-      await api.post(`/admin/inquiries/${selected.inquiryId}/answer`, { answer });
-      showToast('답변을 저장했습니다.', 'success');
-      setSelected(null);
-      load();
-    } catch (err) {
-      showToast(err.response?.data?.message || '답변을 저장하지 못했습니다.', 'error');
-    }
+    const ok = await run(() => api.post(`/admin/inquiries/${selected.inquiryId}/answer`, { answer }),
+      '답변을 저장했습니다.', '답변을 저장하지 못했습니다.');
+    if (ok) setSelected(null);
   };
 
   return (
@@ -51,7 +36,7 @@ export default function AdminInquiries() {
           <h1 className={styles.pageTitle}>1:1 문의</h1>
           <p className={styles.pageSub}>이메일은 가려서 보여 줍니다. 답변은 사용자의 계정 설정 › 1:1 문의에 바로 보입니다.</p>
         </div>
-        <button type="button" className={styles.btn} onClick={() => load()}>새로고침</button>
+        <button type="button" className={styles.btn} onClick={() => refetch()}>새로고침</button>
       </div>
 
       <div className={styles.toolbar}>
@@ -63,7 +48,7 @@ export default function AdminInquiries() {
       </div>
 
       <section className={styles.tableCard}>
-        <TableState loading={loading} empty={rows.length === 0 && '해당하는 문의가 없습니다.'}>
+        <TableState loading={isLoading} error={isError} onRetry={refetch} empty={rows.length === 0 && '해당하는 문의가 없습니다.'}>
           <div className={styles.tableScroll}>
             <table className={styles.table}>
               <thead>
