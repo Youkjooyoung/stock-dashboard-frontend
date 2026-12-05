@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import api from '../api/axiosInstance';
 import { getAccessToken, setAccessToken } from '../api/tokenStore';
+import { clearSession } from '../api/clearSession';
 
 // 리프레시 토큰은 서버가 HttpOnly 쿠키로 관리한다(자바스크립트가 읽을 수 없어 XSS 로 빼갈 수 없다).
 // 예전 버전이 localStorage 에 남긴 리프레시 토큰은 지운다.
@@ -21,13 +22,7 @@ const useAuthStore = create((set) => ({
     } catch (error) {
       console.error("로그아웃 API 에러:", error);
     } finally {
-      setAccessToken(null);
-      localStorage.removeItem('refreshToken');
-      localStorage.removeItem('userEmail');
-      localStorage.removeItem('kakaoNickname');
-      localStorage.removeItem('provider');
-      localStorage.removeItem('userId');
-      localStorage.removeItem('userRole');
+      clearSession();
       set({ user: null, token: null, role: 'USER' });
     }
   },

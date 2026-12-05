@@ -44,7 +44,8 @@ export default function SignupPage() {
         <div className="auth-page">
             <div className="auth-card">
                 <div className="auth-topbar">
-                    {step > 1 ? (
+                    {/* 3단계(메일 인증)는 계정이 이미 만들어진 뒤라 가입 폼으로 돌아가지 않는다 */}
+                    {step === 2 ? (
                         <button
                             type="button"
                             className="auth-back"

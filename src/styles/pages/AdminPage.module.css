@@ -116,7 +116,7 @@
 .strong { font-weight: 700; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .right { text-align: right; }
-.danger { color: var(--c-up); }
+.danger { color: var(--danger); }
 .up { color: var(--c-up); }
 .down { color: var(--c-down); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -240,7 +240,7 @@
 .state::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .stateOk { color: var(--bm-mint-hover); }
 .stateWarn { color: #B45309; }
-.stateBad { color: var(--c-up); }
+.stateBad { color: var(--danger); }
 .pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-3); }
 .pagerButtons { display: flex; align-items: center; gap: 6px; }
 .pagerButtons button { min-width: 36px; min-height: 36px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-1); cursor: pointer; }

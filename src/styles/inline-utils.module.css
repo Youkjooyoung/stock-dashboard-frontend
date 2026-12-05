@@ -59,7 +59,7 @@
 }
 
 .danger-color {
-  color: var(--c-up);
+  color: var(--danger);
 }
 
 .section-mt-20 { margin-top: 20px; }

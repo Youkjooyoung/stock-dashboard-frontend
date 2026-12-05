@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
 import useAlertStore from '../store/alertStore';
 import useDarkMode from '../hooks/useDarkMode';
@@ -86,8 +86,19 @@ export default function Header() {
         setIsAccountOpen(false);
       }
     };
+    // Esc 로 열린 드롭다운·모바일 메뉴를 닫는다.
+    const handleEsc = (e) => {
+      if (e.key !== 'Escape') return;
+      setIsAlertOpen(false);
+      setIsAccountOpen(false);
+      setMobileOpen(false);
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
   }, []);
 
   const handleBellClick = () => {
@@ -119,8 +130,8 @@ export default function Header() {
     e.stopPropagation();
     try {
       await deleteAlertMutation.mutateAsync(alertId);
-    } catch {
-      showToast('알림 삭제에 실패했습니다.', 'error');
+    } catch (err) {
+      showToast(err.response?.data?.message || '알림 삭제에 실패했어요.', 'error');
     }
   };
 
@@ -131,42 +142,38 @@ export default function Header() {
       await Promise.all(
         triggeredAlerts.map(a => deleteAlertMutation.mutateAsync(a.alertId || a.ALERT_ID))
       );
-    } catch {
-      showToast('일부 알림 삭제에 실패했습니다.', 'error');
+    } catch (err) {
+      showToast(err.response?.data?.message || '일부 알림 삭제에 실패했어요.', 'error');
     }
   };
 
   const handleLogout = async () => {
-    if (!window.confirm('로그아웃 하시겠습니까?')) return;
+    if (!window.confirm('로그아웃할까요?')) return;
     await logout();
     navigate('/login');
   };
 
-  const handleNav = (path) => {
-    navigate(path);
-    setMobileOpen(false);
-  };
+  const closeMobile = () => setMobileOpen(false);
 
   return (
     <>
       <header className="header">
         <div className="header-inner">
 
-          <button type="button" className="header-logo" onClick={() => navigate('/')} aria-label="개미레이더 홈">
+          <Link to="/" className="header-logo" aria-label="개미레이더 홈">
             <LogoMark size={26} />
             <span className="header-logo-text">개미<span>레이더</span></span>
-          </button>
+          </Link>
 
           <nav className="header-subnav" aria-label="주요 메뉴">
             {navItems.map(item => (
-              <button
-                type="button"
+              <Link
                 key={item.path}
+                to={item.path}
                 className={`header-nav-item ${location.pathname === item.path ? 'active' : ''}`}
-                aria-current={location.pathname === item.path ? 'page' : undefined}
-                onClick={() => navigate(item.path)}>
+                aria-current={location.pathname === item.path ? 'page' : undefined}>
                 {item.label}
-              </button>
+              </Link>
             ))}
           </nav>
 
@@ -193,7 +200,7 @@ export default function Header() {
                   </>
                 )}
               </svg>
-              {dark ? 'DARK' : 'LIGHT'}
+              {dark ? '다크' : '라이트'}
             </button>
 
             <div className={styles['header-bell-wrap']} ref={alertRef}>
@@ -202,7 +209,7 @@ export default function Header() {
                 className="header-bell"
                 onClick={handleBellClick}
                 title="알림 목록 열기"
-                aria-label="알림"
+                aria-label={badgeCount > 0 ? `알림 ${badgeCount}건 새로 옴` : '알림'}
                 aria-expanded={isAlertOpen}
                 aria-controls="header-alert-list">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -257,7 +264,7 @@ export default function Header() {
                       </button>
                     )}
                     {triggeredAlerts.length === 0 ? (newNotices + newAnswers === 0 &&
-                      <div className={styles['alert-empty']}>수신된 알림이 없습니다.</div>
+                      <div className={styles['alert-empty']}>수신된 알림이 없어요.</div>
                     ) : (
                       triggeredAlerts.map(a => {
                         const alertId = a.alertId || a.ALERT_ID;
@@ -333,7 +340,7 @@ export default function Header() {
               type="button"
               className={`${styles['header-hamburger']} ${mobileOpen ? styles.open : ''}`}
               onClick={() => setMobileOpen(p => !p)}
-              aria-label="메뉴 열기/닫기"
+              aria-label={mobileOpen ? '메뉴 닫기' : '메뉴 열기'}
               aria-expanded={mobileOpen}
               aria-controls="mobile-navigation">
               <span className={styles['hamburger-line']} />
@@ -342,51 +349,50 @@ export default function Header() {
             </button>
           </div>
         </div>
-      </header>
-
-      <div id="mobile-navigation" className={`${styles['mobile-menu']} ${mobileOpen ? styles.open : ''}`}>
-        <div className={styles['mobile-menu-inner']}>
-          {navItems.map(item => (
-            <button
-              type="button"
-              key={item.path}
-              className={`${styles['mobile-nav-item']} ${location.pathname === item.path ? styles.active : ''}`}
-              aria-current={location.pathname === item.path ? 'page' : undefined}
-              onClick={() => handleNav(item.path)}>
-              {item.label}
-            </button>
-          ))}
-          {!isAdmin && (
-            <button
-              type="button"
-              className={`${styles['mobile-nav-item']} ${location.pathname === '/profile' ? styles.active : ''}`}
-              aria-current={location.pathname === '/profile' ? 'page' : undefined}
-              onClick={() => handleNav('/profile')}>
-              계정 설정
-            </button>
-          )}
-          {isAdmin && (
-            <button type="button" className={styles['mobile-nav-item']} onClick={() => handleNav('/admin')}>
-              관리자 페이지
-            </button>
-          )}
-          <hr className={styles['mobile-menu-divider']} />
-          <div className={styles['mobile-menu-actions']}>
-            <MarketStatus />
-            <button
-              type="button"
-              className="header-pill"
-              onClick={() => setDark(d => !d)}
-              aria-label={dark ? '라이트 모드로 전환' : '다크 모드로 전환'}>
-              {dark ? 'DARK' : 'LIGHT'}
-            </button>
-            <TweaksPanel />
-            <button type="button" className="header-logout" onClick={handleLogout}>
-              로그아웃
-            </button>
+        <div id="mobile-navigation" className={`${styles['mobile-menu']} ${mobileOpen ? styles.open : ''}`}>
+          <div className={styles['mobile-menu-inner']}>
+            {navItems.map(item => (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`${styles['mobile-nav-item']} ${location.pathname === item.path ? styles.active : ''}`}
+                aria-current={location.pathname === item.path ? 'page' : undefined}
+                onClick={closeMobile}>
+                {item.label}
+              </Link>
+            ))}
+            {!isAdmin && (
+              <Link
+                to="/profile"
+                className={`${styles['mobile-nav-item']} ${location.pathname === '/profile' ? styles.active : ''}`}
+                aria-current={location.pathname === '/profile' ? 'page' : undefined}
+                onClick={closeMobile}>
+                계정 설정
+              </Link>
+            )}
+            {isAdmin && (
+              <Link to="/admin" className={styles['mobile-nav-item']} onClick={closeMobile}>
+                관리자 페이지
+              </Link>
+            )}
+            <hr className={styles['mobile-menu-divider']} />
+            <div className={styles['mobile-menu-actions']}>
+              <MarketStatus />
+              <button
+                type="button"
+                className="header-pill"
+                onClick={() => setDark(d => !d)}
+                aria-label={dark ? '라이트 모드로 전환' : '다크 모드로 전환'}>
+                {dark ? '다크' : '라이트'}
+              </button>
+              <TweaksPanel />
+              <button type="button" className="header-logout" onClick={handleLogout}>
+                로그아웃
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </header>
     </>
   );
 }

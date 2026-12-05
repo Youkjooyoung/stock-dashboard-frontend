@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import useAlertSocket from '../hooks/useAlertSocket';
 import useAlertStore from '../store/alertStore';
+import { QUERY_KEYS } from '../hooks/useQueries';
 import styles from '../styles/components/AlertNotification.module.css';
 
 function buildNotificationText(data) {
   if (data.type === 'BIG_MOVE') {
-    const isUp = data.direction === '급등';
+    const isUp = Number(data.rate) > 0; // 서버 direction 은 'UP'/'DOWN' 이라 등락률 부호로 판단
     const sign = isUp ? '▲' : '▼';
     return {
-      title: `${isUp ? '급등' : '급락'} ${data.stockName} ${data.direction}`,
-      body: `${sign} ${Math.abs(Number(data.rate)).toFixed(2)}% · 현재가 ${Number(data.close).toLocaleString()}원`,
+      title: `${data.stockName} ${isUp ? '급등' : '급락'}`,
+      body: `시가 대비 ${sign} ${Math.abs(Number(data.rate)).toFixed(2)}% · 종가 ${Number(data.close).toLocaleString()}원`,
     };
   }
 
@@ -20,9 +22,12 @@ function buildNotificationText(data) {
   };
 }
 
+let alertSeq = 0;
+
 export default function AlertNotification({ userId }) {
   const [alerts, setAlerts] = useState([]);
   const increment = useAlertStore((s) => s.increment);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if ('Notification' in window && Notification.permission === 'default') {
@@ -31,8 +36,9 @@ export default function AlertNotification({ userId }) {
   }, []);
 
   useAlertSocket(userId, (data) => {
-    const id = Date.now();
+    const id = ++alertSeq;
     increment();
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.alerts }); // 헤더 알림 목록도 바로 갱신
     setAlerts((prev) => [...prev, { ...data, id }]);
     setTimeout(() => {
       setAlerts((prev) => prev.filter((a) => a.id !== id));
@@ -49,33 +55,33 @@ export default function AlertNotification({ userId }) {
   if (alerts.length === 0) return null;
 
   return (
-    <div className={styles['alert-notifications']}>
+    <div className={styles['alert-notifications']} role="status" aria-live="polite">
       {alerts.map((alert) => {
         const isBigMove = alert.type === 'BIG_MOVE';
-        const isUp = isBigMove ? alert.direction === '급등' : alert.alertType === 'ABOVE';
+        const isUp = isBigMove ? Number(alert.rate) > 0 : alert.alertType === 'ABOVE';
 
         return (
           <div key={alert.id} className={`${styles['alert-toast']} ${isUp ? 'up' : 'down'}`}>
-            <button className={styles['alert-toast-close']} onClick={() => dismiss(alert.id)}>×</button>
+            <button type="button" className={styles['alert-toast-close']} onClick={() => dismiss(alert.id)} aria-label="알림 닫기">×</button>
 
             {isBigMove ? (
               <>
                 <div className={styles['alert-toast-title']}>
-                  {isUp ? '급등 알림!' : '급락 알림!'}
+                  {isUp ? '급등 알림' : '급락 알림'}
                 </div>
                 <div className={styles['alert-toast-body']}>
-                  <span className={styles['alert-toast-highlight']}>{alert.stockName}</span>이(가) 전일 대비
+                  <span className={styles['alert-toast-highlight']}>{alert.stockName}</span> 시가 대비
                 </div>
                 <div className={`${styles['alert-toast-rate']} ${isUp ? 'up' : 'down'}`}>
                   {isUp ? '▲' : '▼'} {Math.abs(Number(alert.rate)).toFixed(2)}% 변동
                 </div>
                 <div className={styles['alert-toast-price']}>
-                  현재가 {Number(alert.close).toLocaleString()}원
+                  종가 {Number(alert.close).toLocaleString()}원
                 </div>
               </>
             ) : (
               <>
-                <div className={styles['alert-toast-title']}>목표가 도달!</div>
+                <div className={styles['alert-toast-title']}>목표가 도달</div>
                 <div className={styles['alert-toast-body']}>
                   <span className={styles['alert-toast-highlight']}>{alert.stockName}</span>이(가){' '}
                   {isUp ? '목표가 이상' : '목표가 이하'}으로

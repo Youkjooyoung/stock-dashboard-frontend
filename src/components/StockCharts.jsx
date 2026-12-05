@@ -1,5 +1,6 @@
-import { useMemo, useEffect, useState } from 'react';
+import { memo, useMemo, useEffect, useState } from 'react';
 import { Bar } from 'react-chartjs-2';
+import { openToClose } from '../utils/stockChange';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip, Legend } from 'chart.js';
 import styles from '../styles/components/StockCharts.module.css';
 import utils from '../styles/inline-utils.module.css';
@@ -139,7 +140,7 @@ function ChartSkeleton() {
   );
 }
 
-export default function StockCharts({ stocks, loading }) {
+function StockCharts({ stocks, loading }) {
   const theme = useThemeAttr();
   const dark  = theme === 'dark';
 
@@ -149,7 +150,7 @@ export default function StockCharts({ stocks, loading }) {
     }
     const withRate = stocks
       .filter(s => s.mkp > 0 && s.clpr > 0)
-      .map(s => ({ ...s, rate: ((s.clpr - s.mkp) / s.mkp) * 100 }));
+      .map(s => ({ ...s, rate: openToClose(s).rate }));
 
     return {
       topVolume:  [...stocks].sort((a, b) => (b.trqu || 0) - (a.trqu || 0)).slice(0, 10),
@@ -163,8 +164,8 @@ export default function StockCharts({ stocks, loading }) {
 
   const volumeColor = readToken('--text', dark ? '#F2F2F2' : '#121212');
   const priceColor  = readToken('--text-secondary', dark ? '#B0B8C1' : '#4E5968');
-  const upColor     = readToken('--c-up', dark ? '#FF5A5F' : '#F9262A');
-  const downColor   = readToken('--c-down', dark ? '#3DA5FF' : '#0073CF');
+  const upColor     = readToken('--c-up', dark ? '#FF5A5F' : '#D40C1A');
+  const downColor   = readToken('--c-down', dark ? '#3DA5FF' : '#0068BD');
 
   const charts = [
     {
@@ -219,3 +220,6 @@ export default function StockCharts({ stocks, loading }) {
     </div>
   );
 }
+
+// 검색어 입력처럼 대시보드만 다시 그려질 때 차트 4개를 다시 그리지 않는다(props 는 같은 시세 배열).
+export default memo(StockCharts);

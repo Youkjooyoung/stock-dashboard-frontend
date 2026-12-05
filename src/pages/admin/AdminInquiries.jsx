@@ -28,6 +28,8 @@ export default function AdminInquiries() {
   const open = (q) => {
     setSelected(q);
     setAnswer(q.answer || '');
+    // 답변 폼이 표 아래(화면 밖)에 열리므로 그리고 나서 보이는 곳으로 옮긴다
+    requestAnimationFrame(() => document.getElementById('admin-inquiry-panel')?.scrollIntoView({ block: 'nearest' }));
   };
 
   const submit = async (e) => {
@@ -92,7 +94,7 @@ export default function AdminInquiries() {
       </section>
 
       {selected && (
-        <form className={`${styles.card} ${styles.stack}`} onSubmit={submit} aria-label="문의 답변">
+        <form id="admin-inquiry-panel" className={`${styles.card} ${styles.stack}`} onSubmit={submit} aria-label="문의 답변">
           <div>
             <h2 className={styles.cardTitle}>{selected.title}</h2>
             <p className={styles.pageSub}>{maskEmail(selected.userEmail)} · {formatDate(selected.createdAt, true)}</p>

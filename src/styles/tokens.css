@@ -40,11 +40,18 @@
 
   --shadow-sticker: 0 6px 0 var(--bm-ink);
 
+  /* 겹침 순서: 본문 드롭다운 < 헤더(드롭다운 포함) < 떠 있는 채팅 < 모달 < 토스트 */
+  --z-dropdown: 100;
+  --z-header: 300;
+  --z-floating: 900;
+  --z-modal: 1000;
+  --z-toast: 1100;
+
   /* 등락: 한국 관례(빨강↑·파랑↓) 유지, 배민 red·frozen 계열 */
-  --c-up: #F9262A;           /* oklch(0.63 0.24 27) */
+  --c-up: #D40C1A;           /* 흰 배경 글자 대비 5.4:1 (AA). 예전 #F9262A 는 3.9:1 */
   --c-up-soft: rgba(249, 38, 42, 0.10);
-  --c-up-strong: #D40C1A;
-  --c-down: #0073CF;         /* frozen oklch(0.69 0.18 240)을 흰 배경 대비용으로 어둡게 */
+  --c-up-strong: #B00A16;
+  --c-down: #0068BD;         /* 회색 배경(#F5F5F5)에서도 글자 대비 5.2:1 */
   --c-down-soft: rgba(0, 115, 207, 0.10);
   --c-down-strong: #005BA6;
   --c-flat: #717171;
@@ -70,7 +77,7 @@
 
   --text: #121212;
   --text-secondary: #383838;
-  --text-tertiary: #717171;
+  --text-tertiary: #6B6B6B;  /* 연회색 칩 배경에서도 4.5:1 이상 */
   --text-quaternary: #A1A1A1;
   --text-inverse: #FFFFFF;
 
@@ -93,8 +100,8 @@
   --tooltip-bg: #121212;
   --tooltip-text: #FFFFFF;
 
-  --kospi: #F9262A;
-  --kosdaq: #0073CF;
+  --kospi: #D40C1A;
+  --kosdaq: #0068BD;
 
   --warning-bg: rgba(249, 38, 42, 0.06);
   --warning-border: rgba(249, 38, 42, 0.20);
@@ -102,6 +109,8 @@
 
   --success: #00847C;
   --success-soft: rgba(0, 132, 124, 0.10);
+
+  --on-primary: #FFFFFF;     /* 딥민트(#00847C) 위 글자 4.6:1 */
 
   --header-bg: var(--bm-mint);
   --header-text: #121212;
@@ -126,7 +135,7 @@
 
   --text: #F2F2F2;
   --text-secondary: #B5B5B5;
-  --text-tertiary: #8A8A8A;
+  --text-tertiary: #9A9A9A;
   --text-quaternary: #5C5C5C;
   --text-inverse: #141414;
 
@@ -165,6 +174,8 @@
 
   --success: #2EE6C9;
   --success-soft: rgba(46, 230, 201, 0.12);
+
+  --on-primary: #121212;     /* 다크 민트(#00B5A4) 위 흰 글자는 2.6:1 이라 검정 */
 
   /* 다크에서 민트 풀블리드는 눈부셔서 어두운 표면 + 민트 하단 라인으로 대체 */
   --header-bg: #1E1E1E;
@@ -209,25 +220,26 @@
   --flat:             var(--c-flat);
 
   --accent:           var(--c-toss-blue);
-  --accent-text:      #FFFFFF;
+  --accent-text:      var(--on-primary);
   --accent-soft:      var(--c-toss-blue-soft);
 
   --primary:          var(--c-toss-blue);
   --primary-dark:     var(--bm-mint-hover);
   --primary-light:    var(--c-toss-blue-soft);
   --primary-soft:     var(--c-toss-blue-soft);
-  --primary-text:     #FFFFFF;
+  --primary-text:     var(--on-primary);
   --primary-bg:       var(--c-toss-blue-soft);
   --primary-hover:    var(--bm-mint-hover);
 
-  --danger:           var(--c-up);
-  --danger-light:     var(--c-up-soft);
+  /* 오류·위험은 상승색 설정(녹색)과 상관없이 항상 빨강 */
+  --danger:           var(--warning-text);
+  --danger-light:     var(--warning-bg);
   --warning:          var(--warning-text);
 
   --kakao:            #FEE500;
   --kakao-text:       #391B1B;
   --google:           #4285F4;
-  --red:              var(--c-up);
+  --red:              var(--warning-text);
   --green:            var(--success);
 
   --radius-xs:        4px;
@@ -294,8 +306,9 @@ input, select, textarea { font-family: inherit; }
   0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(249,38,42,0.5); }
   50% { opacity: 0.85; box-shadow: 0 0 0 6px rgba(249,38,42,0); }
 }
-@keyframes flash-up { 0% { background: rgba(249,38,42,0.18); } 100% { background: transparent; } }
-@keyframes flash-down { 0% { background: rgba(0,115,207,0.18); } 100% { background: transparent; } }
+/* 상승색 설정(녹색)을 따르도록 토큰을 쓴다 */
+@keyframes flash-up { 0% { background: var(--c-up-soft); } 100% { background: transparent; } }
+@keyframes flash-down { 0% { background: var(--c-down-soft); } 100% { background: transparent; } }
 @keyframes fade-in {
   from { transform: translateY(4px); }
   to { transform: translateY(0); }
@@ -303,10 +316,10 @@ input, select, textarea { font-family: inherit; }
 
 /* 상승색 설정: 녹색(서구) — 상승 녹색, 하락 빨강. data-theme 블록보다 뒤에 둬야 덮어쓴다. */
 [data-up='green'] {
-  --c-up: #0E8A4E;
+  --c-up: #0B7A44;
   --c-up-soft: rgba(14, 138, 78, 0.10);
-  --c-up-strong: #0B6E3E;
-  --c-down: #F9262A;
+  --c-up-strong: #09633A;
+  --c-down: #D40C1A;
   --c-down-soft: rgba(249, 38, 42, 0.10);
   --c-down-strong: #D40C1A;
 }

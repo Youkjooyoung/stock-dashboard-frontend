@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
+import { useToast } from '../hooks/useToast';
 import styles from '../styles/components/AddressSearch.module.css';
 
 export default function AddressSearch({ onSelect }) {
+    const { showToast } = useToast();
 
     useEffect(() => {
         const script = document.createElement('script');
@@ -12,6 +14,7 @@ export default function AddressSearch({ onSelect }) {
     }, []);
 
     const handleSearch = () => {
+        if (!window.daum?.Postcode) { showToast('주소 검색을 불러오는 중이에요. 잠시 후 다시 눌러주세요.', 'warning'); return; }
         new window.daum.Postcode({
             oncomplete: (data) => {
                 const address = data.roadAddress || data.jibunAddress;

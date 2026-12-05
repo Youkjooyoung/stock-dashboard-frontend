@@ -23,9 +23,8 @@ export default function ExistingAccountStep({ phone, provider, maskedEmail, onRe
   const providerIcon = PROVIDER_ICONS[providerKey] || '@';
   const providerCls = providerKey.toLowerCase();
 
-  const handleGoLogin = () => {
-    navigate('/login', { state: { prefillEmail: maskedEmail || '' } });
-  };
+  // 가려진 이메일(ab***@)을 로그인 칸에 채우면 로그인이 실패하므로 빈 칸으로 보낸다.
+  const handleGoLogin = () => navigate('/login');
 
   return (
     <>
@@ -48,8 +47,11 @@ export default function ExistingAccountStep({ phone, provider, maskedEmail, onRe
 
       <div className="auth-cta-bar">
         <button type="button" className="auth-btn" onClick={handleGoLogin}>
-          로그인하러 가기
+          {providerKey === 'EMAIL' ? '로그인하러 가기' : `${providerLabel}로 로그인하러 가기`}
         </button>
+        {providerKey !== 'EMAIL' && (
+          <p className="auth-help-msg">로그인 화면 아래의 {providerLabel} 버튼으로 로그인해 주세요.</p>
+        )}
         <button
           type="button"
           className={`auth-btn auth-btn-secondary ${shared['btn-secondary-spaced']}`}

@@ -2,16 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axiosInstance';
 
-function validatePassword(pw) {
-    if (!pw) return '비밀번호를 입력해주세요.';
-    if (pw.length < 6 || pw.length > 12) return '비밀번호는 6~12자여야 합니다.';
-    const hasLetter  = /[가-힣a-zA-Z]/.test(pw);
-    const hasNumber  = /[0-9]/.test(pw);
-    const hasSpecial = /[!@#$%^&*()\-_=+[\]{};':"\\|,.<>/?~`]/.test(pw);
-    const types = [hasLetter, hasNumber, hasSpecial].filter(Boolean).length;
-    if (types < 2) return '영문·숫자·특수문자 중 2가지 이상을 혼합해야 합니다.';
-    return null;
-}
+import { validatePassword, PASSWORD_HINT } from '../utils/password';
 
 export default function ResetPasswordPage() {
     const navigate    = useNavigate();
@@ -29,6 +20,7 @@ export default function ResetPasswordPage() {
         if (called.current) return;
         called.current = true;
         const t = new URLSearchParams(window.location.search).get('token');
+        window.history.replaceState(null, '', window.location.pathname); // 토큰이 방문 기록에 남지 않게
         // eslint-disable-next-line react-hooks/set-state-in-effect
         if (!t) { setStatus('invalid'); return; }
         setToken(t);
@@ -38,7 +30,7 @@ export default function ResetPasswordPage() {
         e.preventDefault();
         const err = validatePassword(password);
         if (err) { setPwError(err); return; }
-        if (password !== passwordConfirm) { setPwError('비밀번호가 일치하지 않습니다.'); return; }
+        if (password !== passwordConfirm) { setPwError('비밀번호가 일치하지 않아요.'); return; }
         setPwError('');
         setError('');
         setStatus('loading');
@@ -47,7 +39,7 @@ export default function ResetPasswordPage() {
             setStatus('success');
             setTimeout(() => navigate('/login'), 3000);
         } catch (err) {
-            setError(err.response?.data?.message || '오류가 발생했습니다.');
+            setError(err.response?.data?.message || '오류가 발생했어요.');
             setStatus('idle');
         }
     };
@@ -61,7 +53,7 @@ export default function ResetPasswordPage() {
                         <h2 className="auth-hero-title">유효하지 않은 링크예요</h2>
                         <p className="auth-hero-sub">
                             링크가 만료됐거나 올바르지 않아요.<br/>
-                            비밀번호 찾기를 다시 시도해주세요.
+                            비밀번호 찾기를 다시 시도해 주세요.
                         </p>
                     </div>
                     <div className="auth-cta-bar">
@@ -81,7 +73,7 @@ export default function ResetPasswordPage() {
                     <div className="auth-hero">
                         <div className="auth-hero-emoji success">✅</div>
                         <h2 className="auth-hero-title">비밀번호가 변경됐어요</h2>
-                        <p className="auth-hero-sub">잠시 후 로그인 페이지로 이동합니다.</p>
+                        <p className="auth-hero-sub">잠시 후 로그인 페이지로 이동해요.</p>
                     </div>
                     <div className="auth-cta-bar">
                         <button type="button" className="auth-btn" onClick={() => navigate('/login')}>
@@ -103,12 +95,12 @@ export default function ResetPasswordPage() {
                     <p className="auth-sub">새 비밀번호로 다시 로그인해 주세요</p>
 
                     <div className="auth-field">
-                        <label className="auth-label">새 비밀번호</label>
+                        <label className="auth-label" htmlFor="reset-password">새 비밀번호</label>
                         <div className="auth-input-row">
-                            <input
+                            <input id="reset-password"
                                 className="auth-input"
                                 type={showPw ? 'text' : 'password'}
-                                placeholder="6~12자, 2종류 이상 혼합"
+                                placeholder={PASSWORD_HINT}
                                 value={password}
                                 onChange={e => setPassword(e.target.value)}
                                 autoComplete="new-password"
@@ -117,16 +109,16 @@ export default function ResetPasswordPage() {
                                 type="button"
                                 className="auth-input-eye"
                                 onClick={() => setShowPw(p => !p)}
-                                aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'}>
+                                aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPw}>
                                 {showPw ? '🙈' : '👁'}
                             </button>
                         </div>
                     </div>
 
                     <div className="auth-field">
-                        <label className="auth-label">비밀번호 확인</label>
+                        <label className="auth-label" htmlFor="reset-password-confirm">비밀번호 확인</label>
                         <div className="auth-input-row">
-                            <input
+                            <input id="reset-password-confirm"
                                 className={`auth-input ${passwordConfirm && password !== passwordConfirm ? 'error' : ''}`}
                                 type={showPwC ? 'text' : 'password'}
                                 placeholder="다시 한 번 입력"
@@ -138,17 +130,17 @@ export default function ResetPasswordPage() {
                                 type="button"
                                 className="auth-input-eye"
                                 onClick={() => setShowPwC(p => !p)}
-                                aria-label={showPwC ? '비밀번호 숨기기' : '비밀번호 보기'}>
+                                aria-label={showPwC ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showPwC}>
                                 {showPwC ? '🙈' : '👁'}
                             </button>
                         </div>
                         {passwordConfirm && password !== passwordConfirm && (
-                            <p className="auth-error-msg">비밀번호가 일치하지 않아요</p>
+                            <p className="auth-error-msg" role="alert">비밀번호가 일치하지 않아요</p>
                         )}
                     </div>
 
-                    {pwError && <p className="auth-error-msg">{pwError}</p>}
-                    {error  && <p className="auth-error-msg">{error}</p>}
+                    {pwError && <p className="auth-error-msg" role="alert">{pwError}</p>}
+                    {error  && <p className="auth-error-msg" role="alert">{error}</p>}
 
                     <div className="auth-cta-bar">
                         <button

@@ -21,7 +21,7 @@ export default function NewsSection({ stockName }) {
   const [query, setQuery] = useState(stockName || '코스피');
   const [inputVal, setInputVal] = useState(query);
 
-  const { data: news = [], isLoading } = useNews(query);
+  const { data: news = [], isLoading, isError, refetch } = useNews(query);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -38,6 +38,7 @@ export default function NewsSection({ stockName }) {
             value={inputVal}
             onChange={e => setInputVal(e.target.value)}
             placeholder="종목명 또는 키워드"
+            aria-label="뉴스 검색어"
           />
           <button type="submit" className={styles['news-search-btn']}>검색</button>
         </form>
@@ -45,6 +46,11 @@ export default function NewsSection({ stockName }) {
 
       {isLoading ? (
         <NewsSkeleton />
+      ) : isError ? (
+        <div className={styles['news-empty']} role="alert">
+          뉴스를 불러오지 못했어요.{' '}
+          <button type="button" className={styles['news-search-btn']} onClick={() => refetch()}>다시 시도</button>
+        </div>
       ) : (
         <div className={styles['news-list']}>
           {news.length > 0 ? news.map((n, i) => (
@@ -60,7 +66,7 @@ export default function NewsSection({ stockName }) {
               <p className={styles['news-item-desc']}>{n.description}</p>
             </a>
           )) : (
-            <div className={styles['news-empty']}>뉴스가 없습니다.</div>
+            <div className={styles['news-empty']}>'{query}' 관련 뉴스가 없어요.</div>
           )}
         </div>
       )}

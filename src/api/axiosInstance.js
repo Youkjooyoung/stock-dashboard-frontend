@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { API_BASE_URL } from '../config/env';
 import { getAccessToken, setAccessToken } from './tokenStore';
+import { clearSession } from './clearSession';
 
 const BASE = `${API_BASE_URL}/api`;
 
@@ -19,13 +20,7 @@ api.interceptors.request.use((config) => {
 });
 
 const clearAuthAndRedirect = () => {
-  setAccessToken(null);
-  localStorage.removeItem('refreshToken');
-  localStorage.removeItem('userEmail');
-  localStorage.removeItem('kakaoNickname');
-  localStorage.removeItem('provider');
-  localStorage.removeItem('userId');
-  localStorage.removeItem('userRole');
+  clearSession();
   window.location.href = '/login';
 };
 
@@ -43,7 +38,7 @@ const processQueue = (error, token = null) => {
 // 리프레시 토큰은 HttpOnly 쿠키라 브라우저가 붙인다. 여러 탭이 동시에 갱신해도 서버가 30초 유예로 받아 준다.
 export const tryRefresh = async () => {
   // 본문 없이(null) 보내면 axios 가 폼 형식 Content-Type 을 붙여 서버가 415 로 거부한다. 빈 JSON 을 보낸다.
-  const res = await axios.post(`${BASE}/auth/refresh`, {}, { withCredentials: true });
+  const res = await axios.post(`${BASE}/auth/refresh`, {}, { withCredentials: true, timeout: 10000 });
   setAccessToken(res.data.accessToken);
   return res.data.accessToken;
 };
@@ -75,8 +70,7 @@ api.interceptors.response.use(
           .then(token => {
             originalRequest.headers.Authorization = `Bearer ${token}`;
             return api(originalRequest);
-          })
-          .catch(err => Promise.reject(err));
+          });
       }
 
       isRefreshing = true;

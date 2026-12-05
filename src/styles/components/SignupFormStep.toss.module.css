@@ -30,7 +30,7 @@
 }
 
 .required {
-  color: var(--c-up);
+  color: var(--danger);
   font-weight: 700;
   margin-left: 4px;
 }
@@ -136,7 +136,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  z-index: 200;
+  z-index: var(--z-modal);
 }
 
 .recover-modal {

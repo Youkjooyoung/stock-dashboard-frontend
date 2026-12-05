@@ -23,7 +23,9 @@ export default function OAuthCallbackPage() {
 
     // 토큰은 주소로 받지 않는다. code 는 이 탭에서 시작한 로그인(state 일치)일 때만 토큰으로 바꾼다.
     if (!code || !consumeOAuthState(state)) {
-      navigate('/login');
+      // 동의 화면에서 취소했거나(error 파라미터) 다른 탭에서 시작한 로그인이다.
+      showToast(params.get('error') ? '소셜 로그인을 취소했어요.' : '소셜 로그인을 다시 시도해 주세요.', 'warning');
+      navigate('/login', { replace: true });
       return;
     }
 
@@ -38,8 +40,8 @@ export default function OAuthCallbackPage() {
       })
       .catch(err => {
         // 탈퇴·잠금·관리자 계정 등 서버가 알려 준 이유를 보여 준다.
-        showToast(err.response?.data?.message || '소셜 로그인에 실패했습니다.', 'error');
-        navigate('/login');
+        showToast(err.response?.data?.message || '소셜 로그인에 실패했어요.', 'error');
+        navigate('/login', { replace: true });
       });
   }, [navigate, setAuth, showToast]);
 

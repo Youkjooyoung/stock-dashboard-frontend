@@ -21,7 +21,7 @@ export default function IdentityVerifyModal({ onVerified, onClose, title, descri
     const handleVerify = () => {
         const { IMP } = window;
         if (!IMP) {
-            setError('본인인증 모듈 로딩 중입니다. 잠시 후 다시 시도해주세요.');
+            setError('본인인증 모듈 로딩 중이에요. 잠시 후 다시 시도해 주세요.');
             return;
         }
 
@@ -36,7 +36,7 @@ export default function IdentityVerifyModal({ onVerified, onClose, title, descri
         }, async (rsp) => {
             if (!rsp.success) {
                 setLoading(false);
-                setError('본인인증이 취소되었거나 실패했습니다.');
+                setError('본인인증이 취소되었거나 실패했어요.');
                 return;
             }
 
@@ -48,17 +48,24 @@ export default function IdentityVerifyModal({ onVerified, onClose, title, descri
                 onVerified(data.verifyToken);
             } catch (err) {
                 setLoading(false);
-                setError(err.response?.data?.message || '본인인증 확인에 실패했습니다.');
+                setError(err.response?.data?.message || '본인인증 확인에 실패했어요.');
             }
         });
     };
 
     return (
         <div className={styles.overlay} onClick={onClose}>
-            <div className={styles.modal} onClick={e => e.stopPropagation()}>
+            <div
+                className={styles.modal}
+                role="dialog"
+                aria-modal="true"
+                aria-label={title || '본인인증'}
+                onClick={e => e.stopPropagation()}
+                onKeyDown={e => { if (e.key === 'Escape') onClose(); }}
+            >
                 <h3 className={styles.title}>{title || '본인인증'}</h3>
                 <p className={styles.desc}>
-                    {description || '보안을 위해 본인인증이 필요합니다. 휴대폰 인증을 진행해주세요.'}
+                    {description || '보안을 위해 본인인증이 필요해요. 휴대폰 인증을 진행해 주세요.'}
                 </p>
                 <div className={styles.icon}>🔐</div>
 
@@ -68,7 +75,7 @@ export default function IdentityVerifyModal({ onVerified, onClose, title, descri
                     <p className={styles['loading-text']}>본인인증 확인 중...</p>
                 ) : (
                     <>
-                        <button className={styles['btn-verify']} onClick={handleVerify}>
+                        <button className={styles['btn-verify']} onClick={handleVerify} autoFocus>
                             휴대폰 본인인증
                         </button>
                         <button className={styles['btn-cancel']} onClick={onClose}>

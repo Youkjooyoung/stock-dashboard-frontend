@@ -23,6 +23,9 @@
 - Keep auth state in `authStore` and notification state in `alertStore`.
 - Use React Query for server state and invalidate affected query keys after mutations.
 - Keep user-facing Korean text readable and avoid mojibake.
+- UI copy uses 해요체 (legal pages and admin screens keep their formal tone). Use 관심종목 (not 즐겨찾기), 휴대폰, 중복 확인. Never reword strings compared with server messages.
+- Price change is open → close of the latest trading day (the backend has no previous close). Compute it with `src/utils/stockChange.js` (`openToClose`, `changeArrow`) and label it `CHANGE_BASIS` ('시가 대비'), never '전일 대비'. Show dates with `formatBasDt`.
+- Errors and destructive actions use `--danger`, not the up color (`--c-up` turns green when the user picks green-up). Layering uses the `--z-*` tokens in `tokens.css`.
 - Do not expose backend API keys, OAuth client secrets, JWT secrets, payment secrets, or AWS keys in frontend code.
 
 ## Security Rules
@@ -33,8 +36,7 @@ These rules come from the 2026-10-15 security review.
 - Identify "my" items with public IDs (`senderId`, `userId`), never by comparing email addresses from shared responses.
 - Show the server's `message` field for errors (`err.response?.data?.message`); it is safe to display.
 - Keep API paths relative to the axios `baseURL` (`/api` is already included). Delete unused API modules instead of keeping stale copies.
-- Before release, run `npm audit --omit=dev`. Remaining dev-only advisories come from vitest 2 and are tracked for a vitest upgrade.
-- Components rendered in tests import `React` explicitly, because vitest 2 does not apply the automatic JSX runtime used by Vite 8.
+- Before release, run `npm audit` (runtime and dev). As of 2026-12-05 it reports 0 vulnerabilities.
 
 ## Deployment Notes
 - Production is served through AWS/Nginx.

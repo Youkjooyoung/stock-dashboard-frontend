@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import api from '../../api/axiosInstance';
 import { useToast } from '../../hooks/useToast';
+import { QUERY_KEYS } from '../../hooks/useQueries';
 import { TableState } from './AdminUi';
 import { formatDate } from './adminList';
 import styles from '../../styles/pages/AdminPage.module.css';
@@ -10,6 +12,7 @@ const EMPTY = { noticeId: null, title: '', content: '', pinned: false };
 /** 관리자 공지사항: 목록·작성·수정·삭제·고정. 자동화(RPA)가 올린 글은 "자동 안내"로 보인다. */
 export default function AdminNotices() {
   const { showToast } = useToast();
+  const queryClient = useQueryClient();
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(EMPTY);
@@ -18,7 +21,10 @@ export default function AdminNotices() {
   const load = () => {
     setLoading(true);
     api.get('/notices')
-      .then(r => setNotices(r.data))
+      .then(r => {
+        setNotices(r.data);
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.notices }); // 헤더 공지 목록도 새로 받게
+      })
       .catch(() => showToast('공지사항을 불러오지 못했습니다.', 'error'))
       .finally(() => setLoading(false));
   };

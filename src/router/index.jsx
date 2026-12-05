@@ -1,5 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { lazy, Suspense } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
 import AppLayout from '../components/AppLayout';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { RouteLoading } from '../components/PageState';
@@ -31,9 +31,25 @@ function UserOnly({ children }) {
     return role === 'ADMIN' ? <Navigate to="/admin" replace /> : children;
 }
 
+// 탭 제목에 지금 화면을 보여 준다(여러 탭·방문 기록·스크린리더에서 구분되게).
+const TITLES = {
+    '/': '대시보드', '/watchlist': '관심종목', '/portfolio': '포트폴리오', '/notices': '공지사항',
+    '/compare': '종목 비교', '/profile': '계정 설정', '/login': '로그인', '/signup': '회원가입',
+    '/forgot-password': '비밀번호 찾기', '/reset-password': '비밀번호 재설정', '/change-password': '비밀번호 변경',
+    '/verify-email': '이메일 인증', '/admin': '관리자', '/terms': '이용약관', '/privacy': '개인정보처리방침',
+};
+function DocumentTitle() {
+    const { pathname } = useLocation();
+    useEffect(() => {
+        document.title = TITLES[pathname] ? `${TITLES[pathname]} · 개미레이더` : '개미레이더';
+    }, [pathname]);
+    return null;
+}
+
 export default function AppRouter() {
     return (
         <BrowserRouter>
+            <DocumentTitle />
             <Suspense fallback={<RouteLoading />}>
                 <Routes>
                     <Route path="/login"         element={<LoginPage />} />

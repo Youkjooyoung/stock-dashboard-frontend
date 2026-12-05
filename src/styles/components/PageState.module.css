@@ -48,7 +48,7 @@
 }
 
 .error .icon {
-  color: var(--up);
+  color: var(--danger);
   background: var(--up-bg);
 }
 

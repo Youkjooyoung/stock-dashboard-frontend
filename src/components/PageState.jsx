@@ -1,7 +1,7 @@
 import React from 'react';
 import styles from '../styles/components/PageState.module.css';
 
-export function RouteLoading({ label = '화면을 불러오는 중입니다.' }) {
+export function RouteLoading({ label = '화면을 불러오는 중이에요.' }) {
   return (
     <div className={styles.loading} role="status" aria-live="polite">
       <span className={styles.spinner} aria-hidden="true" />

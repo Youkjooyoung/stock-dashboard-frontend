@@ -29,9 +29,9 @@ export default function InquiryTab() {
       setTitle('');
       setContent('');
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.myInquiries });
-      showToast('문의를 보냈습니다. 답변이 달리면 여기에서 확인할 수 있습니다.', 'success');
+      showToast('문의를 보냈어요. 답변이 달리면 여기에서 확인할 수 있어요.', 'success');
     } catch (err) {
-      showToast(err.response?.data?.message || '문의를 보내지 못했습니다.', 'error');
+      showToast(err.response?.data?.message || '문의를 보내지 못했어요.', 'error');
     } finally {
       setSending(false);
     }
@@ -48,7 +48,7 @@ export default function InquiryTab() {
           </label>
           <label className={section.field}>
             <span>내용</span>
-            <textarea className={section.textarea} value={content} maxLength={2000} rows={5} onChange={e => setContent(e.target.value)} placeholder="자세히 적어 주시면 더 정확히 답할 수 있습니다." />
+            <textarea className={section.textarea} value={content} maxLength={2000} rows={5} onChange={e => setContent(e.target.value)} placeholder="자세히 적어 주시면 더 정확히 답할 수 있어요." />
           </label>
           <div className={section.formFoot}>
             <span className={section.rowDesc}>{content.length} / 2000 · 1시간에 5건까지</span>
@@ -61,8 +61,8 @@ export default function InquiryTab() {
 
       <section className={section.card}>
         <h2 className={section.cardTitle}>내 문의</h2>
-        {isLoading && <p className={section.rowDesc}>불러오는 중입니다…</p>}
-        {!isLoading && inquiries.length === 0 && <p className={section.rowDesc}>남긴 문의가 없습니다.</p>}
+        {isLoading && <p className={section.rowDesc}>불러오는 중이에요…</p>}
+        {!isLoading && inquiries.length === 0 && <p className={section.rowDesc}>남긴 문의가 없어요.</p>}
         <ul className={section.noticeList}>
           {inquiries.map(q => {
             const open = openId === q.inquiryId;

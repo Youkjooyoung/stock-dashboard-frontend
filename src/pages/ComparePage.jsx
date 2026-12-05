@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../hooks/useToast';
 import { isoToApiDate } from '../utils/dateUtils';
+import { formatBasDt } from '../utils/marketStatus';
+import { changeArrow } from '../utils/stockChange';
 import { Line } from 'react-chartjs-2';
 import { useMutation } from '@tanstack/react-query';
 import {
@@ -9,6 +11,8 @@ import {
   LineElement, PointElement, Title, Tooltip, Legend
 } from 'chart.js';
 import api from '../api/axiosInstance';
+import { useStockPrices } from '../hooks/useQueries';
+import { pickStock } from '../utils/stockSearch';
 import styles from '../styles/pages/ComparePage.module.css';
 import utils from '../styles/inline-utils.module.css';
 
@@ -17,21 +21,27 @@ ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, Title, T
 const COLORS = ['#6366F1', '#E24C4B', '#3B7AD9', '#F59E0B', '#F472B6'];
 
 
+// 로컬 날짜 'YYYY-MM-DD' (date input 값 형식)
+const isoDaysAgo = (days) => { const d = new Date(); d.setDate(d.getDate() - days); return d.toLocaleDateString('sv-SE'); };
+
 export default function ComparePage() {
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { data: stocks = [] } = useStockPrices();
+  const nameOf = (t) => stocks.find(s => s.srtnCd === t)?.itmsNm;
 
   const [tickerInput, setTickerInput] = useState('');
   const [tickers, setTickers]         = useState([]);
-  const [startDate, setStartDate]     = useState('2025-03-17');
-  const [endDate, setEndDate]         = useState('2025-03-20');
+  const [startDate, setStartDate]     = useState(() => isoDaysAgo(30));
+  const [endDate, setEndDate]         = useState(() => isoDaysAgo(0));
   const [chartData, setChartData] = useState(null);
   const [statsData, setStatsData] = useState([]);
 
   const addTicker = () => {
-    const t = tickerInput.trim().toUpperCase();
+    // 목록에서 고른 '이름 (코드)'·이름·코드 모두 받는다. 목록에 없으면 입력한 코드를 그대로 쓴다.
+    const t = (pickStock(tickerInput, stocks)?.srtnCd ?? tickerInput.trim()).toUpperCase();
     if (!t || tickers.includes(t)) return;
-    if (tickers.length >= 5) { showToast('최대 5개까지 비교 가능해요!', 'warning'); return; }
+    if (tickers.length >= 5) { showToast('최대 5개까지 비교할 수 있어요.', 'warning'); return; }
     setTickers(prev => [...prev, t]);
     setTickerInput('');
   };
@@ -42,7 +52,7 @@ export default function ComparePage() {
     mutationFn: async ({ tickers, startDate, endDate }) => {
       const results = await Promise.all(
         tickers.map(t =>
-          api.get(`/stock/prices/${t}/range`, {
+          api.get(`/stock/prices/${encodeURIComponent(t)}/range`, {
             params: { startDate: isoToApiDate(startDate), endDate: isoToApiDate(endDate) }
           }).then(res => ({ ticker: t, data: res.data }))
         )
@@ -71,7 +81,7 @@ export default function ComparePage() {
         const first  = r.data[0];
         const last   = r.data[r.data.length - 1];
         const change = last.clpr - first.clpr;
-        const rate   = ((change / first.clpr) * 100).toFixed(2);
+        const rate   = first.clpr > 0 ? ((change / first.clpr) * 100).toFixed(2) : '0.00';
         return {
           ticker: r.ticker,
           name:   first.itmsNm || r.ticker,
@@ -86,17 +96,17 @@ export default function ComparePage() {
         };
       }).filter(Boolean);
 
-      return { chartData: { labels: allDates, datasets }, stats };
+      return { chartData: { labels: allDates.map(formatBasDt), datasets }, stats };
     },
     onSuccess: ({ chartData, stats }) => {
       setChartData(chartData);
       setStatsData(stats);
     },
-    onError: () => showToast('데이터 조회에 실패했습니다. 종목코드를 확인해주세요.', 'error'),
+    onError: (err) => showToast(err.response?.data?.message || '조회에 실패했어요. 종목을 확인해 주세요.', 'error'),
   });
 
   const handleSearch = () => {
-    if (tickers.length === 0) { showToast('종목코드를 입력해주세요!', 'warning'); return; }
+    if (tickers.length === 0) { showToast('비교할 종목을 추가해 주세요.', 'warning'); return; }
     searchMutation.mutate({ tickers, startDate, endDate });
   };
 
@@ -106,53 +116,59 @@ export default function ComparePage() {
 
         {/* 페이지 헤더 */}
         <div className={styles['compare-page-header']}>
-          <h2 className={styles['compare-page-title']}>종목 비교 &amp; 날짜 범위 조회</h2>
-          <button className={styles['btn-back']} onClick={() => navigate('/')}>← 대시보드</button>
+          <h1 className={styles['compare-page-title']}>종목 비교 &amp; 날짜 범위 조회</h1>
+          <button type="button" className={styles['btn-back']} onClick={() => navigate('/')}>← 대시보드</button>
         </div>
 
         {/* 컨트롤 패널 */}
         <div className={styles['compare-controls']}>
           <div className={styles['control-group']}>
-            <label className={styles['control-label']}>종목코드 (최대 5개)</label>
+            <label className={styles['control-label']} htmlFor="compare-stock">종목 (최대 5개)</label>
             <div className={styles['control-row']}>
               <input
+                id="compare-stock"
                 className={styles['control-input']}
-                placeholder="예: 000100"
+                placeholder="종목명 또는 코드"
+                list="compare-stock-list"
+                autoComplete="off"
                 value={tickerInput}
                 onChange={e => setTickerInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addTicker()}
               />
-              <button className={styles['btn-search']} onClick={addTicker}>추가</button>
+              <datalist id="compare-stock-list">
+                {stocks.map(s => <option key={s.srtnCd} value={`${s.itmsNm} (${s.srtnCd})`} />)}
+              </datalist>
+              <button type="button" className={styles['btn-search']} onClick={addTicker}>추가</button>
             </div>
           </div>
 
           <div className={styles['control-group']}>
-            <label className={styles['control-label']}>시작일</label>
+            <label className={styles['control-label']} htmlFor="compare-start">시작일</label>
             <input
+              id="compare-start"
               className={`${styles['control-input']} ${styles['date-input']}`}
               type="date"
               value={startDate}
               onChange={e => setStartDate(e.target.value)}
               onClick={e => e.currentTarget.showPicker?.()}
-              onFocus={e => e.currentTarget.showPicker?.()}
               max={endDate}
             />
           </div>
 
           <div className={styles['control-group']}>
-            <label className={styles['control-label']}>종료일</label>
+            <label className={styles['control-label']} htmlFor="compare-end">종료일</label>
             <input
+              id="compare-end"
               className={`${styles['control-input']} ${styles['date-input']}`}
               type="date"
               value={endDate}
               onChange={e => setEndDate(e.target.value)}
               onClick={e => e.currentTarget.showPicker?.()}
-              onFocus={e => e.currentTarget.showPicker?.()}
               min={startDate}
             />
           </div>
 
-          <button className={styles['btn-search']} onClick={handleSearch} disabled={searchMutation.isPending}>
+          <button type="button" className={styles['btn-search']} onClick={handleSearch} disabled={searchMutation.isPending}>
             {searchMutation.isPending ? <><span className="spinner" />조회 중</> : '🔍 조회'}
           </button>
         </div>
@@ -162,8 +178,8 @@ export default function ComparePage() {
           <div className={styles['ticker-tags']}>
             {tickers.map((t, i) => (
               <span key={t} className={`${styles['ticker-tag']} ${utils['dynamic-bg']}`} style={{ '--bg-color': COLORS[i] }}>
-                {t}
-                <button className={styles['ticker-tag-remove']} onClick={() => removeTicker(t)}>✕</button>
+                {nameOf(t) || t}
+                <button type="button" className={styles['ticker-tag-remove']} onClick={() => removeTicker(t)} aria-label={`${nameOf(t) || t} 빼기`}>✕</button>
               </span>
             ))}
           </div>
@@ -212,8 +228,8 @@ export default function ComparePage() {
                   </div>
                   <div className={styles['stat-row']}>
                     <span className={styles['stat-key']}>변동</span>
-                    <span className={`${styles['stat-val']} ${s.change >= 0 ? 'up' : 'down'}`}>
-                      {s.change >= 0 ? '▲' : '▼'} {Math.abs(s.change).toLocaleString()}원 ({s.rate}%)
+                    <span className={`${styles['stat-val']} ${s.change > 0 ? 'up' : s.change < 0 ? 'down' : 'flat'}`}>
+                      {changeArrow(s.change)} {Math.abs(s.change).toLocaleString()}원 ({s.rate}%)
                     </span>
                   </div>
                   <div className={styles['stat-row']}>
@@ -236,7 +252,7 @@ export default function ComparePage() {
           <div className={styles['compare-empty']}>
             <span className={styles['compare-empty-icon']}>📊</span>
             <p className={styles['compare-empty-title']}>종목코드를 입력하고 조회하세요</p>
-            <p className={styles['compare-empty-sub']}>최대 5개 종목을 동시에 비교할 수 있습니다</p>
+            <p className={styles['compare-empty-sub']}>최대 5개 종목을 동시에 비교할 수 있어요</p>
           </div>
         )}
       </div>

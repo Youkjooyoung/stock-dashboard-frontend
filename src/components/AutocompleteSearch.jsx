@@ -30,6 +30,7 @@ export default function AutocompleteSearch({ stocks, value, onChange }) {
   const [suggestions, setSuggestions] = useState([]);
   const [history, setHistory]         = useState([]);
   const [show, setShow]               = useState(false);
+  const [active, setActive]           = useState(-1); // 화살표로 고른 항목(-1: 없음)
   const wrapRef = useRef(null);
 
   useEffect(() => {
@@ -42,6 +43,7 @@ export default function AutocompleteSearch({ stocks, value, onChange }) {
 
   const handleChange = (val) => {
     onChange(val);
+    setActive(-1);
     if (val.trim().length < 1) {
       setSuggestions([]);
       const h = getHistory();
@@ -92,6 +94,23 @@ export default function AutocompleteSearch({ stocks, value, onChange }) {
 
   const showHistorySection = history.length > 0 && !value.trim();
   const showSuggestSection = suggestions.length > 0;
+  const open  = show && (showHistorySection || showSuggestSection);
+  const count = showHistorySection ? history.length : suggestions.length;
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape') { setShow(false); setActive(-1); return; }
+    if (!open) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      setActive(i => (i + step + count) % count);
+    } else if (e.key === 'Enter' && active >= 0) {
+      e.preventDefault();
+      if (showHistorySection) handleHistorySelect(history[active]);
+      else handleSelect(suggestions[active]);
+      setActive(-1);
+    }
+  };
 
   return (
     <div ref={wrapRef} className={styles['search-wrap']}>
@@ -106,15 +125,17 @@ export default function AutocompleteSearch({ stocks, value, onChange }) {
         placeholder="종목명 또는 코드 검색"
         aria-label="종목 검색"
         role="combobox"
-        aria-expanded={show && (showHistorySection || showSuggestSection)}
+        aria-expanded={open}
+        aria-activedescendant={open && active >= 0 ? `stock-search-option-${active}` : undefined}
         aria-controls="stock-search-options"
         aria-autocomplete="list"
         value={value}
         onChange={e => handleChange(e.target.value)}
         onFocus={handleFocus}
+        onKeyDown={handleKeyDown}
         autoComplete="off"
       />
-      {show && (showHistorySection || showSuggestSection) && (
+      {open && (
         <div id="stock-search-options" className={styles['autocomplete-dropdown']} role="listbox" aria-label="종목 검색 결과">
           {showHistorySection && (
             <>
@@ -122,13 +143,15 @@ export default function AutocompleteSearch({ stocks, value, onChange }) {
                 <span>최근 검색</span>
                 <button type="button" className={styles['autocomplete-clear-btn']} onClick={clearHistory}>지우기</button>
               </div>
-              {history.map((term) => (
+              {history.map((term, i) => (
                 <button
                   type="button"
                   role="option"
-                  aria-selected="false"
+                  id={`stock-search-option-${i}`}
+                  tabIndex={-1}
+                  aria-selected={active === i}
                   key={term}
-                  className={`${styles['autocomplete-item']} ${styles['history-item']}`}
+                  className={`${styles['autocomplete-item']} ${styles['history-item']} ${active === i ? styles.active : ''}`}
                   onClick={() => handleHistorySelect(term)}>
                   <span className={styles['autocomplete-name']}>
                     <span className={styles['autocomplete-history-icon']} aria-hidden="true">
@@ -143,13 +166,15 @@ export default function AutocompleteSearch({ stocks, value, onChange }) {
               ))}
             </>
           )}
-          {showSuggestSection && suggestions.map((s) => (
+          {showSuggestSection && suggestions.map((s, i) => (
             <button
               type="button"
               role="option"
-              aria-selected="false"
+              id={`stock-search-option-${i}`}
+              tabIndex={-1}
+              aria-selected={active === i}
               key={s.itemId || s.srtnCd}
-              className={styles['autocomplete-item']}
+              className={`${styles['autocomplete-item']} ${active === i ? styles.active : ''}`}
               onClick={() => handleSelect(s)}>
               <span className={styles['autocomplete-name']}>{s.itmsNm}</span>
               <span className={styles['autocomplete-code']}>{s.srtnCd}</span>

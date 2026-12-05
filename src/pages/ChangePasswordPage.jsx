@@ -5,15 +5,7 @@ import useAuthStore from '../store/authStore';
 import IdentityVerifyModal from '../components/IdentityVerifyModal';
 import shared from '../styles/pages/AuthShared.module.css';
 
-function validatePassword(pw) {
-  if (pw.length < 6 || pw.length > 12) return '비밀번호는 6~12자여야 합니다.';
-  const hasLetter  = /[가-힣a-zA-Z]/.test(pw);
-  const hasNumber  = /[0-9]/.test(pw);
-  const hasSpecial = /[!@#$%^&*()\-_=+[\]{};':"\\|,.<>/?~`]/.test(pw);
-  const types = [hasLetter, hasNumber, hasSpecial].filter(Boolean).length;
-  if (types < 2) return '영문·한글·숫자·특수문자 중 2가지 이상을 혼합해야 합니다.';
-  return null;
-}
+import { validatePassword, PASSWORD_HINT } from '../utils/password';
 
 export default function ChangePasswordPage() {
   const navigate = useNavigate();
@@ -23,8 +15,9 @@ export default function ChangePasswordPage() {
   const stateVerifyToken = location.state?.verifyToken || '';
 
   const [verifyToken, setVerifyToken] = useState(stateVerifyToken);
-  const [isForcePwChange, setIsForcePwChange] = useState(false);
-  const [showIdentityModal, setShowIdentityModal] = useState(false);
+  // 강제 변경이면 처음부터 본인인증 모달을 띄운다(첫 렌더에서 정해 effect 안 setState 를 피함).
+  const [isForcePwChange] = useState(() => sessionStorage.getItem('forcePwChange') === 'Y');
+  const [showIdentityModal, setShowIdentityModal] = useState(isForcePwChange);
   const [newPw, setNewPw]         = useState('');
   const [confirmPw, setConfirmPw] = useState('');
   const [msg, setMsg]             = useState('');
@@ -34,19 +27,8 @@ export default function ChangePasswordPage() {
   const [showConfirm, setShowConfirm] = useState(false);
 
   useEffect(() => {
-    const forcePw = sessionStorage.getItem('forcePwChange');
-
-    if (forcePw === 'Y') {
-      sessionStorage.removeItem('forcePwChange');
-      setIsForcePwChange(true);
-      setShowIdentityModal(true);
-      return;
-    }
-
-    if (!stateVerifyToken) {
-      navigate('/profile');
-    }
-  }, [navigate, stateVerifyToken]);
+    if (!isForcePwChange && !stateVerifyToken) navigate('/profile');
+  }, [navigate, stateVerifyToken, isForcePwChange]);
 
   const handleIdentityVerified = (token) => {
     setVerifyToken(token);
@@ -57,21 +39,22 @@ export default function ChangePasswordPage() {
     e.preventDefault();
     setMsg('');
     if (!newPw || !confirmPw) {
-      setMsg('모든 항목을 입력해주세요.'); setMsgType('error'); return;
+      setMsg('모든 항목을 입력해 주세요.'); setMsgType('error'); return;
     }
     const pwErr = validatePassword(newPw);
     if (pwErr) { setMsg(pwErr); setMsgType('error'); return; }
     if (newPw !== confirmPw) {
-      setMsg('새 비밀번호가 일치하지 않습니다.'); setMsgType('error'); return;
+      setMsg('새 비밀번호가 일치하지 않아요.'); setMsgType('error'); return;
     }
     setLoading(true);
     try {
       await api.put('/user/password', { verifyToken, newPassword: newPw });
-      setMsg('비밀번호가 변경됐습니다. 다시 로그인해주세요.'); setMsgType('success');
+      sessionStorage.removeItem('forcePwChange'); // 변경이 끝나야 지운다(새로고침해도 강제 변경 화면 유지)
+      setMsg('비밀번호를 바꿨어요. 잠시 후 로그인 화면으로 이동해요.'); setMsgType('success');
+      // 이동할 때까지 버튼을 잠가 둔다(이미 쓴 인증 토큰으로 다시 보내지 않게).
       setTimeout(() => { logout(); navigate('/login'); }, 2000);
     } catch (err) {
-      setMsg(err.response?.data?.message || '비밀번호 변경에 실패했습니다.'); setMsgType('error');
-    } finally {
+      setMsg(err.response?.data?.message || '비밀번호 변경에 실패했어요.'); setMsgType('error');
       setLoading(false);
     }
   };
@@ -81,7 +64,7 @@ export default function ChangePasswordPage() {
       <div className="auth-page">
         <IdentityVerifyModal
           title="비밀번호 변경 본인인증"
-          description="임시 비밀번호로 로그인되었습니다. 비밀번호 변경을 위해 본인인증이 필요합니다."
+          description="임시 비밀번호로 로그인됐어요. 비밀번호 변경을 위해 본인인증이 필요해요."
           onVerified={handleIdentityVerified}
           onClose={() => { logout(); navigate('/login'); }}
         />
@@ -109,17 +92,17 @@ export default function ChangePasswordPage() {
           <h1 className="auth-headline">비밀번호<br/>변경하기</h1>
           <p className="auth-sub">
             {isForcePwChange
-              ? '계정이 복구되었습니다.\n보안을 위해 새 비밀번호를 설정해주세요.'
-              : '본인인증이 완료되었습니다.\n새 비밀번호를 설정해주세요.'}
+              ? '계정이 복구됐어요.\n보안을 위해 새 비밀번호를 설정해 주세요.'
+              : '본인인증이 완료됐어요.\n새 비밀번호를 설정해 주세요.'}
           </p>
 
           <div className="auth-field">
-            <label className="auth-label">새 비밀번호</label>
+            <label className="auth-label" htmlFor="change-password">새 비밀번호</label>
             <div className="auth-input-row">
-              <input
+              <input id="change-password"
                 className="auth-input"
                 type={showNew ? 'text' : 'password'}
-                placeholder="6~12자, 2종류 이상 혼합"
+                placeholder={PASSWORD_HINT}
                 value={newPw}
                 onChange={e => { setNewPw(e.target.value); setMsg(''); }}
                 autoComplete="new-password"
@@ -128,16 +111,16 @@ export default function ChangePasswordPage() {
                 type="button"
                 className="auth-input-eye"
                 onClick={() => setShowNew(p => !p)}
-                aria-label={showNew ? '비밀번호 숨기기' : '비밀번호 보기'}>
+                aria-label={showNew ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showNew}>
                 {showNew ? '🙈' : '👁'}
               </button>
             </div>
           </div>
 
           <div className="auth-field">
-            <label className="auth-label">새 비밀번호 확인</label>
+            <label className="auth-label" htmlFor="change-password-confirm">새 비밀번호 확인</label>
             <div className="auth-input-row">
-              <input
+              <input id="change-password-confirm"
                 className={`auth-input ${confirmPw && newPw !== confirmPw ? 'error' : ''}`}
                 type={showConfirm ? 'text' : 'password'}
                 placeholder="다시 한 번 입력"
@@ -149,19 +132,19 @@ export default function ChangePasswordPage() {
                 type="button"
                 className="auth-input-eye"
                 onClick={() => setShowConfirm(p => !p)}
-                aria-label={showConfirm ? '비밀번호 숨기기' : '비밀번호 보기'}>
+                aria-label={showConfirm ? '비밀번호 숨기기' : '비밀번호 보기'} aria-pressed={showConfirm}>
                 {showConfirm ? '🙈' : '👁'}
               </button>
             </div>
             {confirmPw && newPw !== confirmPw && (
-              <p className="auth-error-msg">비밀번호가 일치하지 않아요</p>
+              <p className="auth-error-msg" role="alert">비밀번호가 일치하지 않아요</p>
             )}
           </div>
 
           {msg && (
             msgType === 'success'
-              ? <p className="auth-help-msg">{msg}</p>
-              : <p className="auth-error-msg">{msg}</p>
+              ? <p className="auth-help-msg auth-success-msg" role="status">{msg}</p>
+              : <p className="auth-error-msg" role="alert">{msg}</p>
           )}
 
           <div className="auth-cta-bar">

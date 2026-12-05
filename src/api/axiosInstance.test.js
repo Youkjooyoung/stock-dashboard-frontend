@@ -23,7 +23,7 @@ describe('tryRefresh (토큰 갱신 요청)', () => {
     const [url, body, config] = axios.post.mock.calls[0];
     expect(url).toMatch(/\/api\/auth\/refresh$/);
     expect(body).toEqual({});
-    expect(config).toEqual({ withCredentials: true });
+    expect(config).toEqual({ withCredentials: true, timeout: 10000 }); // 서버가 멈춰도 첫 화면이 무한 대기하지 않게
     expect(getAccessToken()).toBe('new-a');
   });
 });
