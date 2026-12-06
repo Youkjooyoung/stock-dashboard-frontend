@@ -81,3 +81,13 @@ test('공지 말고 다른 화면은 로그인하지 않으면 로그인으로 �
   await page.goto('/watchlist');
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test('내용이 짧은 화면에서도 푸터는 화면 맨 아래에 붙는다', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1100 }); // 공지 0건 + 푸터가 화면보다 짧은 높이
+  await mockApi(page);
+  await page.goto('/notices');
+  await expect(page.getByText('등록된 공지사항이 없습니다.')).toBeVisible();
+  const box = await page.getByRole('contentinfo').boundingBox();
+  const { height } = page.viewportSize();
+  expect(Math.abs(box.y + box.height - height)).toBeLessThanOrEqual(1);
+});

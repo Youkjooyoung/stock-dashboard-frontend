@@ -68,6 +68,7 @@
 .settingsMain {
   flex: 999 1 560px;
   min-width: 0;
+  min-height: 560px; /* 가장 긴 탭(문의하기 양식) 높이: 탭을 바꿔도 푸터가 같은 자리에 있게 */
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -128,6 +129,7 @@
 
 @media (max-width: 760px) {
   .settingsNav { position: static; max-width: none; flex-direction: row; flex-wrap: wrap; }
+  .settingsMain { min-height: 0; }
 }
 
 /* 공지사항·1:1 문의 목록(눌러서 펼침) */
