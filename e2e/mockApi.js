@@ -7,6 +7,22 @@ export const STOCKS = [
   { itemId: 3, srtnCd: '035720', itmsNm: '카카오', mrktCtg: 'KOSDAQ', basDt: '20261204', mkp: 40000, clpr: 40000, hipr: 40500, lopr: 39800, trqu: 300000 },
 ];
 
+export const PORTFOLIO = [
+  { portfolioId: 1, ticker: '005930', stockName: '삼성전자', quantity: 10, buyPrice: 65000, buyDate: '2026-11-02' },
+  { portfolioId: 2, ticker: '000660', stockName: 'SK하이닉스', quantity: 2, buyPrice: 210000, buyDate: '2026-11-10' },
+];
+
+// 종목별 일별 시세 20개(날짜 오름차순, 마지막이 STOCKS 값)
+function history(ticker) {
+  const s = STOCKS.find(x => x.srtnCd === ticker) ?? STOCKS[0];
+  const past = Array.from({ length: 19 }, (_, i) => {
+    const k = 1 - (19 - i) * 0.004;
+    const r = (v) => Math.round(v * k);
+    return { ...s, basDt: `202611${String(i + 5).padStart(2, '0')}`, mkp: r(s.mkp), clpr: r(s.clpr), hipr: r(s.hipr), lopr: r(s.lopr) };
+  });
+  return [...past, s];
+}
+
 // exp 가 먼 미래인 가짜 JWT(앱은 exp 만 읽는다)
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 export const TOKEN = `${b64({ alg: 'none' })}.${b64({ sub: 'e2e@test.com', exp: 4102444800 })}.sig`;
@@ -34,7 +50,9 @@ export async function mockApi(page, { watchlist = [] } = {}) {
     }
     if (path === '/auth/refresh') return json({ message: '로그인이 필요합니다.' }, 401);
     if (path === '/stock/prices') return json(STOCKS);
-    if (/^\/stock\/prices\/\w+$/.test(path)) return json([]);
+    const h = path.match(/^\/stock\/prices\/(\w+)(\/range)?$/);
+    if (h) return json(history(h[1]));
+    if (path === '/portfolio') return json(PORTFOLIO);
     if (path === '/user/watchlist') return json([...watched]);
     if (path === '/user/watchlist/detail') return json(STOCKS.filter(s => watched.has(s.itemId)));
     const w = path.match(/^\/user\/watchlist\/(\d+)$/);

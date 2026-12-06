@@ -1,29 +1,21 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import AddressSearch from './AddressSearch';
 import { useToast } from '../hooks/useToast';
 import { validatePassword } from '../utils/password';
 import styles from '../styles/components/SignupFormStep.toss.module.css';
 import PasswordInput from './PasswordInput';
+import PasswordStrength from './PasswordStrength';
+import RecoverAccountModal from './RecoverAccountModal';
 
-const STRENGTH_LABELS = ['', '약함', '보통', '강함', '매우 강함'];
+interface CertInfo { name: string; phone: string; impUid?: string }
 
-// 실제 가입 규칙(utils/password)을 다 채워야 '강함' 이상이 나온다(강함인데 거절되는 일이 없게).
-function getPasswordStrength(pw) {
-    if (!pw) return 0;
-    if (validatePassword(pw)) {
-        const met = [/[a-z]/, /[A-Z]/, /[0-9]/, /[!@#$%^&*]/].filter(r => r.test(pw)).length;
-        return met >= 3 ? 2 : 1;
-    }
-    return pw.length >= 12 ? 4 : 3;
-}
-
-function validateEmail(v) {
+function validateEmail(v: string) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 }
 
-function validateNickname(name) {
+function validateNickname(name: string) {
     if (!name.trim()) return '닉네임을 입력해 주세요.';
     if (/[!@#$%^&*()\-_=+[\]{};':"\\|,.<>/?~`]/.test(name)) return '특수문자는 사용할 수 없어요.';
     if (!/^[가-힣a-zA-Z0-9]+$/.test(name)) return '한글, 영문, 숫자만 사용 가능해요.';
@@ -35,25 +27,25 @@ function validateNickname(name) {
     return null;
 }
 
-export default function SignupFormStep({ certInfo, onComplete }) {
+export default function SignupFormStep({ certInfo, onComplete }: { certInfo: CertInfo; onComplete: (email: string) => void }) {
     const navigate = useNavigate();
     const { showToast } = useToast();
     const [emailChecked, setEmailChecked] = useState(false);
     const [emailExists, setEmailExists]   = useState(false);
     const emailRef = useRef(''); // 중복 확인 응답이 올 때 입력칸의 최신 이메일
-    const [errors, setErrors]             = useState({});
+    const [errors, setErrors]             = useState<Record<string, string>>({});
     const [form, setForm]                 = useState({
         email: '', password: '', passwordConfirm: '',
         nickname: '',
         address: '', addressDetail: '', agreedTerms: false,
     });
     const [loading, setLoading]   = useState(false);
-    const [touched, setTouched]   = useState({});
+    const [touched, setTouched]   = useState<Record<string, boolean>>({});
     const [recoverModal, setRecoverModal] = useState(false);
     const [recoverLoading, setRecoverLoading] = useState(false);
     const [recoverMsg, setRecoverMsg] = useState('');
 
-    const change = (e) => {
+    const change = (e: ChangeEvent<HTMLInputElement>) => {
         const { name, value, type, checked } = e.target;
         const val = type === 'checkbox' ? checked : value;
 
@@ -63,15 +55,15 @@ export default function SignupFormStep({ certInfo, onComplete }) {
         const next = { ...errors };
 
         if (name === 'email') {
-            emailRef.current = val;
+            emailRef.current = value;
             setEmailChecked(false);
             setEmailExists(false);
-            if (val && !validateEmail(val)) next.email = '올바른 이메일 형식이 아니에요.';
+            if (value && !validateEmail(value)) next.email = '올바른 이메일 형식이 아니에요.';
             else delete next.email;
         }
 
         if (name === 'password') {
-            const err = validatePassword(val);
+            const err = validatePassword(value);
             if (err) next.password = err; else delete next.password;
             if (touched.passwordConfirm && form.passwordConfirm) {
                 if (val !== form.passwordConfirm) next.passwordConfirm = '비밀번호가 일치하지 않아요.';
@@ -85,7 +77,7 @@ export default function SignupFormStep({ certInfo, onComplete }) {
         }
 
         if (name === 'nickname') {
-            const err = val ? validateNickname(val) : null;
+            const err = value ? validateNickname(value) : null;
             if (err) next.nickname = err; else delete next.nickname;
         }
 
@@ -112,15 +104,15 @@ export default function SignupFormStep({ certInfo, onComplete }) {
             else setErrors(prev => { const e = { ...prev }; delete e.email; return e; });
         } catch (err) {
             if (emailRef.current !== email) return;
-            setErrors(prev => ({ ...prev, email: err.response?.data?.message || '중복 확인 중 오류가 발생했어요.' }));
+            setErrors(prev => ({ ...prev, email: serverMessage(err) || '중복 확인 중 오류가 발생했어요.' }));
         }
     };
 
-    const handleSubmit = async (e) => {
+    const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         setTouched({ email: true, password: true, passwordConfirm: true, nickname: true, agreedTerms: true, address: true });
 
-        const errs = {};
+        const errs: Record<string, string> = {};
         if (!validateEmail(form.email))  errs.email = '올바른 이메일 형식이 아니에요.';
         else if (!emailChecked)          errs.email = '이메일 중복 확인을 해 주세요.';
         else if (emailExists)            errs.email = '이미 사용 중인 이메일이에요.';
@@ -161,7 +153,7 @@ export default function SignupFormStep({ certInfo, onComplete }) {
             });
             onComplete(form.email);
         } catch (err) {
-            showToast(err.response?.data?.message || '회원가입 중 오류가 발생했어요.', 'error');
+            showToast(serverMessage(err) || '회원가입 중 오류가 발생했어요.', 'error');
         } finally {
             setLoading(false);
         }
@@ -178,57 +170,26 @@ export default function SignupFormStep({ certInfo, onComplete }) {
             });
             setRecoverMsg(data.message);
         } catch (err) {
-            setRecoverMsg(err.response?.data?.message || '계정 복구에 실패했어요.');
+            setRecoverMsg(serverMessage(err) || '계정 복구에 실패했어요.');
         } finally {
             setRecoverLoading(false);
         }
     };
 
-    const pwStrength  = getPasswordStrength(form.password);
     const pwMatch     = form.passwordConfirm.length > 0 && form.password === form.passwordConfirm;
     const pwMismatch  = form.passwordConfirm.length > 0 && form.password !== form.passwordConfirm;
 
     return (
         <>
             {recoverModal && (
-                <div className={styles['recover-overlay']} onClick={() => setRecoverModal(false)}>
-                    <div className={styles['recover-modal']} onClick={e => e.stopPropagation()}>
-                        <h3 className={styles['recover-title']}>탈퇴된 계정 발견</h3>
-                        <p className={styles['recover-desc']}>
-                            <strong>{form.email}</strong> 계정이 탈퇴 보류 상태예요.<br/>
-                            {/^(kakao_\d+@kakao|google_\d+@google)\.com$/.test(form.email)
-                                ? '복구하시면 가입하신 카카오·구글 로그인으로 이용할 수 있어요.'
-                                : '복구하시면 해당 이메일로 임시 비밀번호가 발송돼요.'}
-                        </p>
-                        {recoverMsg && (
-                            <p className={styles['recover-msg']}>{recoverMsg}</p>
-                        )}
-                        {!recoverMsg ? (
-                            <div className={styles['recover-btn-row']}>
-                                <button
-                                    type="button"
-                                    className={styles['recover-btn-cancel']}
-                                    onClick={() => setRecoverModal(false)}>
-                                    취소
-                                </button>
-                                <button
-                                    type="button"
-                                    className={styles['recover-btn-confirm']}
-                                    onClick={handleRecover}
-                                    disabled={recoverLoading}>
-                                    {recoverLoading ? '처리 중...' : '계정 복구'}
-                                </button>
-                            </div>
-                        ) : (
-                            <button
-                                type="button"
-                                className={styles['recover-login-link']}
-                                onClick={() => navigate('/login')}>
-                                로그인 페이지로 이동
-                            </button>
-                        )}
-                    </div>
-                </div>
+                <RecoverAccountModal
+                    email={form.email}
+                    msg={recoverMsg}
+                    loading={recoverLoading}
+                    onRecover={handleRecover}
+                    onClose={() => setRecoverModal(false)}
+                    onLogin={() => navigate('/login')}
+                />
             )}
 
             <form className="auth-body" onSubmit={handleSubmit} noValidate>
@@ -280,21 +241,8 @@ export default function SignupFormStep({ certInfo, onComplete }) {
                         invalid={!!errors.password}
                     />
 
-                    {form.password && (
-                        <div className={styles['strength-wrap']}>
-                            <div className={styles['strength-bars']}>
-                                {[1, 2, 3, 4].map(lv => (
-                                    <div
-                                        key={lv}
-                                        className={`${styles['strength-bar']} ${pwStrength >= lv ? styles[`lv${pwStrength}`] : ''}`}
-                                    />
-                                ))}
-                            </div>
-                            <span className={`${styles['strength-label']} ${styles[`lv${pwStrength}`] || ''}`}>
-                                {STRENGTH_LABELS[pwStrength]}
-                            </span>
-                        </div>
-                    )}
+
+                    <PasswordStrength password={form.password} />
 
                     <p className={styles.hint}>영문 대소문자·숫자·특수문자 포함 8자 이상</p>
                     {errors.password && <p className="auth-error-msg" role="alert">{errors.password}</p>}
@@ -350,7 +298,7 @@ export default function SignupFormStep({ certInfo, onComplete }) {
                             readOnly
                             placeholder="주소 검색을 눌러주세요"
                         />
-                        <AddressSearch onSelect={(addr) => {
+                        <AddressSearch onSelect={(addr: string) => {
                             setForm(prev => ({ ...prev, address: addr }));
                             setTouched(prev => ({ ...prev, address: true }));
                             setErrors(prev => { const e = { ...prev }; delete e.address; return e; });

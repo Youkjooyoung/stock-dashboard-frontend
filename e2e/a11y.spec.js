@@ -15,7 +15,7 @@ for (const theme of ['light', 'dark']) {
   test.describe(`${theme} 테마`, () => {
     test.beforeEach(async ({ page }) => {
       await page.addInitScript(t => localStorage.setItem('theme', t), theme);
-      await mockApi(page);
+      await mockApi(page, { watchlist: [1, 2, 3] });
     });
 
     test('로그인', async ({ page }) => {
@@ -40,6 +40,38 @@ for (const theme of ['light', 'dark']) {
       await row.click();
       const dialog = page.getByRole('dialog', { name: '삼성전자' });
       await expect(dialog).toHaveCSS('opacity', '1'); // 나타나는 중이면 색이 흐리게 잡힌다
+      await expectNoViolations(page);
+    });
+
+    // 로그인 뒤 화면들. 토큰이 메모리에만 있어 page.goto 대신 앱 안에서 주소를 바꾼다.
+    // 차트는 캔버스가 그려진 뒤(aria-label 이 붙은 뒤) 검사한다.
+    const go = (page, path) => page.evaluate(p => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+    for (const [path, ready] of [
+      ['/watchlist', page => page.locator('canvas[aria-label^="관심종목 등락률"]')],
+      ['/portfolio', page => page.locator('canvas[aria-label^="포트폴리오 구성"]')],
+      ['/profile', page => page.getByRole('button', { name: '닉네임 변경' })],
+    ]) {
+      test(`${path}`, async ({ page }) => {
+        await page.goto('/login');
+        await login(page);
+        await expect(page.getByRole('row', { name: '삼성전자 상세 보기' })).toBeVisible();
+        await go(page, path);
+        await expect(ready(page)).toBeVisible();
+        await expectNoViolations(page);
+      });
+    }
+
+    test('/compare 결과 차트', async ({ page }) => {
+      await page.goto('/login');
+      await login(page);
+      await expect(page.getByRole('row', { name: '삼성전자 상세 보기' })).toBeVisible();
+      await go(page, '/compare');
+      for (const name of ['삼성전자', '카카오']) {
+        await page.getByLabel('종목 (최대 5개)').fill(name);
+        await page.getByRole('button', { name: '추가' }).click();
+      }
+      await page.getByRole('button', { name: /조회/ }).click();
+      await expect(page.locator('canvas[aria-label^="종가 추이 비교"]')).toBeVisible();
       await expectNoViolations(page);
     });
   });

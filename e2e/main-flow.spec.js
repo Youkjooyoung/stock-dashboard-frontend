@@ -50,3 +50,26 @@ test('대시보드: 관심종목 별은 누르는 즉시 켜지고 서버에 저
   await expect(page.getByRole('button', { name: 'SK하이닉스 관심종목 해제' })).toHaveAttribute('aria-pressed', 'true');
   expect(calls.some(c => c.method === 'POST' && c.path === '/user/watchlist/2')).toBe(true);
 });
+
+test('헤더: 알림 목록과 계정 메뉴는 Esc·바깥 클릭으로 닫힌다', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/login');
+  await login(page);
+  const bell = page.getByRole('button', { name: '알림', exact: true });
+  const list = page.getByRole('region', { name: '수신 알림' });
+  const account = page.getByRole('button', { name: /e2e@test\.com/ });
+  const menu = page.getByRole('button', { name: '로그아웃' }).first();
+
+  await bell.click();
+  await expect(list).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+
+  await account.click();
+  await expect(menu).toBeVisible();
+  await bell.click(); // 종을 누르면 계정 메뉴는 바깥 클릭이라 닫히고 알림 목록이 열린다
+  await expect(list).toBeVisible();
+  await expect(page.locator('#header-account-menu')).toBeHidden();
+  await page.getByRole('main').click({ position: { x: 5, y: 5 } });
+  await expect(list).toBeHidden();
+});

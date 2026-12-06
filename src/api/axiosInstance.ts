@@ -45,6 +45,9 @@ export const tryRefresh = async (): Promise<string> => {
 
 // 서버가 리프레시 토큰을 거절했는지(401·403). 응답 없는 네트워크 오류나 서버 재시작 중 5xx 면 로그인을 유지한다.
 export const isAuthRejection = (err: unknown) => [401, 403].includes((err as { response?: { status?: number } } | null)?.response?.status ?? 0);
+
+// 서버가 보낸 오류 문구(화면에 보여도 되는 값). 없으면 undefined 라 호출부가 기본 문구를 붙인다.
+export const serverMessage = (err: unknown): string | undefined => (err as { response?: { data?: { message?: string } } } | null)?.response?.data?.message;
 // ─────────────────────────────────────────────────────────
 
 api.interceptors.response.use(

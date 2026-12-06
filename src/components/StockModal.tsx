@@ -1,52 +1,22 @@
 import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
-// eslint-disable-next-line no-unused-vars
-import { motion, AnimatePresence } from 'motion/react';
-import { Line } from 'react-chartjs-2';
+import { motion, AnimatePresence, type Variants } from 'motion/react';
 import StockChat from './StockChat';
-import AlertSetter from './AlertSetter';
 import AiAnalysis from './AiAnalysis';
-import CandlestickChart from './CandlestickChart';
-import AnimatedNumber, { formatters } from './AnimatedNumber';
+import StockOverview from './StockOverview';
+import StockPriceChart from './StockPriceChart';
 import { useStockDetail, useStockNews, useCollectTickerHistory } from '../hooks/useQueries';
 import useAuthStore from '../store/authStore';
-import { SkeletonChart, SkeletonNews } from './StockModalSkeleton';
+import { SkeletonNews } from './StockModalSkeleton';
 import { toYYYYMMDD, formatNewsDate } from '../utils/dateUtils';
-import { openToClose, changeArrow, CHANGE_BASIS } from '../utils/stockChange';
 import { formatBasDt } from '../utils/marketStatus';
+import type { StockPrice } from '../types';
 import styles from '../styles/components/StockModal.module.css';
 import useDialog from '../hooks/useDialog';
 
-// canvas 는 CSS 변수를 못 읽으므로 그릴 때 실제 색 값을 꺼낸다.
-const lineColor = () => getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#121212';
-
-const chartOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  interaction: { mode: 'index', intersect: false },
-  plugins: {
-    legend: { display: false },
-    tooltip: {
-      backgroundColor: 'rgba(11, 13, 16, 0.9)',
-      padding: 10,
-      titleFont: { size: 12, weight: '600' },
-      bodyFont: { size: 11 },
-      borderColor: 'rgba(255, 255, 255, 0.1)',
-      borderWidth: 1,
-      callbacks: { label: ctx => `종가: ${ctx.raw?.toLocaleString()}원` }
-    }
-  },
-  scales: {
-    y: {
-      ticks: { callback: v => v.toLocaleString(), font: { size: 11 } },
-      grid: { color: 'rgba(0,0,0,0.05)' }
-    },
-    x: {
-      grid: { display: false },
-      ticks: { font: { size: 11 } }
-    }
-  }
-};
+type Tab = 'overview' | 'chart' | 'news' | 'ai' | 'chat';
+// 서버 뉴스 검색 결과(네이버 뉴스 API 필드)
+interface NewsItem { title: string; description: string; link: string; originallink?: string; pubDate: string }
 
 const PERIODS = ['일', '주', '월'];
 const AUTO_COLLECT_MIN_DAYS = 200; // 1년 영업일(약 245일)보다 적으면 자동 수집
@@ -57,7 +27,7 @@ const COLLECT_RANGES = [
   { label: '최대', months: 240 },
 ];
 
-const TABS = [
+const TABS: { key: Tab; label: string }[] = [
   { key: 'overview', label: '개요' },
   { key: 'chart',    label: '차트' },
   { key: 'news',     label: '뉴스' },
@@ -65,7 +35,7 @@ const TABS = [
   { key: 'chat',     label: '토론' },
 ];
 
-const modalVariants = {
+const modalVariants: Variants = {
   hidden:  { opacity: 0, scale: 0.97, y: 8 },
   visible: {
     opacity: 1, scale: 1, y: 0,
@@ -74,7 +44,7 @@ const modalVariants = {
   exit:    { opacity: 0, scale: 0.97, y: 8, transition: { duration: 0.15 } }
 };
 
-const backdropVariants = {
+const backdropVariants: Variants = {
   hidden:  { opacity: 0 },
   visible: { opacity: 1, transition: { duration: 0.15 } },
   exit:    { opacity: 0, transition: { duration: 0.15 } }
@@ -94,11 +64,11 @@ const IconDownload = () => (
   </svg>
 );
 
-export default function StockModal({ stock, onClose }) {
-  const [chartType, setChartType] = useState('candle');
+export default function StockModal({ stock, onClose }: { stock: StockPrice | null; onClose: () => void }) {
+  const [chartType, setChartType] = useState<'candle' | 'line'>('candle');
   const [period, setPeriod] = useState('일');
   const [collectOpen, setCollectOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState<Tab>('overview');
   // 모달은 닫혀도 마운트돼 있어서, 다른 종목을 열면 탭·기간을 처음 상태로 돌린다.
   const [prevTicker, setPrevTicker] = useState(stock?.srtnCd);
   if (stock && stock.srtnCd !== prevTicker) {
@@ -107,14 +77,14 @@ export default function StockModal({ stock, onClose }) {
     setPeriod('일');
     setChartType('candle');
   }
-  const tabGroupRef = useRef(null);
-  const modalBodyRef = useRef(null);
+  const tabGroupRef = useRef<HTMLDivElement>(null);
+  const modalBodyRef = useRef<HTMLDivElement>(null);
 
   const { data: detailData = [], isLoading: chartLoading } = useStockDetail(stock?.srtnCd);
   const { data: news = [], isLoading: newsLoading } = useStockNews(stock?.itmsNm);
 
   // 열리면 닫기 버튼에 포커스, Esc·포커스 가두기·포커스 복귀·스크롤 잠금은 useDialog 가 맡는다.
-  const closeBtnRef = useRef(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const boxRef = useDialog(!!stock, onClose, closeBtnRef);
 
   useLayoutEffect(() => {
@@ -128,7 +98,7 @@ export default function StockModal({ stock, onClose }) {
   // 과거 시세 수집은 공공데이터 호출 한도를 쓰므로 서버가 관리자에게만 허용한다.
   // 관리자가 차트를 처음 열었는데 1년치가 안 되면 1년치를 자동으로 모은다(종목마다 한 번).
   const isAdmin = useAuthStore(s => s.role) === 'ADMIN';
-  const autoCollected = useRef(new Set());
+  const autoCollected = useRef(new Set<string>());
   const ticker = stock?.srtnCd;
   const { mutate: collect } = collectMutation;
   useEffect(() => {
@@ -141,7 +111,7 @@ export default function StockModal({ stock, onClose }) {
     collect({ startDate: toYYYYMMDD(start), endDate: toYYYYMMDD(end) });
   }, [isAdmin, activeTab, chartLoading, ticker, detailData.length, collect]);
 
-  function handleCollect(months) {
+  function handleCollect(months: number) {
     const end = new Date();
     const start = new Date();
     start.setMonth(start.getMonth() - months);
@@ -152,24 +122,6 @@ export default function StockModal({ stock, onClose }) {
   }
 
   if (!stock) return null;
-
-  const open = stock.mkp || 0;
-  const close = stock.clpr || 0;
-  const high = stock.hipr || 0;
-  const low = stock.lopr || 0;
-  const vol = stock.trqu || 0;
-  const { diff, rate } = openToClose(stock);
-  const cls = rate > 0 ? 'up' : rate < 0 ? 'down' : 'zero';
-  const sign = changeArrow(rate);
-
-  const stats = [
-    { label: '시가', value: open, cls: '' },
-    { label: '종가', value: close, cls },
-    { label: '고가', value: high, cls: 'up' },
-    { label: '저가', value: low, cls: 'down' },
-    { label: '거래량', value: vol, cls: '', isVolume: true },
-    { label: `등락률(${CHANGE_BASIS})`, value: rate, diff, cls, isRate: true },
-  ];
 
   return createPortal(
     <AnimatePresence>
@@ -234,38 +186,7 @@ export default function StockModal({ stock, onClose }) {
 
             {/* 개요 탭 */}
             {activeTab === 'overview' && (
-              <>
-                <div className={styles['modal-stats']}>
-                  {stats.map((s, i) => (
-                    <div key={i} className={styles['modal-stat-item']}>
-                      <div className={styles['modal-stat-label']}>{s.label}</div>
-                      <div className={`${styles['modal-stat-value']} ${s.cls || ''}`}>
-                        {s.isRate ? (
-                          <>
-                            <span>{sign}</span>
-                            <AnimatedNumber value={Math.abs(s.diff)} formatter={formatters.comma} duration={0.5} />
-                            <span>원</span>
-                            <span>(</span>
-                            <AnimatedNumber value={Math.abs(s.value)} decimals={2} duration={0.5} />
-                            <span>%)</span>
-                          </>
-                        ) : s.isVolume ? (
-                          <AnimatedNumber value={s.value} formatter={formatters.comma} duration={0.6} />
-                        ) : (
-                          <>
-                            <AnimatedNumber value={s.value} formatter={formatters.comma} duration={0.6} />
-                            <span>원</span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className={styles['modal-section-wrap']}>
-                  <AlertSetter stock={stock} />
-                </div>
-              </>
+              <StockOverview stock={stock} />
             )}
 
             {/* 차트 탭 */}
@@ -341,36 +262,7 @@ export default function StockModal({ stock, onClose }) {
                 </div>
 
                 <div className={styles['modal-chart-canvas']}>
-                  {chartLoading ? (
-                    <SkeletonChart />
-                  ) : detailData.length > 0 ? (
-                    chartType === 'candle' ? (
-                      <CandlestickChart data={detailData} period={period} height={420} />
-                    ) : (
-                      <Line
-                        data={{
-                          labels: detailData.map(d => {
-                            const dt = d.basDt;
-                            return `${dt.slice(4,6)}/${dt.slice(6,8)}`;
-                          }),
-                          datasets: [{
-                            label: '종가',
-                            data: detailData.map(d => d.clpr),
-                            borderColor: lineColor(),
-                            backgroundColor: 'rgba(11,13,16,0.05)',
-                            tension: 0.3,
-                            fill: true,
-                            pointRadius: 2,
-                            pointHoverRadius: 4,
-                            pointBackgroundColor: lineColor(),
-                          }]
-                        }}
-                        options={chartOptions}
-                      />
-                    )
-                  ) : (
-                    <div className={styles['modal-chart-loading']}>데이터가 없어요.</div>
-                  )}
+                  <StockPriceChart name={stock.itmsNm} data={detailData} loading={chartLoading} chartType={chartType} period={period} />
                 </div>
               </div>
             )}
@@ -381,7 +273,7 @@ export default function StockModal({ stock, onClose }) {
                 {newsLoading ? (
                   <SkeletonNews />
                 ) : news.length > 0 ? (
-                  news.map((n, i) => (
+                  news.map((n: NewsItem, i: number) => (
                     <a
                       key={i}
                       href={n.originallink || n.link}

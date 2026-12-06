@@ -3,6 +3,7 @@ import styles from '../../styles/pages/ProfilePage.module.css';
 import utils from '../../styles/inline-utils.module.css';
 import { upDownColors } from '../../utils/upDownColors';
 import { openToClose, changeArrow, CHANGE_BASIS } from '../../utils/stockChange';
+import { chartAriaLabel } from '../../utils/chartLabel';
 
 export default function RateChartTab({ watchlist }) {
   const { up, down } = upDownColors();
@@ -16,6 +17,7 @@ export default function RateChartTab({ watchlist }) {
       ) : (
         <>
           <Bar
+            aria-label={chartAriaLabel(`관심종목 등락률 (${CHANGE_BASIS}, %)`, { labels: rateList.map(s => s.itmsNm), datasets: [{ data: rateList.map(s => s.rate) }] })}
             data={{
               labels: rateList.map(s => s.itmsNm),
               datasets: [{

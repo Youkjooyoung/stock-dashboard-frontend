@@ -11,3 +11,25 @@ export interface StockPrice {
   lopr?: number;
   trqu?: number;
 }
+
+// 서버 PortfolioDto (내 보유 종목)
+export interface PortfolioItem {
+  portfolioId: number;
+  ticker: string;
+  stockName: string;
+  quantity: number;
+  buyPrice: number;
+  buyDate: string;
+}
+
+// 서버 PriceAlertDto (목표가 알림)
+export interface PriceAlert {
+  alertId: number;
+  ticker?: string;
+  stockName: string;
+  targetPrice: number;
+  alertType: 'ABOVE' | 'BELOW';
+  isTriggered: 'Y' | 'N';
+  triggeredAt?: string;
+  createdAt: string;
+}

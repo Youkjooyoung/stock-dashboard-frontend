@@ -148,7 +148,7 @@ export function useAddAlert() {
 export function useDeleteAlert() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (alertId) => api.delete(`/alert/${alertId}`),
+    mutationFn: (/** @type {number} */ alertId) => api.delete(`/alert/${alertId}`),
     onSuccess:  () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.alerts }),
   });
 }
@@ -211,7 +211,7 @@ export function usePortfolio() {
 export function useAddPortfolio() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload) => api.post('/portfolio', payload),
+    mutationFn: (/** @type {{ ticker: string, quantity: number, buyPrice: number, buyDate: string }} */ payload) => api.post('/portfolio', payload),
     onSuccess:  () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.portfolio }),
   });
 }
@@ -220,7 +220,7 @@ export function useAddPortfolio() {
 export function useCollectTickerHistory(ticker) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ startDate, endDate }) =>
+    mutationFn: (/** @type {{ startDate: string, endDate: string }} */ { startDate, endDate }) =>
       api.post(`/stock/prices/${ticker}/collect`, null, { params: { startDate, endDate } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.stockDetail(ticker) });
@@ -232,7 +232,7 @@ export function useCollectTickerHistory(ticker) {
 export function useDeletePortfolio() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (portfolioId) => api.delete(`/portfolio/${portfolioId}`),
+    mutationFn: (/** @type {number} */ portfolioId) => api.delete(`/portfolio/${portfolioId}`),
     onSuccess:  () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.portfolio }),
   });
 }

@@ -4,8 +4,7 @@
    Chart.js·lightweight-charts가 토큰 값을 직접 읽으므로 oklch 대신 hex로 적는다.
    ============================================================ */
 
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css');
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css');
+/* Pretendard 는 index.html 의 dynamic-subset(필요한 글자 조각만 받음)만 쓴다. 전체 파일(2MB)을 또 부르면 그걸 받아 버린다 */
 @import url('https://cdn.jsdelivr.net/gh/fonts-archive/BMHANNAPro/BMHANNAPro.css');
 @import url('https://cdn.jsdelivr.net/gh/fonts-archive/BMDOHYEON/BMDOHYEON.css');
 @import url('https://cdn.jsdelivr.net/gh/wan2land/d2coding@e2659bacb50fd3e5f81b1beededb73ffebda134d/d2coding-subset.css');
@@ -21,6 +20,7 @@
   --bm-mint: #00FDD7;        /* oklch(0.88 0.18 178) */
   --bm-mint-hover: #00B5A4;  /* oklch(0.69 0.13 184) */
   --bm-mint-tint: #D2FFF5;   /* oklch(0.97 0.05 178) */
+  --bm-mint-800: #00665F;    /* hover 배경: 흰 글자 6.9:1 (예전 #00B5A4 는 2.6:1) */
   --bm-mint-700: #007A72;    /* 글자용: 흰 배경 5.2:1, 민트 틴트 4.8:1 (예전 #00847C 는 틴트 위 4.2:1) */
   --bm-ink: #121212;         /* oklch(0.18 0 0) — 순검정 대신 near-black */
   --bm-navy: #2D1A6A;        /* oklch(0.30 0.13 286) */
@@ -55,10 +55,11 @@
   --c-down: #0068BD;         /* 회색 배경(#F5F5F5)에서도 글자 대비 5.2:1 */
   --c-down-soft: rgba(0, 115, 207, 0.10);
   --c-down-strong: #005BA6;
-  --c-flat: #717171;
+  --c-flat: #6B6B6B;         /* 연회색 칩(#F2F2F2) 위 4.8:1 (예전 #717171 은 4.4:1) */
 
   /* 이름은 기존 컴포넌트 호환용(Toss 시절)이고 값은 배민 딥민트 */
   --c-toss-blue: var(--bm-mint-700);
+  --c-toss-blue-hover: var(--bm-mint-800);
   --c-toss-blue-soft: var(--bm-mint-tint);
 }
 
@@ -136,7 +137,7 @@
 
   --text: #F2F2F2;
   --text-secondary: #B5B5B5;
-  --text-tertiary: #9A9A9A;
+  --text-tertiary: #A0A0A0;  /* 민트 hover 배경(#1A3934) 위 4.8:1 (예전 #9A9A9A 는 4.4:1) */
   --text-quaternary: #5C5C5C;
   --text-inverse: #141414;
 
@@ -163,8 +164,9 @@
   --c-up-soft: rgba(255, 90, 95, 0.14);
   --c-down: #3DA5FF;
   --c-down-soft: rgba(61, 165, 255, 0.14);
-  --c-flat: #8A8A8A;         /* 어두운 카드(#1E1E1E) 위 4.8:1. 라이트 값 #717171 은 3.4:1 */
+  --c-flat: #A0A0A0;         /* 칩(#2A2A2A)·민트 hover(#1A3934) 위 4.8:1 이상. 예전 #8A8A8A 는 3.6:1 */
   --c-toss-blue: var(--bm-mint-hover);
+  --c-toss-blue-hover: var(--bm-mint-hover);
   --c-toss-blue-soft: rgba(0, 253, 215, 0.12);
 
   --kospi: #FF5A5F;
@@ -226,7 +228,7 @@
   --accent-soft:      var(--c-toss-blue-soft);
 
   --primary:          var(--c-toss-blue);
-  --primary-dark:     var(--bm-mint-hover);
+  --primary-dark:     var(--c-toss-blue-hover);
   --primary-light:    var(--c-toss-blue-soft);
   --primary-soft:     var(--c-toss-blue-soft);
   --primary-text:     var(--on-primary);

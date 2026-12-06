@@ -4,6 +4,7 @@ import { useToast } from '../hooks/useToast';
 import { isoToApiDate } from '../utils/dateUtils';
 import { formatBasDt } from '../utils/marketStatus';
 import { changeArrow } from '../utils/stockChange';
+import { chartAriaLabel } from '../utils/chartLabel';
 import { Line } from 'react-chartjs-2';
 import { useMutation } from '@tanstack/react-query';
 import {
@@ -177,7 +178,7 @@ export default function ComparePage() {
         {tickers.length > 0 && (
           <div className={styles['ticker-tags']}>
             {tickers.map((t, i) => (
-              <span key={t} className={`${styles['ticker-tag']} ${utils['dynamic-bg']}`} style={{ '--bg-color': COLORS[i] }}>
+              <span key={t} className={styles['ticker-tag']} style={{ '--tag-color': COLORS[i] }}>
                 {nameOf(t) || t}
                 <button type="button" className={styles['ticker-tag-remove']} onClick={() => removeTicker(t)} aria-label={`${nameOf(t) || t} 빼기`}>✕</button>
               </span>
@@ -192,6 +193,7 @@ export default function ComparePage() {
               <h3 className={styles['compare-chart-title']}>종가 추이 비교</h3>
               <Line
                 data={chartData}
+                aria-label={chartAriaLabel('종가 추이 비교', chartData)}
                 options={{
                   responsive: true,
                   plugins: {

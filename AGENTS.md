@@ -4,7 +4,7 @@
 - React 19 + Vite frontend for the stock dashboard.
 - Uses Zustand, React Query, Axios, React Router, Chart.js, lightweight-charts, STOMP/SockJS, and CSS Modules.
 - API calls should go through `src/api/axiosInstance.ts`.
-- TypeScript is adopted gradually (2026-12-05): `src/utils`, `src/api`, `src/config` are `.ts`; components stay `.jsx` until touched. New non-component modules are `.ts`; shared server shapes live in `src/types.ts`. `npm run typecheck` checks only `.ts` files (`allowJs`, no `checkJs`).
+- TypeScript is adopted gradually (2026-12-05): `src/utils`, `src/api`, `src/config` are `.ts`; components stay `.jsx` until touched. New non-component modules are `.ts`; shared server shapes live in `src/types.ts`. `npm run typecheck` checks `.ts`/`.tsx` files (`allowJs`, no `checkJs`). 2026-12-06: the six ~400-line components (StockTable, StockModal, Header, PortfolioTab, SignupFormStep, FloatingAiChat) were split and moved to `.tsx`. When a `.tsx` file uses a JS hook or component whose inferred types are wrong, add a JSDoc type to the JS file instead of converting it.
 - Two TypeScript packages on purpose (2026-12-06): typescript-eslint does not support TS 7, so the `typescript` slot is TS 6 (`npm:@typescript/typescript6`) for ESLint, and TS 7 is installed as `typescript7` for `npm run typecheck` (called by path, because both packages ship a `tsc` binary). Drop the alias once typescript-eslint supports TS 7.
 
 ## Local Commands
@@ -33,6 +33,8 @@
 - Keep user-facing Korean text readable and avoid mojibake.
 - UI copy uses 해요체 (legal pages and admin screens keep their formal tone). Use 관심종목 (not 즐겨찾기), 휴대폰, 중복 확인. Never reword strings compared with server messages.
 - Price change is open → close of the latest trading day (the backend has no previous close). Compute it with `src/utils/stockChange.ts` (`openToClose`, `changeArrow`) and label it `CHANGE_BASIS` ('시가 대비'), never '전일 대비'. Show dates with `formatBasDt`.
+- Every Chart.js canvas gets `aria-label={chartAriaLabel(title, data)}` (`src/utils/chartLabel.ts`); screen readers cannot read canvas.
+- Pretendard loads only from the dynamic-subset link in `index.html`. Do not `@import` the full Pretendard CSS again: browsers then download the 2 MB full font (2026-12-06: 3.6 MB → 1.1 MB of fonts).
 - Charts: Chart.js for bar/doughnut/line, lightweight-charts only for the candlestick chart (`CandlestickChart.jsx`). Kept both on purpose (2026-12-05): lightweight-charts has no doughnut or category bars, and Chart.js needs an extra plugin for candles.
 - Errors and destructive actions use `--danger`, not the up color (`--c-up` turns green when the user picks green-up). Layering uses the `--z-*` tokens in `tokens.css`. Stylelint enforces tokens: no hex, named or `rgb()/hsl()` colors outside `tokens.css`, and `z-index` is a `--z-*` token or 0–99 for order inside a component's own stacking context. Files that still have old hardcoded colors start with a `stylelint-disable` comment; when you edit one, switch its colors to tokens and remove that line.
 - Do not expose backend API keys, OAuth client secrets, JWT secrets, payment secrets, or AWS keys in frontend code.
@@ -43,7 +45,7 @@ These rules come from the 2026-10-15 security review.
 - WebSocket clients set headers in `beforeConnect` with `authConnectHeaders()` so every reconnect sends the latest token. Personal alerts subscribe to `/user/queue/alert`; publish only to `/app/**`.
 - Do not send identity fields (nickname, email, user ID) in chat or other messages; the server decides who the sender is.
 - Identify "my" items with public IDs (`senderId`, `userId`), never by comparing email addresses from shared responses.
-- Show the server's `message` field for errors (`err.response?.data?.message`); it is safe to display.
+- Show the server's `message` field for errors (`err.response?.data?.message`, or `serverMessage(err)` from `axiosInstance` in TypeScript); it is safe to display.
 - Keep API paths relative to the axios `baseURL` (`/api` is already included). Delete unused API modules instead of keeping stale copies.
 - Before release, run `npm audit` (runtime and dev). As of 2026-12-05 it reports 0 vulnerabilities.
 
@@ -54,7 +56,8 @@ These rules come from the 2026-10-15 security review.
 - Verify `VITE_API_BASE_URL` and `VITE_PORTONE_IMP_KEY` before uploading the built assets. WebSocket uses `VITE_API_BASE_URL + '/ws'` (SockJS), so there is no separate WS URL.
 
 ## Latest Verified State
-- Date: 2026-05-04
+- Date: 2026-12-06
+- axe WCAG 2.1 AA checks pass on login, signup, dashboard + stock dialog, watchlist, portfolio, compare and profile (light and dark).
 - Site logo/title, AI wording, and OpenAI documentation are current.
 - WebSocket hooks are stabilized for callback freshness and reconnect behavior.
 - Vite vendor chunking is package-aware; the docs-only Mermaid chunk is lazy-loaded through `/docs`.
