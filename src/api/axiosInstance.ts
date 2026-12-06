@@ -71,13 +71,14 @@ api.interceptors.response.use(
     // 메모리 토큰이 없어도 로그인했던 사용자(userEmail)면 쿠키로 갱신을 시도한다.
     const hasToken        = !!getAccessToken() || !!localStorage.getItem('userEmail');
 
-    // 로그인·가입 같은 인증 요청의 401/403(잠김 등)은 그 자체가 답이다. 갱신을 시도하면 실패 시 화면이 새로 열려 안내가 사라진다.
-    // 로그인한 적 없는 방문자의 401·403 도 갱신할 세션이 없으니 그대로 돌려준다(공지처럼 공개 화면에서 로그인 화면으로 튕기지 않게).
-    if (([401, 403].includes(status) && !hasToken) || originalRequest?.url?.startsWith('/auth/')) {
+    // 서버는 토큰 없음·무효·만료를 401 로 보낸다. 403 은 권한 부족이라 갱신하지 않고 그대로 돌려준다.
+    // 로그인·가입 같은 인증 요청의 401(잠김 등)은 그 자체가 답이다. 갱신을 시도하면 실패 시 화면이 새로 열려 안내가 사라진다.
+    // 로그인한 적 없는 방문자의 401 도 갱신할 세션이 없으니 그대로 돌려준다(공지처럼 공개 화면에서 로그인 화면으로 튕기지 않게).
+    if (!hasToken || originalRequest?.url?.startsWith('/auth/')) {
       return Promise.reject(error);
     }
 
-    if ((status === 401 || (status === 403 && hasToken)) && !originalRequest._retry) {
+    if (status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
       // 이미 refresh 진행 중이면 큐에 적재 후 대기

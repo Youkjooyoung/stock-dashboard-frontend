@@ -55,6 +55,20 @@ describe('응답 인터셉터', () => {
     await expect(onRejected(err)).rejects.toBe(err);
     expect(axios.post).not.toHaveBeenCalled();
   });
+
+  it('403(권한 부족)은 로그인 상태여도 토큰을 갱신하지 않고 그대로 돌려준다', async () => {
+    vi.resetModules();
+    const axios = (await import('axios')).default;
+    axios.post.mockReset();
+    localStorage.setItem('userEmail', 'a@b.c');
+    await import('./axiosInstance');
+    const onRejected = axios.create.mock.results.at(-1).value.interceptors.response.use.mock.calls.at(-1)[1];
+
+    const err = { config: { url: '/admin/users' }, response: { status: 403, data: { message: '이 기능을 쓸 권한이 없습니다.' } } };
+    await expect(onRejected(err)).rejects.toBe(err);
+    expect(axios.post).not.toHaveBeenCalled();
+    localStorage.removeItem('userEmail');
+  });
 });
 
 describe('serverMessage (사용자에게 보여 줄 오류 문구)', () => {
