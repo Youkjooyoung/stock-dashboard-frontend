@@ -1,4 +1,5 @@
 import { test, expect, devices } from '@playwright/test';
+import { mockApi, login } from './mockApi.js';
 
 test('웹앱 매니페스트: 설치 조건을 채우고 아이콘이 모두 있다', async ({ page, request }) => {
   await page.goto('/login');
@@ -32,5 +33,21 @@ test.describe('터치 휴대폰', () => {
   test('입력칸을 16px 로 올려 아이폰이 눌렀을 때 화면을 확대하지 않는다', async ({ page }) => {
     await page.goto('/login');
     expect(await smallInputSize(page)).toBe('16px');
+  });
+});
+
+test.describe('360px 휴대폰', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  test('알림 창이 화면 왼쪽 밖으로 나가지 않는다', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/login');
+    await login(page);
+    await page.getByRole('button', { name: /알림/ }).first().click();
+    const list = page.getByRole('region', { name: '수신 알림' });
+    await expect(list).toBeVisible();
+    const box = await list.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
   });
 });
