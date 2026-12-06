@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useNotices } from '../hooks/useQueries';
 import { markSeen, NOTICES_SEEN_KEY } from '../utils/headerNotices';
-import ContentBody from '../components/ContentBody';
 import styles from '../styles/pages/SectionPage.module.css';
 import type { Notice } from '../types';
 
 const formatDate = (v: string) => (v ? new Date(v).toLocaleDateString('ko-KR') : '');
 
+/** 공지 목록. 고정 공지는 연한 배경으로 위에 두고, 누르면 상세(/notices/:id)로 간다. */
 export default function NoticesPage() {
-  const { data: notices = [], isLoading, isError, refetch }: { data?: Notice[]; isLoading: boolean; isError: boolean; refetch: () => unknown } = useNotices();
-  const [openId, setOpenId] = useState<number | null>(null);
+  const { data: notices = [], isLoading, isError }: { data?: Notice[]; isLoading: boolean; isError: boolean } = useNotices();
 
   useEffect(() => { if (!isLoading) markSeen(NOTICES_SEEN_KEY); }, [isLoading]);
 
@@ -20,30 +20,20 @@ export default function NoticesPage() {
         {isLoading && <p className={styles.rowDesc}>불러오는 중이에요…</p>}
         {isError && <p className={styles.rowDesc}>공지사항을 불러오지 못했어요.</p>}
         {!isLoading && !isError && notices.length === 0 && <p className={styles.rowDesc}>등록된 공지사항이 없어요.</p>}
+        {notices.length > 0 && (
+          <div className={styles.noticeTableHead} aria-hidden="true"><span>제목</span><span>날짜</span></div>
+        )}
         <ul className={styles.noticeList}>
-          {notices.map(n => {
-            const open = openId === n.noticeId;
-            return (
-              <li key={n.noticeId}>
-                <button
-                  type="button"
-                  className={styles.noticeHead}
-                  aria-expanded={open}
-                  aria-controls={`notice-${n.noticeId}`}
-                  onClick={() => setOpenId(open ? null : n.noticeId)}>
-                  {n.pinned === 'Y' && <span className={styles.tag}>고정</span>}
-                  {n.source === 'SYSTEM' && <span className={styles.tagMuted}>자동 안내</span>}
-                  <span className={styles.noticeTitle}>{n.title}</span>
-                  <span className={styles.noticeDate}>{formatDate(n.createdAt)}</span>
-                </button>
-                {open && (
-                  <div id={`notice-${n.noticeId}`} className={styles.noticeBody} role="region" aria-label={`${n.title} 내용`}>
-                    <ContentBody text={n.content} images={n.images} onExpired={refetch} />
-                  </div>
-                )}
-              </li>
-            );
-          })}
+          {notices.map(n => (
+            <li key={n.noticeId} className={n.pinned === 'Y' ? styles.noticePinned : undefined}>
+              <Link to={`/notices/${n.noticeId}`} className={`${styles.noticeHead} ${styles.noticeRow}`}>
+                {n.pinned === 'Y' && <span className={styles.tag}>고정</span>}
+                {n.source === 'SYSTEM' && <span className={styles.tagMuted}>자동 안내</span>}
+                <span className={styles.noticeTitle}>{n.title}</span>
+                <span className={styles.noticeDate}>{formatDate(n.createdAt)}</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </section>
     </div>

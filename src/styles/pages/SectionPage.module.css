@@ -151,6 +151,10 @@
 .noticeHead:hover .noticeTitle { text-decoration: underline; }
 .noticeTitle { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; }
 .noticeDate { font-size: 13px; color: var(--text-3); white-space: nowrap; }
+/* 공지 목록: 머리줄(제목·날짜), 링크 행, 고정 공지 배경 */
+.noticeTableHead { display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border); border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 700; }
+.noticeRow { padding: 12px 14px; text-decoration: none; }
+.noticePinned { background: var(--surface-2); }
 .noticeBody { padding: 4px 4px 18px; font-size: 14px; line-height: 1.7; color: var(--text-2); white-space: pre-wrap; }
 .tag, .tagMuted { flex: none; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
 .tag { background: var(--text-1); color: var(--surface); }
