@@ -397,6 +397,10 @@ body::-webkit-scrollbar { width: 12px; height: 12px; background: var(--bg); }
 /* 오른쪽 아래 AI 버튼(56px + 여백)이 페이지 맨 아래 내용(페이지 번호 등)을 가리지 않게 */
 #main-content { padding-bottom: 96px; }
 
+/* 내용이 화면보다 짧아도 푸터는 화면 맨 아래에 둔다(탭마다 푸터가 중간에 떠 보이지 않게). */
+.app-shell { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.app-shell > main { flex: 1 0 auto; }
+
 /* iOS Safari 는 16px 미만 입력칸을 누르면 화면을 확대한다. 터치 기기에서만 16px 로 올린다(화면마다 모듈 클래스가 크기를 정해 !important). */
 @media (hover: none) and (pointer: coarse) {
   input, select, textarea { font-size: 16px !important; }

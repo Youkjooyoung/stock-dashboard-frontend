@@ -24,7 +24,7 @@ export default function AppLayout() {
   if (!token && !isPublicPath(pathname)) return <Navigate to="/login" replace state={{ from: pathname }} />;
 
   return (
-    <>
+    <div className="app-shell">
       <a className="skip-link" href="#main-content">본문 바로가기</a>
       {token ? (
         <>
@@ -61,6 +61,6 @@ export default function AppLayout() {
           <AlertNotification userId={localStorage.getItem('userId')} />
         </>
       )}
-    </>
+    </div>
   );
 }

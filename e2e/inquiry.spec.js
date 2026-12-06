@@ -170,3 +170,18 @@ for (const theme of ['light', 'dark']) test(`관리자 공지(${theme}): 목록 
   await expect(page.getByRole('button', { name: '이미지 1 본문에 넣기' })).toBeVisible();
   await expectNoViolations(page);
 });
+
+test('계정 설정에서 탭을 바꿔도 푸터는 같은 자리에 있다', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await mockApi(page);
+  await page.goto('/login');
+  await login(page);
+  await expect(page.getByRole('row', { name: '삼성전자 상세 보기' })).toBeVisible();
+  await go(page, '/profile');
+  const tops = [];
+  for (const name of ['기본 정보', 'AI 사용', '1:1 문의', '회원 탈퇴']) {
+    await page.getByRole('navigation', { name: '설정 항목' }).getByRole('button', { name, exact: true }).click();
+    tops.push(Math.round((await page.getByRole('contentinfo').boundingBox()).y));
+  }
+  expect(new Set(tops).size).toBe(1);
+});
