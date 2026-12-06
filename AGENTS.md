@@ -33,6 +33,7 @@
 - Keep user-facing Korean text readable and avoid mojibake.
 - UI copy uses 해요체 (legal pages and admin screens keep their formal tone). Use 관심종목 (not 즐겨찾기), 휴대폰, 중복 확인. Never reword strings compared with server messages.
 - Price change is open → close of the latest trading day (the backend has no previous close). Compute it with `src/utils/stockChange.ts` (`openToClose`, `changeArrow`) and label it `CHANGE_BASIS` ('시가 대비'), never '전일 대비'. Show dates with `formatBasDt`.
+- Inquiry and notice images (2026-12-06): upload with `buildFormData` and `UPLOAD_CONFIG` from `src/utils/contentImages.ts`, and use `ImagePicker`/`ImageGallery`. Do not set `Content-Type` on FormData requests; the browser adds the boundary. On edit or answer, send every kept image as `keepImageIds`, because a multipart request without it deletes all existing images. Image URLs are S3 links signed for 1 hour, so do not cache them long; `ImageGallery` refetches once when an image fails to load.
 - Every Chart.js canvas gets `aria-label={chartAriaLabel(title, data)}` (`src/utils/chartLabel.ts`); screen readers cannot read canvas.
 - Pretendard loads only from the dynamic-subset link in `index.html`. Do not `@import` the full Pretendard CSS again: browsers then download the 2 MB full font (2026-12-06: 3.6 MB → 1.1 MB of fonts).
 - Charts: Chart.js for bar/doughnut/line, lightweight-charts only for the candlestick chart (`CandlestickChart.jsx`). Kept both on purpose (2026-12-05): lightweight-charts has no doughnut or category bars, and Chart.js needs an extra plugin for candles.

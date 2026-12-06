@@ -60,6 +60,7 @@
   /* 이름은 기존 컴포넌트 호환용(Toss 시절)이고 값은 배민 딥민트 */
   --c-toss-blue: var(--bm-mint-700);
   --c-toss-blue-hover: var(--bm-mint-800);
+  --c-pending: #9A4A06;      /* 관리자 '답변 대기' 글자: 회색 행(#F2F2F2) 위 5.6:1 (예전 #B45309 는 4.5:1) */
   --c-toss-blue-soft: var(--bm-mint-tint);
 }
 
@@ -167,6 +168,7 @@
   --c-flat: #A0A0A0;         /* 칩(#2A2A2A)·민트 hover(#1A3934) 위 4.8:1 이상. 예전 #8A8A8A 는 3.6:1 */
   --c-toss-blue: var(--bm-mint-hover);
   --c-toss-blue-hover: var(--bm-mint-hover);
+  --c-pending: #F0A04B;      /* 어두운 카드 위 7.8:1 (예전 #B45309 는 3.3:1) */
   --c-toss-blue-soft: rgba(0, 253, 215, 0.12);
 
   --kospi: #FF5A5F;

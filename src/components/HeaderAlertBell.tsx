@@ -6,8 +6,9 @@ import { useAlerts, useDeleteAlert, useMyInquiries, useNotices } from '../hooks/
 import { countNew, INQUIRIES_SEEN_KEY, NOTICES_SEEN_KEY, SEEN_EVENT } from '../utils/headerNotices';
 import { useToast } from '../hooks/useToast';
 import { serverMessage } from '../api/axiosInstance';
+import { useAdminQuery } from '../pages/admin/adminQueries';
 import styles from '../styles/components/Header.module.css';
-import type { PriceAlert } from '../types';
+import type { Inquiry, PriceAlert } from '../types';
 
 // 헤더 종 버튼과 알림 목록(목표가 알림 + 새 공지·문의 답변). 바깥 클릭·Esc 로 닫힌다.
 export default function HeaderAlertBell() {
@@ -25,9 +26,12 @@ export default function HeaderAlertBell() {
     window.addEventListener(SEEN_EVENT, recount);
     return () => window.removeEventListener(SEEN_EVENT, recount);
   }, []);
-  const newNotices = countNew(notices, 'createdAt', NOTICES_SEEN_KEY);
+  // 관리자는 공지를 직접 올리므로 새 공지 대신 답변 대기 문의 수를 본다(관리자 문의 화면과 같은 쿼리라 답변하면 줄어든다).
+  const { data: openInquiries = [] }: { data?: Inquiry[] } = useAdminQuery('/admin/inquiries', { status: 'OPEN' }, { enabled: isAdmin });
+  const newNotices = isAdmin ? 0 : countNew(notices, 'createdAt', NOTICES_SEEN_KEY);
   const newAnswers = isAdmin ? 0 : countNew(inquiries, 'answeredAt', INQUIRIES_SEEN_KEY);
-  const badgeCount = priceBadgeCount + newNotices + newAnswers;
+  const pendingInquiries = isAdmin ? openInquiries.length : 0;
+  const badgeCount = priceBadgeCount + newNotices + newAnswers + pendingInquiries;
   const deleteAlertMutation = useDeleteAlert();
 
   const [isAlertOpen, setIsAlertOpen] = useState(false);
@@ -165,7 +169,15 @@ export default function HeaderAlertBell() {
                   </span>
                 </button>
               )}
-              {triggeredAlerts.length === 0 ? (newNotices + newAnswers === 0 &&
+              {pendingInquiries > 0 && (
+                <button type="button" className={`${styles['alert-item']} ${styles['alert-link']}`} onClick={() => openFromBell('/admin?tab=inquiries')}>
+                  <span className={styles['alert-item-content']}>
+                    <span className={styles['alert-item-title']}>답변 대기 문의 {pendingInquiries}건</span>
+                    <span className={styles['alert-item-desc']}>관리자 › 1:1 문의에서 답변하세요</span>
+                  </span>
+                </button>
+              )}
+              {triggeredAlerts.length === 0 ? (newNotices + newAnswers + pendingInquiries === 0 &&
                 <div className={styles['alert-empty']}>수신된 알림이 없어요.</div>
               ) : (
                 triggeredAlerts.map(a => {

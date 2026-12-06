@@ -1,0 +1,42 @@
+import type { InquiryCategory } from '../types';
+
+// 문의·공지 첨부 이미지 규칙. 서버(백엔드)와 같은 값이고, 서버도 다시 검사한다.
+export const MAX_IMAGES = 3;
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+
+export const INQUIRY_CATEGORIES: { value: InquiryCategory; label: string }[] = [
+  { value: 'ACCOUNT', label: '계정·로그인' },
+  { value: 'MARKET', label: '시세·데이터' },
+  { value: 'AI', label: 'AI 분석' },
+  { value: 'PORTFOLIO', label: '포트폴리오·관심종목' },
+  { value: 'BUG', label: '오류 신고' },
+  { value: 'ETC', label: '기타' },
+];
+
+export const categoryLabel = (value: string | null | undefined) =>
+  INQUIRY_CATEGORIES.find(c => c.value === value)?.label ?? '기타';
+
+/** 새로 고른 파일이 규칙에 맞는지. 맞으면 null, 아니면 화면에 보일 이유. */
+export function checkImages(files: File[], keptCount: number): string | null {
+  if (keptCount + files.length > MAX_IMAGES) return `이미지는 ${MAX_IMAGES}장까지 올릴 수 있어요.`;
+  if (files.some(f => !IMAGE_TYPES.includes(f.type))) return 'PNG·JPG·GIF·WEBP 이미지만 올릴 수 있어요.';
+  if (files.some(f => f.size > MAX_IMAGE_BYTES)) return '이미지는 한 장에 5MB까지예요.';
+  return null;
+}
+
+/**
+ * multipart 본문. keepImageIds 를 주면(수정·답변) 남길 기존 이미지 ID 를 하나씩 넣는다.
+ * 서버는 multipart 에 keepImageIds 가 없으면 기존 이미지를 모두 지우므로, 남길 것을 빠짐없이 넘긴다.
+ */
+export function buildFormData(fields: Record<string, string | boolean>, files: File[], keepImageIds?: number[]): FormData {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(fields)) form.append(key, String(value));
+  keepImageIds?.forEach(id => form.append('keepImageIds', String(id)));
+  files.forEach(f => form.append('images', f));
+  return form;
+}
+
+// 업로드는 일반 요청(10초)보다 오래 걸릴 수 있다.
+// Content-Type 은 비워 둔다: 브라우저가 boundary 를 붙인 multipart 헤더를 넣는다.
+export const UPLOAD_CONFIG = { timeout: 60000 };

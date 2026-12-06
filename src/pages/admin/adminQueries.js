@@ -6,6 +6,8 @@ import { useToast } from '../../hooks/useToast';
 export const ADMIN_KEY = ['admin'];
 export const adminKey = (path, params) => [...ADMIN_KEY, path, params ?? null];
 
+// 응답 모양은 화면마다 달라 data 는 any 로 둔다(.tsx 에서 받는 쪽이 타입을 적는다)
+/** @returns {import('@tanstack/react-query').UseQueryResult<any>} */
 export function useAdminQuery(path, params, options) {
   return useQuery({
     queryKey: adminKey(path, params),

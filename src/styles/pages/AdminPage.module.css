@@ -1,4 +1,3 @@
-/* stylelint-disable color-no-hex, color-named, function-disallowed-list -- 예전 하드코딩 색. 이 파일을 고칠 때 tokens.css 토큰으로 바꾸고 이 줄을 지운다 */
 /* ===================================================================
    관리자 페이지 — 사이트와 같은 색 변수(밝게/어둡게 모두)를 쓴다.
    =================================================================== */
@@ -239,8 +238,8 @@
 .badgeAdmin { border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-2); font-weight: 800; }
 .state { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-3); }
 .state::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.stateOk { color: var(--bm-mint-hover); }
-.stateWarn { color: #B45309; }
+.stateOk { color: var(--c-toss-blue); }
+.stateWarn { color: var(--c-pending); }
 .stateBad { color: var(--danger); }
 .pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-3); }
 .pagerButtons { display: flex; align-items: center; gap: 6px; }

@@ -1,0 +1,43 @@
+/* 관리자 문의·공지: 행을 눌러 여는 읽기 전용 상세 */
+.clickable { cursor: pointer; }
+
+/* 제목 칸의 버튼: 키보드로도 상세를 연다. 겉모양은 표 글자 그대로 */
+.titleButton {
+  max-width: 420px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.titleButton:hover { text-decoration: underline; }
+
+.titleButton:focus-visible {
+  outline: 2px solid var(--text-1);
+  outline-offset: 2px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.meta {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 13px;
+}
