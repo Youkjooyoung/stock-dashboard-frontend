@@ -41,3 +41,29 @@
   color: var(--text-3);
   font-size: 13px;
 }
+
+/* 목록 필터 드롭다운(문의 종류) */
+.filterSelect {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.filterSelect select {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-1);
+  font: inherit;
+  font-weight: 600;
+}
+
+.filterSelect select:focus-visible {
+  outline: 2px solid var(--text-1);
+  outline-offset: 1px;
+}

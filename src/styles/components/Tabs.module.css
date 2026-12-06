@@ -1,0 +1,6 @@
+/* 카드 안 분절형 탭(1:1 문의, 관리자 공지) */
+.tabs { display: flex; gap: 2px; margin-bottom: 16px; padding: 3px; border-radius: var(--radius-md); background: var(--surface-2); }
+.tab { flex: 1; min-height: 40px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-2); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.tab:hover { color: var(--text-1); background: var(--surface-hover); }
+.tabActive, .tabActive:hover { color: var(--text-1); background: var(--surface); box-shadow: var(--card-shadow); }
+.tab:focus-visible { outline: 2px solid var(--text-1); outline-offset: 2px; }

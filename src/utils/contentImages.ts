@@ -40,3 +40,26 @@ export function buildFormData(fields: Record<string, string | boolean>, files: F
 // 업로드는 일반 요청(10초)보다 오래 걸릴 수 있다.
 // Content-Type 은 비워 둔다: 브라우저가 boundary 를 붙인 multipart 헤더를 넣는다.
 export const UPLOAD_CONFIG = { timeout: 60000 };
+
+// 본문 속 이미지 자리 표시. N 은 그 글 이미지 목록의 1부터 센 순서(서버가 돌려주는 imageId 오름차순)다.
+export const imageMarker = (n: number) => `[이미지${n}]`;
+
+/** 본문을 글 조각과 이미지 자리(0부터 센 번호)로 나눈다. 없는 번호의 표시는 글자 그대로 두고, 본문에 안 쓴 이미지 번호를 따로 돌려준다. */
+export function splitBody(text: string, count: number): { parts: (string | number)[]; unused: number[] } {
+  const parts: (string | number)[] = [];
+  const used = new Set<number>();
+  text.split(/\[이미지(\d+)\]/).forEach((piece, i) => {
+    if (i % 2 === 0) { if (piece) parts.push(piece); return; }
+    const n = Number(piece);
+    if (n >= 1 && n <= count) { parts.push(n - 1); used.add(n - 1); }
+    else parts.push(`[이미지${piece}]`);
+  });
+  return { parts, unused: [...Array(count).keys()].filter(i => !used.has(i)) };
+}
+
+/** n번 이미지를 뺐을 때: 그 표시를 지우고 뒤 번호를 하나씩 당긴다. */
+export const removeImageMarker = (text: string, n: number) =>
+  text.replace(/\[이미지(\d+)\]/g, (marker, d) => {
+    const k = Number(d);
+    return k === n ? '' : k > n ? imageMarker(k - 1) : marker;
+  });

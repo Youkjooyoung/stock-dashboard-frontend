@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNotices } from '../hooks/useQueries';
 import { markSeen, NOTICES_SEEN_KEY } from '../utils/headerNotices';
-import ImageGallery from '../components/ImageGallery';
+import ContentBody from '../components/ContentBody';
 import styles from '../styles/pages/SectionPage.module.css';
 import type { Notice } from '../types';
 
@@ -38,8 +38,7 @@ export default function NoticesPage() {
                 </button>
                 {open && (
                   <div id={`notice-${n.noticeId}`} className={styles.noticeBody} role="region" aria-label={`${n.title} 내용`}>
-                    {n.content}
-                    <ImageGallery images={n.images} label="공지 이미지" onExpired={refetch} />
+                    <ContentBody text={n.content} images={n.images} onExpired={refetch} />
                   </div>
                 )}
               </li>

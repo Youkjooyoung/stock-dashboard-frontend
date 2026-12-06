@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildFormData, categoryLabel, checkImages, MAX_IMAGE_BYTES } from './contentImages';
+import { buildFormData, categoryLabel, checkImages, MAX_IMAGE_BYTES, removeImageMarker, splitBody } from './contentImages';
 
 const img = (name, type = 'image/png', size = 10) => new File([new Uint8Array(size)], name, { type });
 
@@ -39,4 +39,24 @@ describe('buildFormData', () => {
 it('categoryLabel: 모르는 값·빈 값은 기타', () => {
   expect(categoryLabel('PORTFOLIO')).toBe('포트폴리오·관심종목');
   expect(categoryLabel(null)).toBe('기타');
+});
+
+describe('splitBody', () => {
+  it('표시 자리에 이미지 번호(0부터)를 넣고, 안 쓴 이미지는 따로 돌려준다', () => {
+    expect(splitBody('앞[이미지2]뒤', 3)).toEqual({ parts: ['앞', 1, '뒤'], unused: [0, 2] });
+  });
+
+  it('없는 번호의 표시는 글자 그대로 둔다', () => {
+    expect(splitBody('[이미지0][이미지4]끝', 3)).toEqual({ parts: ['[이미지0]', '[이미지4]', '끝'], unused: [0, 1, 2] });
+  });
+
+  it('표시가 없으면 글 그대로, 이미지는 모두 안 쓴 것', () => {
+    expect(splitBody('그냥 글', 1)).toEqual({ parts: ['그냥 글'], unused: [0] });
+  });
+});
+
+describe('removeImageMarker', () => {
+  it('뺀 이미지의 표시를 지우고 뒤 번호를 하나씩 당긴다', () => {
+    expect(removeImageMarker('a[이미지1]b[이미지2]c[이미지3]d[이미지2]', 2)).toBe('a[이미지1]bc[이미지2]d');
+  });
 });

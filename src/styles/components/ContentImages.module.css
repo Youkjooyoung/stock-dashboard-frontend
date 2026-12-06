@@ -8,14 +8,34 @@
   list-style: none;
 }
 
-.thumbLink {
-  display: block;
-  border-radius: var(--radius-md);
+/* 보는 화면: 본문은 글자 그대로, 이미지는 본문 너비까지(원본보다 키우지 않는다) */
+.content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.thumbLink:focus-visible {
+.fullButton {
+  display: block;
+  max-width: 100%;
+  margin: 10px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: zoom-in;
+}
+
+.fullButton:focus-visible {
   outline: 2px solid var(--text-1);
   outline-offset: 2px;
+}
+
+.fullImage {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .thumb {
@@ -30,6 +50,67 @@
 
 .item {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 96px;
+}
+
+.number {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  min-width: 24px;
+  padding: 2px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-1);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* 썸네일 = 본문에 넣기 버튼 */
+.thumbButton {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+}
+
+.thumbButton:focus-visible {
+  outline: 2px solid var(--text-1);
+  outline-offset: 2px;
+}
+
+.thumbButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 쓰는 중인 본문 미리보기 */
+.preview {
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--text-1);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 미리보기는 자리 확인용이라 이미지를 낮게(누르면 크게 보기로 원본을 본다) */
+.preview .fullImage {
+  max-height: 240px;
+}
+
+.previewTitle {
+  margin: 0 0 6px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .remove {
@@ -46,6 +127,51 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+}
+
+/* 크게 보기 */
+.viewerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--overlay-strong);
+  cursor: zoom-out;
+}
+
+.viewer {
+  position: relative;
+}
+
+.viewerImage {
+  display: block;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 48px);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.viewerClose {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-1);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.viewerClose:focus-visible {
+  outline: 2px solid var(--text-1);
+  outline-offset: 2px;
 }
 
 .picker {

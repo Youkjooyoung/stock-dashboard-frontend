@@ -1,10 +1,11 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import api, { serverMessage } from '../../api/axiosInstance';
 import { QUERY_KEYS, useMyInquiries } from '../../hooks/useQueries';
 import { useToast } from '../../hooks/useToast';
 import ImagePicker from '../../components/ImagePicker';
-import ImageGallery from '../../components/ImageGallery';
+import ContentBody from '../../components/ContentBody';
+import Tabs from '../../components/Tabs';
 import { buildFormData, categoryLabel, INQUIRY_CATEGORIES, UPLOAD_CONFIG } from '../../utils/contentImages';
 import section from '../../styles/pages/SectionPage.module.css';
 import { INQUIRIES_SEEN_KEY, markSeen } from '../../utils/headerNotices';
@@ -12,7 +13,7 @@ import type { Inquiry } from '../../types';
 
 const formatDate = (v: string | null) => (v ? new Date(v).toLocaleString('ko-KR') : '');
 
-/** 계정 설정 > 1:1 문의: 새 문의 작성(카테고리·이미지)과 내 문의·답변 보기. */
+/** 계정 설정 > 1:1 문의: [내 문의] 탭(답변 보기)과 [문의하기] 탭(카테고리·이미지). 문의가 없으면 문의하기부터 연다. */
 export default function InquiryTab() {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
@@ -20,9 +21,12 @@ export default function InquiryTab() {
   const [category, setCategory] = useState('');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const contentRef = useRef<HTMLTextAreaElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
   const [openId, setOpenId] = useState<number | null>(null);
+  const [view, setView] = useState<'list' | 'write' | null>(null);
+  const current = view ?? (isLoading || inquiries.length ? 'list' : 'write');
 
   useEffect(() => { if (!isLoading) markSeen(INQUIRIES_SEEN_KEY); }, [isLoading]);
 
@@ -34,12 +38,14 @@ export default function InquiryTab() {
     setSending(true);
     try {
       const body = buildFormData({ title: title.trim(), content: content.trim(), category }, files);
-      await api.post('/inquiries', body, UPLOAD_CONFIG);
+      const { data: created } = await api.post<Inquiry>('/inquiries', body, UPLOAD_CONFIG);
       setCategory('');
       setTitle('');
       setContent('');
       setFiles([]);
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.myInquiries });
+      setView('list');
+      setOpenId(created?.inquiryId ?? null); // 방금 보낸 문의를 펼쳐 둔다
       showToast('문의를 보냈어요. 답변이 달리면 여기에서 확인할 수 있어요.', 'success');
     } catch (err) {
       showToast(serverMessage(err) || '문의를 보내지 못했어요.', 'error');
@@ -49,71 +55,72 @@ export default function InquiryTab() {
   };
 
   return (
-    <>
-      <section className={section.card}>
-        <h2 className={section.cardTitle}>새 문의</h2>
-        <form className={section.form} onSubmit={submit}>
-          <label className={section.field}>
-            <span>문의 종류</span>
-            <select className={section.input} value={category} required onChange={e => setCategory(e.target.value)}>
-              <option value="">골라 주세요</option>
-              {INQUIRY_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
-            </select>
-          </label>
-          <label className={section.field}>
-            <span>제목</span>
-            <input className={section.input} value={title} maxLength={100} onChange={e => setTitle(e.target.value)} placeholder="무엇이 궁금하신가요?" />
-          </label>
-          <label className={section.field}>
-            <span>내용</span>
-            <textarea className={section.textarea} value={content} maxLength={2000} rows={5} onChange={e => setContent(e.target.value)} placeholder="자세히 적어 주시면 더 정확히 답할 수 있어요." />
-          </label>
-          <ImagePicker files={files} onFilesChange={setFiles} disabled={sending} />
-          <div className={section.formFoot}>
-            <span className={section.rowDesc}>{content.length} / 2000 · 1시간에 5건까지</span>
-            <button type="submit" className={`${section.btn} ${section.btnPrimary}`} disabled={sending || !ready}>
-              {sending ? '보내는 중…' : '문의 보내기'}
-            </button>
-          </div>
-        </form>
-      </section>
+    <section className={section.card}>
+      <Tabs label="1:1 문의" idPrefix="inquiry" value={current} onChange={setView}
+        tabs={[{ key: 'list', label: `내 문의 (${inquiries.length})` }, { key: 'write', label: '문의하기' }]} />
 
-      <section className={section.card}>
-        <h2 className={section.cardTitle}>내 문의</h2>
-        {isLoading && <p className={section.rowDesc}>불러오는 중이에요…</p>}
-        {!isLoading && inquiries.length === 0 && <p className={section.rowDesc}>남긴 문의가 없어요.</p>}
-        <ul className={section.noticeList}>
-          {inquiries.map(q => {
-            const open = openId === q.inquiryId;
-            const answered = q.status === 'ANSWERED';
-            const bodyId = `inquiry-${q.inquiryId}`;
-            return (
-              <li key={q.inquiryId}>
-                <button type="button" className={section.noticeHead} aria-expanded={open} aria-controls={bodyId} onClick={() => setOpenId(open ? null : q.inquiryId)}>
-                  <span className={answered ? section.tag : section.tagMuted}>{answered ? '답변 완료' : '답변 대기'}</span>
-                  <span className={section.tagMuted}>{categoryLabel(q.category)}</span>
-                  <span className={section.noticeTitle}>{q.title}</span>
-                  <span className={section.noticeDate}>{formatDate(q.createdAt)}</span>
-                </button>
-                {open && (
-                  <div id={bodyId} className={section.noticeBody} role="region" aria-label={`${q.title} 문의 상세`}>
-                    <span className={section.rowDesc}>접수 {formatDate(q.createdAt)}</span>
-                    <div>{q.content}</div>
-                    <ImageGallery images={q.images} label="문의 이미지" onExpired={refetch} />
-                    {answered && (
-                      <div className={section.answer}>
-                        <strong>답변</strong> <span className={section.rowDesc}>{formatDate(q.answeredAt)}</span>
-                        <div>{q.answer}</div>
-                        <ImageGallery images={q.answerImages} label="답변 이미지" onExpired={refetch} />
-                      </div>
-                    )}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    </>
+      {current === 'write' ? (
+        <div id="inquiry-panel-write" role="tabpanel" aria-labelledby="inquiry-tab-write">
+          <form className={section.form} onSubmit={submit}>
+            <label className={section.field}>
+              <span>문의 종류</span>
+              <select className={section.input} value={category} required onChange={e => setCategory(e.target.value)}>
+                <option value="">골라 주세요</option>
+                {INQUIRY_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+              </select>
+            </label>
+            <label className={section.field}>
+              <span>제목</span>
+              <input className={section.input} value={title} maxLength={100} onChange={e => setTitle(e.target.value)} placeholder="무엇이 궁금하신가요?" />
+            </label>
+            <label className={section.field}>
+              <span>내용</span>
+              <textarea ref={contentRef} className={section.textarea} value={content} maxLength={2000} rows={5} onChange={e => setContent(e.target.value)} placeholder="자세히 적어 주시면 더 정확히 답할 수 있어요." />
+            </label>
+            <ImagePicker files={files} onFilesChange={setFiles} disabled={sending} body={{ value: content, onChange: setContent, textareaRef: contentRef }} />
+            <div className={section.formFoot}>
+              <span className={section.rowDesc}>{content.length} / 2000 · 1시간에 5건까지</span>
+              <button type="submit" className={`${section.btn} ${section.btnPrimary}`} disabled={sending || !ready}>
+                {sending ? '보내는 중…' : '문의 보내기'}
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : (
+        <div id="inquiry-panel-list" role="tabpanel" aria-labelledby="inquiry-tab-list">
+          {isLoading && <p className={section.rowDesc}>불러오는 중이에요…</p>}
+          {!isLoading && inquiries.length === 0 && <p className={section.rowDesc}>남긴 문의가 없어요.</p>}
+          <ul className={section.noticeList}>
+            {inquiries.map(q => {
+              const open = openId === q.inquiryId;
+              const answered = q.status === 'ANSWERED';
+              const bodyId = `inquiry-${q.inquiryId}`;
+              return (
+                <li key={q.inquiryId}>
+                  <button type="button" className={section.noticeHead} aria-expanded={open} aria-controls={bodyId} onClick={() => setOpenId(open ? null : q.inquiryId)}>
+                    <span className={answered ? section.tag : section.tagMuted}>{answered ? '답변 완료' : '답변 대기'}</span>
+                    <span className={section.tagMuted}>{categoryLabel(q.category)}</span>
+                    <span className={section.noticeTitle}>{q.title}</span>
+                    <span className={section.noticeDate}>{formatDate(q.createdAt)}</span>
+                  </button>
+                  {open && (
+                    <div id={bodyId} className={section.noticeBody} role="region" aria-label={`${q.title} 문의 상세`}>
+                      <span className={section.rowDesc}>접수 {formatDate(q.createdAt)}</span>
+                      <ContentBody text={q.content} images={q.images} onExpired={refetch} />
+                      {answered && (
+                        <div className={section.answer}>
+                          <strong>답변</strong> <span className={section.rowDesc}>{formatDate(q.answeredAt)}</span>
+                          <ContentBody text={q.answer} images={q.answerImages} onExpired={refetch} />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </section>
   );
 }

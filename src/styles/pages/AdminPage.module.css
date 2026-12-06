@@ -22,6 +22,11 @@
   gap: 6px;
   background: var(--surface);
   border-right: 1px solid var(--border);
+  /* 본문이 길어도 맨 아래 로그아웃이 화면에 보이게 메뉴를 붙여 둔다 */
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 .brand {
   display: flex;
@@ -255,7 +260,7 @@
 .collectControls .btnPrimary { margin-left: auto; }
 
 @media (max-width: 760px) {
-  .sidebar { max-width: none; flex-basis: 100%; border-right: 0; border-bottom: 1px solid var(--border); }
+  .sidebar { position: static; height: auto; max-width: none; flex-basis: 100%; border-right: 0; border-bottom: 1px solid var(--border); }
   .nav { flex-direction: row; flex-wrap: wrap; }
   .logout { margin-top: 8px; }
   .main { padding: 20px 14px 40px; }
