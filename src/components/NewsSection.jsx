@@ -49,7 +49,7 @@ export default function NewsSection({ stockName }) {
         <NewsSkeleton />
       ) : isError ? (
         <div className={styles['news-empty']} role="alert">
-          {serverMessage(error) || '뉴스를 불러오지 못했어요.'}{' '}
+          {serverMessage(error) || '뉴스를 불러오지 못했습니다.'}{' '}
           <button type="button" className={styles['news-search-btn']} onClick={() => refetch()}>다시 시도</button>
         </div>
       ) : (
@@ -67,7 +67,7 @@ export default function NewsSection({ stockName }) {
               <p className={styles['news-item-desc']}>{n.description}</p>
             </a>
           )) : (
-            <div className={styles['news-empty']}>'{query}' 관련 뉴스가 없어요.</div>
+            <div className={styles['news-empty']}>'{query}' 관련 뉴스가 없습니다.</div>
           )}
         </div>
       )}

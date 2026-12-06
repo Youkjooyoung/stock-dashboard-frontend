@@ -27,8 +27,8 @@ describe('RecoverAccountModal', () => {
   });
 
   it('결과 문구가 있으면 로그인 이동 버튼만 보인다', () => {
-    render(<RecoverAccountModal email="a@b.com" msg="임시 비밀번호를 보냈어요." loading={false} onRecover={vi.fn()} onClose={vi.fn()} onLogin={vi.fn()} />);
-    expect(screen.getByText('임시 비밀번호를 보냈어요.')).toBeInTheDocument();
+    render(<RecoverAccountModal email="a@b.com" msg="임시 비밀번호를 보냈습니다." loading={false} onRecover={vi.fn()} onClose={vi.fn()} onLogin={vi.fn()} />);
+    expect(screen.getByText('임시 비밀번호를 보냈습니다.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '계정 복구' })).toBeNull();
     expect(screen.getByRole('button', { name: '로그인 페이지로 이동' })).toBeInTheDocument();
   });

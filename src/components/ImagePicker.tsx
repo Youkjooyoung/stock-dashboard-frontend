@@ -100,7 +100,7 @@ export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveK
         onChange={pick}
       />
       <label htmlFor={id} className={styles.pickButton}>이미지 첨부 ({total}/{MAX_IMAGES})</label>
-      <p className={styles.hint}>PNG·JPG·GIF·WEBP, 한 장에 5MB, {MAX_IMAGES}장까지. 썸네일을 누르거나 내용 칸으로 끌어 놓으면 본문에 [이미지N]으로 들어가요.</p>
+      <p className={styles.hint}>PNG·JPG·GIF·WEBP, 한 장에 5MB, {MAX_IMAGES}장까지. 썸네일을 누르거나 내용 칸으로 끌어 놓으면 본문에 [이미지N]으로 들어갑니다.</p>
       {error && <p className={styles.error} role="alert">{error}</p>}
       {total > 0 && (
         <ul className={styles.gallery} aria-label="첨부할 이미지">

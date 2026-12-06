@@ -277,7 +277,7 @@ export default function StockModal({ stock, onClose }: { stock: StockPrice | nul
                 {newsLoading ? (
                   <SkeletonNews />
                 ) : newsError && news.length === 0 ? (
-                  <div className={styles['modal-news-empty']} role="alert">{serverMessage(newsError) || '뉴스를 불러오지 못했어요.'}</div>
+                  <div className={styles['modal-news-empty']} role="alert">{serverMessage(newsError) || '뉴스를 불러오지 못했습니다.'}</div>
                 ) : news.length > 0 ? (
                   news.map((n: NewsItem, i: number) => (
                     <a
@@ -292,7 +292,7 @@ export default function StockModal({ stock, onClose }: { stock: StockPrice | nul
                     </a>
                   ))
                 ) : (
-                  <div className={styles['modal-news-empty']}>관련 뉴스가 없어요.</div>
+                  <div className={styles['modal-news-empty']}>관련 뉴스가 없습니다.</div>
                 )}
               </div>
             )}

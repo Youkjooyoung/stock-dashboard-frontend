@@ -28,10 +28,10 @@ export default function PortfolioTab({ portfolio, stockPrices }: { portfolio: Po
 
   const handleAddPortfolio = async () => {
     if (!pfStock) {
-      setPfMsg('종목은 목록에서 골라 주세요(수집 중인 종목만 담을 수 있어요).'); setPfMsgType('error'); return;
+      setPfMsg('종목은 목록에서 골라 주십시오(수집 중인 종목만 담을 수 있습니다).'); setPfMsgType('error'); return;
     }
     if (!pfQty || !pfPrice || !pfDate) {
-      setPfMsg('모든 항목을 입력해 주세요.'); setPfMsgType('error'); return;
+      setPfMsg('모든 항목을 입력해 주십시오.'); setPfMsgType('error'); return;
     }
     const buyDate = pfDate.replace(/-/g, '');
     try {
@@ -45,10 +45,10 @@ export default function PortfolioTab({ portfolio, stockPrices }: { portfolio: Po
       setPfPrice(''); setPfDate('');
       setPfMsg('');
       setPfFormOpen(false);
-      showToast(`${pfStock.itmsNm}을(를) 포트폴리오에 담았어요.`, 'success'); // 폼이 닫혀도 보이게 토스트로
+      showToast(`${pfStock.itmsNm}을(를) 포트폴리오에 담았습니다.`, 'success'); // 폼이 닫혀도 보이게 토스트로
     } catch (err) {
       // 수량·매수가·매수일 범위 등은 서버가 이유를 알려준다.
-      setPfMsg(serverMessage(err) || '추가에 실패했어요.'); setPfMsgType('error');
+      setPfMsg(serverMessage(err) || '추가에 실패했습니다.'); setPfMsgType('error');
     }
   };
 
@@ -183,7 +183,7 @@ export default function PortfolioTab({ portfolio, stockPrices }: { portfolio: Po
               <datalist id="pf-stock-list">
                 {stockPrices.map(s => <option key={s.srtnCd} value={`${s.itmsNm} (${s.srtnCd})`} />)}
               </datalist>
-              {pfQuery && !pfStock && <span className={styles['pf-form-label']}>목록에서 골라 주세요</span>}
+              {pfQuery && !pfStock && <span className={styles['pf-form-label']}>목록에서 골라 주십시오</span>}
             </div>
           </div>
           <div className={styles['pf-form-row']}>
@@ -214,7 +214,7 @@ export default function PortfolioTab({ portfolio, stockPrices }: { portfolio: Po
       )}
 
       {portfolio.length === 0 ? (
-        <div className={styles['profile-empty']}>보유 종목이 없어요.</div>
+        <div className={styles['profile-empty']}>보유 종목이 없습니다.</div>
       ) : (
         <div className={styles['pf-list']}>
           {sortedList.map(p => {
@@ -244,9 +244,9 @@ export default function PortfolioTab({ portfolio, stockPrices }: { portfolio: Po
                     type="button"
                     aria-label={`${p.stockName || p.ticker} 삭제`}
                     onClick={() => {
-                      if (!window.confirm(`${p.stockName || p.ticker}을(를) 포트폴리오에서 삭제할까요?`)) return;
+                      if (!window.confirm(`${p.stockName || p.ticker}을(를) 포트폴리오에서 삭제하시겠습니까?`)) return;
                       deletePortfolioMutation.mutate(p.portfolioId, {
-                        onError: err => showToast(serverMessage(err) || '삭제에 실패했어요.', 'error'),
+                        onError: err => showToast(serverMessage(err) || '삭제에 실패했습니다.', 'error'),
                       });
                     }}
                     disabled={deletePortfolioMutation.isPending}>

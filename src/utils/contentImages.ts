@@ -19,9 +19,9 @@ export const categoryLabel = (value: string | null | undefined) =>
 
 /** 새로 고른 파일이 규칙에 맞는지. 맞으면 null, 아니면 화면에 보일 이유. */
 export function checkImages(files: File[], keptCount: number): string | null {
-  if (keptCount + files.length > MAX_IMAGES) return `이미지는 ${MAX_IMAGES}장까지 올릴 수 있어요.`;
-  if (files.some(f => !IMAGE_TYPES.includes(f.type))) return 'PNG·JPG·GIF·WEBP 이미지만 올릴 수 있어요.';
-  if (files.some(f => f.size > MAX_IMAGE_BYTES)) return '이미지는 한 장에 5MB까지예요.';
+  if (keptCount + files.length > MAX_IMAGES) return `이미지는 ${MAX_IMAGES}장까지 올릴 수 있습니다.`;
+  if (files.some(f => !IMAGE_TYPES.includes(f.type))) return 'PNG·JPG·GIF·WEBP 이미지만 올릴 수 있습니다.';
+  if (files.some(f => f.size > MAX_IMAGE_BYTES)) return '이미지는 한 장에 5MB까지입니다.';
   return null;
 }
 

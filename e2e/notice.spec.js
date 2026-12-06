@@ -13,8 +13,8 @@ const expectNoViolations = async (page) => {
 };
 
 const NOTICES = [
-  { noticeId: 1, title: '서비스 점검 안내', content: '점검 시간이에요.[이미지1]감사합니다.', pinned: 'Y', source: 'ADMIN', createdAt: '2026-12-04T22:31:00', images: [image(11)] },
-  { noticeId: 2, title: '시세 갱신 완료', content: '오늘 시세를 갱신했어요.', pinned: 'N', source: 'SYSTEM', createdAt: '2026-12-05T18:00:00', images: [] },
+  { noticeId: 1, title: '서비스 점검 안내', content: '점검 시간입니다.[이미지1]감사합니다.', pinned: 'Y', source: 'ADMIN', createdAt: '2026-12-04T22:31:00', images: [image(11)] },
+  { noticeId: 2, title: '시세 갱신 완료', content: '오늘 시세를 갱신했습니다.', pinned: 'N', source: 'SYSTEM', createdAt: '2026-12-05T18:00:00', images: [] },
 ];
 
 for (const theme of ['light', 'dark']) test(`공지(${theme}): 목록에서 상세로 가서 제목·본문이 나뉘어 보이고, 공유하면 주소가 복사된다`, async ({ page, context }) => {
@@ -49,14 +49,14 @@ for (const theme of ['light', 'dark']) test(`공지(${theme}): 목록에서 상�
   await expectNoViolations(page);
 
   await share.click();
-  await expect(page.getByText('링크를 복사했어요.')).toBeVisible();
+  await expect(page.getByText('링크를 복사했습니다.')).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/notices\/1$/);
 
   await page.getByRole('link', { name: '목록으로' }).click();
   await expect(page).toHaveURL(/\/notices$/);
 
   await go(page, '/notices/999');
-  await expect(page.getByText('공지를 찾을 수 없어요. 삭제됐거나 주소가 바뀌었을 수 있어요.')).toBeVisible();
+  await expect(page.getByText('공지를 찾을 수 없습니다. 삭제됐거나 주소가 바뀌었을 수 있습니다.')).toBeVisible();
   await expect(page.getByRole('link', { name: '목록으로' })).toBeVisible();
 });
 

@@ -77,7 +77,7 @@ function BulkCollect() {
           {running ? '수집 중에는 시작할 수 없음' : `${years}년치 수집 시작`}
         </button>
       </div>
-      <p className={styles.note}>공공데이터 하루 호출 한도를 씁니다. 한도에 걸려 멈추면 다음 날 이어서 수집하세요.</p>
+      <p className={styles.note}>공공데이터 하루 호출 한도를 씁니다. 한도에 걸려 멈추면 다음 날 이어서 수집하십시오.</p>
     </section>
   );
 }

@@ -6,7 +6,7 @@ export default function WatchlistTab({ watchlist, onSelect }) {
     <>
       <div className="section-title">관심종목 ({watchlist.length})</div>
       {watchlist.length === 0 ? (
-        <div className={styles['profile-empty']}>관심종목이 없어요. 대시보드 표에서 ☆를 눌러 추가해 보세요.</div>
+        <div className={styles['profile-empty']}>관심종목이 없습니다. 대시보드 표에서 ☆를 눌러 추가해 보십시오.</div>
       ) : (
         watchlist.map((s) => {
           const close = s.clpr || 0;

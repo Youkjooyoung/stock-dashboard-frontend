@@ -78,15 +78,15 @@ describe('소셜 첫 가입', () => {
     window.IMP.certification = certification;
     renderSignup({ ...STATE, suggestedNickname: 'a!' });
     await userEvent.click(screen.getByRole('button', { name: '휴대폰 본인인증하고 가입하기' }));
-    expect(screen.getByText('특수문자는 사용할 수 없어요.')).toBeInTheDocument();
+    expect(screen.getByText('특수문자는 사용할 수 없습니다.')).toBeInTheDocument();
     expect(screen.getByLabelText(/닉네임/)).toHaveFocus();
-    expect(screen.getByText('이용약관에 동의해 주세요.')).toBeInTheDocument();
+    expect(screen.getByText('이용약관에 동의해 주십시오.')).toBeInTheDocument();
     expect(certification).not.toHaveBeenCalled();
   });
 
   it.each([
     [403, '만 14세 미만은 가입할 수 없습니다.'],
-    [410, '가입 시간이 지났습니다. 소셜 로그인을 다시 해주세요.'],
+    [410, '가입 시간이 지났습니다. 소셜 로그인을 다시 해 주십시오.'],
   ])('%i 이면 서버 문구를 보여 주고 가입 토큰을 버린 채 로그인 화면으로 간다', async (status, message) => {
     api.post.mockRejectedValue(httpError(status, message));
     renderSignup();

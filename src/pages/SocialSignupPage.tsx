@@ -41,7 +41,7 @@ export default function SocialSignupPage() {
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         const nickErr = validateNickname(nickname);
-        setTermsError(agreed ? '' : '이용약관에 동의해 주세요.');
+        setTermsError(agreed ? '' : '이용약관에 동의해 주십시오.');
         if (nickErr) { showNicknameError(nickErr); return; }
         setNicknameError('');
         if (!agreed) return;
@@ -68,8 +68,8 @@ export default function SocialSignupPage() {
         } catch (err) {
             const status = (err as { response?: { status?: number } }).response?.status;
             const message = serverMessage(err);
-            if (status === 400) { showNicknameError(message || '닉네임을 확인해 주세요.'); return; }
-            showToast(message || '가입 중 오류가 발생했어요.', 'error');
+            if (status === 400) { showNicknameError(message || '닉네임을 확인해 주십시오.'); return; }
+            showToast(message || '가입 중 오류가 발생했습니다.', 'error');
             // 만 14세 미만(403)·가입 시간 만료(410): 이 가입 토큰은 더 못 쓴다. 화면 상태째 버리고 로그인으로.
             if (status === 403 || status === 410) navigate('/login', { replace: true });
         } finally {
@@ -93,9 +93,9 @@ export default function SocialSignupPage() {
                     <ExistingAccountStep provider={existing.provider} maskedEmail={existing.maskedEmail} />
                 ) : (
                     <form className="auth-body" onSubmit={handleSubmit} noValidate>
-                        <h1 className="auth-headline">본인인증하고<br/>가입을 마쳐 주세요</h1>
+                        <h1 className="auth-headline">본인인증하고<br/>가입을 마쳐 주십시오</h1>
                         <p className="auth-sub">
-                            {PROVIDER_LABELS[signup.provider] ?? '소셜'} 계정으로 처음 오셨어요. 만 14세 이상 본인 명의 휴대폰으로 인증하면 가입이 끝나요.
+                            {PROVIDER_LABELS[signup.provider] ?? '소셜'} 계정으로 처음 오셨습니다. 만 14세 이상 본인 명의 휴대폰으로 인증하면 가입이 끝납니다.
                         </p>
 
                         <div className="auth-field">
@@ -110,7 +110,7 @@ export default function SocialSignupPage() {
                                 aria-describedby={nicknameError ? 'social-nickname-hint social-nickname-error' : 'social-nickname-hint'}
                                 name="nickname"
                                 autoComplete="nickname"
-                                placeholder="닉네임을 입력하세요"
+                                placeholder="닉네임을 입력하십시오"
                                 maxLength={8}
                                 value={nickname}
                                 onChange={e => setNickname(e.target.value)}
@@ -124,7 +124,7 @@ export default function SocialSignupPage() {
                                 <input type="checkbox" name="agreedTerms" checked={agreed} onChange={e => setAgreed(e.target.checked)} />
                                 <span>
                                     <a href="/terms" target="_blank" rel="noreferrer" className={styles['terms-link']}>이용약관</a>{' '}및{' '}
-                                    <a href="/privacy" target="_blank" rel="noreferrer" className={styles['terms-link']}>개인정보처리방침</a>에 동의해요{' '}
+                                    <a href="/privacy" target="_blank" rel="noreferrer" className={styles['terms-link']}>개인정보처리방침</a>에 동의합니다{' '}
                                     <span className={styles.required}>(필수)</span>
                                 </span>
                             </label>

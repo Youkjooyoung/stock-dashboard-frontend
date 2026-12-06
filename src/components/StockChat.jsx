@@ -33,7 +33,7 @@ export default function StockChat({ ticker, stockName }) {
         const ids = new Set(res.data.map(m => m.msgId));
         setMessages(prev => [...res.data, ...prev.filter(m => m.ticker === ticker && !ids.has(m.msgId))]);
       })
-      .catch(err => { if (alive) setHistoryFailure({ ticker, message: serverMessage(err) || '이전 대화를 불러오지 못했어요.' }); });
+      .catch(err => { if (alive) setHistoryFailure({ ticker, message: serverMessage(err) || '이전 대화를 불러오지 못했습니다.' }); });
     return () => { alive = false; };
   }, [ticker]);
 
@@ -51,11 +51,11 @@ export default function StockChat({ ticker, stockName }) {
       client.subscribe('/user/queue/errors', msg => {
         let message = '';
         try { message = JSON.parse(msg.body).message; } catch { /* 형식이 다르면 기본 문구 */ }
-        setSendError(message || '메시지를 보내지 못했어요.');
+        setSendError(message || '메시지를 보내지 못했습니다.');
       });
     },
     onDisconnect: () => setConnected(false),
-    onError: (message) => setSocketError(message || '채팅 서버가 연결을 거절했어요. 잠시 후 다시 연결해요.'),
+    onError: (message) => setSocketError(message || '채팅 서버가 연결을 거절했습니다. 잠시 후 다시 연결합니다.'),
   }), []);
 
   const clientRef = useStomp(`/topic/chat/${ticker}`, chatSocketOptions);
@@ -101,10 +101,10 @@ export default function StockChat({ ticker, stockName }) {
 
       <div className={styles['chat-message-list']} ref={listRef}>
         {historyError && (
-          <div className={styles['chat-empty']} role="alert">{historyError} 새 메시지는 계속 받아요.</div>
+          <div className={styles['chat-empty']} role="alert">{historyError} 새 메시지는 계속 받습니다.</div>
         )}
         {!historyError && messages.length === 0 && (
-          <div className={styles['chat-empty']}>첫 번째 의견을 남겨 보세요!</div>
+          <div className={styles['chat-empty']}>첫 번째 의견을 남겨 보십시오!</div>
         )}
         {messages.map((msg, i) => {
           const isMine = isMyMessage(msg);
@@ -140,7 +140,7 @@ export default function StockChat({ ticker, stockName }) {
       <div className={styles['chat-input-row']}>
         <input
           className={styles['chat-input']}
-          placeholder="의견을 입력하세요.. (Enter로 전송)"
+          placeholder="의견을 입력하십시오.. (Enter로 전송)"
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={handleKeyDown}

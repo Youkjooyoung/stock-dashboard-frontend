@@ -51,7 +51,7 @@ describe('응답 인터셉터', () => {
     await import('./axiosInstance');
     const onRejected = axios.create.mock.results.at(-1).value.interceptors.response.use.mock.calls.at(-1)[1];
 
-    const err = { config: { url: '/user/info' }, response: { status: 401, data: { message: '로그인이 필요해요.' } } };
+    const err = { config: { url: '/user/info' }, response: { status: 401, data: { message: '로그인이 필요합니다.' } } };
     await expect(onRejected(err)).rejects.toBe(err);
     expect(axios.post).not.toHaveBeenCalled();
   });
@@ -62,19 +62,19 @@ describe('serverMessage (사용자에게 보여 줄 오류 문구)', () => {
 
   it('서버가 보낸 message 를 가장 먼저 쓴다(5xx 여도)', async () => {
     const { serverMessage } = await import('./axiosInstance');
-    expect(serverMessage(axiosErr({ status: 409, data: { message: '이미 다른 계정에 연동된 소셜 계정이에요.' } })))
-      .toBe('이미 다른 계정에 연동된 소셜 계정이에요.');
-    expect(serverMessage(axiosErr({ status: 502, data: { message: '본인인증 서버에 연결하지 못했어요.' } })))
-      .toBe('본인인증 서버에 연결하지 못했어요.');
+    expect(serverMessage(axiosErr({ status: 409, data: { message: '이미 다른 계정에 연동된 소셜 계정입니다.' } })))
+      .toBe('이미 다른 계정에 연동된 소셜 계정입니다.');
+    expect(serverMessage(axiosErr({ status: 502, data: { message: '본인인증 서버에 연결하지 못했습니다.' } })))
+      .toBe('본인인증 서버에 연결하지 못했습니다.');
   });
 
   it('message 가 없으면 상황(연결 끊김·시간 초과·용량·요청 과다·서버 장애)에 맞는 문구를 준다', async () => {
     const { serverMessage } = await import('./axiosInstance');
-    expect(serverMessage(axiosErr(undefined, 'ERR_NETWORK'))).toMatch(/서버에 연결하지 못했어요/);
-    expect(serverMessage(axiosErr(undefined, 'ECONNABORTED'))).toMatch(/응답이 늦어지고 있어요/);
-    expect(serverMessage(axiosErr({ status: 413, data: '' }))).toMatch(/파일이 너무 커요/);
-    expect(serverMessage(axiosErr({ status: 429, data: {} }))).toMatch(/요청이 너무 많아요/);
-    expect(serverMessage(axiosErr({ status: 500, data: { timestamp: 1 } }))).toMatch(/서버에 문제가 생겼어요/);
+    expect(serverMessage(axiosErr(undefined, 'ERR_NETWORK'))).toMatch(/서버에 연결하지 못했습니다/);
+    expect(serverMessage(axiosErr(undefined, 'ECONNABORTED'))).toMatch(/응답이 늦어지고 있습니다/);
+    expect(serverMessage(axiosErr({ status: 413, data: '' }))).toMatch(/파일이 너무 큽니다/);
+    expect(serverMessage(axiosErr({ status: 429, data: {} }))).toMatch(/요청이 너무 많습니다/);
+    expect(serverMessage(axiosErr({ status: 500, data: { timestamp: 1 } }))).toMatch(/서버에 문제가 생겼습니다/);
   });
 
   it('그 밖의 4xx·취소·일반 오류는 undefined 라 호출부의 기본 문구가 쓰인다', async () => {

@@ -55,7 +55,7 @@ export default function StockPriceChart({ name, data, loading, error, chartType,
       {loading ? (
         <SkeletonChart />
       ) : error && data.length === 0 ? (
-        <div className={styles['modal-chart-loading']} role="alert">{serverMessage(error) || '시세를 불러오지 못했어요.'}</div>
+        <div className={styles['modal-chart-loading']} role="alert">{serverMessage(error) || '시세를 불러오지 못했습니다.'}</div>
       ) : data.length > 0 ? (
         chartType === 'candle' ? (
           <CandlestickChart data={data} period={period} height={420} />
@@ -83,7 +83,7 @@ export default function StockPriceChart({ name, data, loading, error, chartType,
           />
         )
       ) : (
-        <div className={styles['modal-chart-loading']}>데이터가 없어요.</div>
+        <div className={styles['modal-chart-loading']}>데이터가 없습니다.</div>
       )}
     </>
   );

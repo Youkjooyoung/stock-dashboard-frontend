@@ -53,12 +53,12 @@ export const serverMessage = (err: unknown): string | undefined => {
   const message = e?.response?.data?.message;
   if (typeof message === 'string' && message.trim()) return message;
   if (!e || typeof e !== 'object' || !('isAxiosError' in e || 'response' in e || 'code' in e)) return undefined;
-  if (e.code === 'ECONNABORTED' || e.code === 'ETIMEDOUT') return '응답이 늦어지고 있어요. 잠시 후 다시 시도해 주세요.';
+  if (e.code === 'ECONNABORTED' || e.code === 'ETIMEDOUT') return '응답이 늦어지고 있습니다. 잠시 후 다시 시도해 주십시오.';
   const status = e.response?.status;
-  if (!status) return e.code === 'ERR_CANCELED' ? undefined : '서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
-  if (status === 413) return '파일이 너무 커요. 크기를 줄여서 다시 올려 주세요.';
-  if (status === 429) return '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.';
-  if (status >= 500) return '서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
+  if (!status) return e.code === 'ERR_CANCELED' ? undefined : '서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주십시오.';
+  if (status === 413) return '파일이 너무 큽니다. 크기를 줄여서 다시 올려 주십시오.';
+  if (status === 429) return '요청이 너무 많습니다. 잠시 후 다시 시도해 주십시오.';
+  if (status >= 500) return '서버에 문제가 생겼습니다. 잠시 후 다시 시도해 주십시오.';
   return undefined;
 };
 // ─────────────────────────────────────────────────────────

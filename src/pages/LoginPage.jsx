@@ -38,7 +38,7 @@ export default function LoginPage() {
   const handleLogin = async () => {
     setError('');
     setShowResend(false);
-    if (!email || !password) { setError('이메일과 비밀번호를 입력해 주세요.'); return; }
+    if (!email || !password) { setError('이메일과 비밀번호를 입력해 주십시오.'); return; }
     setLoading(true);
     try {
       const res = await api.post('/auth/login', { email, password });
@@ -55,7 +55,7 @@ export default function LoginPage() {
       const from = location.state?.from;
       navigate(role === 'ADMIN' ? '/admin' : (from && from !== '/login' ? from : '/'), { replace: true });
     } catch (err) {
-      const msg = serverMessage(err) || '로그인에 실패했어요.';
+      const msg = serverMessage(err) || '로그인에 실패했습니다.';
       setError(msg);
       if (msg === '이메일 인증이 필요합니다.') setShowResend(true);
     } finally {
@@ -78,7 +78,7 @@ export default function LoginPage() {
       }, 1000);
     } catch (err) {
       // 시간당 재발송 한도 등 서버가 알려 준 이유를 보여 준다.
-      setResendError(serverMessage(err) || '발송에 실패했어요. 잠시 후 다시 시도해 주세요.');
+      setResendError(serverMessage(err) || '발송에 실패했습니다. 잠시 후 다시 시도해 주십시오.');
       setResendStatus('error');
     }
   };
@@ -92,8 +92,8 @@ export default function LoginPage() {
     <div className="auth-page">
       <div className="auth-card">
         <form className="auth-body" onSubmit={handleSubmit} noValidate>
-          <h1 className="auth-headline">반가워요!<br/>로그인해 주세요</h1>
-          <p className="auth-sub">관심 종목을 관리하고 시장을 분석하세요</p>
+          <h1 className="auth-headline">반갑습니다!<br/>로그인해 주십시오</h1>
+          <p className="auth-sub">관심 종목을 관리하고 시장을 분석하십시오</p>
 
           <div className="auth-field">
             <label className="auth-label" htmlFor="login-email">이메일</label>
@@ -134,7 +134,7 @@ export default function LoginPage() {
 
           {showResend && (
             <div className={styles['resend-box']}>
-              <p className={styles['resend-desc']}>인증 메일을 받지 못하셨나요?</p>
+              <p className={styles['resend-desc']}>인증 메일을 받지 못하셨습니까?</p>
               <button
                 className={styles['btn-resend']}
                 type="button"
@@ -147,7 +147,7 @@ export default function LoginPage() {
                   : '인증 메일 재발송'}
               </button>
               {resendStatus === 'sent' && (
-                <p className={styles['resend-msg-success']}>인증 메일을 다시 보냈어요. 받은 편지함을 확인해 주세요.</p>
+                <p className={styles['resend-msg-success']}>인증 메일을 다시 보냈습니다. 받은 편지함을 확인해 주십시오.</p>
               )}
               {resendStatus === 'error' && (
                 <p className={styles['resend-msg-error']} role="alert">{resendError}</p>
@@ -177,7 +177,7 @@ export default function LoginPage() {
             </div>
 
             <div className="auth-foot">
-              계정이 없으신가요?
+              계정이 없으십니까?
               <button
                 type="button"
                 className={styles['toggle-link']}

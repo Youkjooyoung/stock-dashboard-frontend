@@ -19,12 +19,12 @@ export function loadPortOne() {
 /** 본인인증 팝업을 열고 impUid 를 돌려준다. 실패·취소면 화면에 보여 줄 문구로 reject 한다. */
 export function requestCertification(): Promise<string> {
     const IMP = (window as unknown as { IMP?: Imp }).IMP;
-    if (!IMP) return Promise.reject(new Error('본인인증 모듈 로딩 중이에요. 잠시 후 다시 시도해 주세요.'));
+    if (!IMP) return Promise.reject(new Error('본인인증 모듈 로딩 중입니다. 잠시 후 다시 시도해 주십시오.'));
     IMP.init(import.meta.env.VITE_PORTONE_IMP_KEY);
     return new Promise((resolve, reject) => {
         IMP.certification({ merchant_uid: `cert_${Date.now()}`, channel_key: CHANNEL_KEY, popup: true }, (rsp) => {
             if (rsp.success && rsp.imp_uid) resolve(rsp.imp_uid);
-            else reject(new Error(rsp.error_msg || '본인인증이 실패했어요.')); // 취소·실패 이유는 PortOne 이 알려 준다
+            else reject(new Error(rsp.error_msg || '본인인증이 실패했습니다.')); // 취소·실패 이유는 PortOne 이 알려 준다
         });
     });
 }

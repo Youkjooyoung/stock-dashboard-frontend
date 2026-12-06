@@ -11,14 +11,14 @@ export default function ForgotPasswordPage() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!email) { setError('이메일을 입력해 주세요.'); return; }
+        if (!email) { setError('이메일을 입력해 주십시오.'); return; }
         setStatus('loading');
         setError('');
         try {
             await api.post('/auth/forgot-password', { email });
             setStatus('sent');
         } catch (err) {
-            setError(serverMessage(err) || '오류가 발생했어요. 잠시 후 다시 시도해 주세요.');
+            setError(serverMessage(err) || '오류가 발생했습니다. 잠시 후 다시 시도해 주십시오.');
             setStatus('idle');
         }
     };
@@ -37,10 +37,10 @@ export default function ForgotPasswordPage() {
                     </div>
                     <div className="auth-hero">
                         <div className="auth-hero-emoji success">📨</div>
-                        <h2 className="auth-hero-title">메일을 발송했어요</h2>
+                        <h2 className="auth-hero-title">메일을 발송했습니다</h2>
                         <p className="auth-hero-sub">
                             아래 이메일로 비밀번호 재설정 링크를<br/>
-                            보내드렸어요. 1시간 안에 확인해 주세요.
+                            보내드렸습니다. 1시간 안에 확인해 주십시오.
                         </p>
                         <div className="auth-email-pill">
                             <span className={shared['email-pill-icon']}>✉</span> {email}
@@ -71,8 +71,8 @@ export default function ForgotPasswordPage() {
                     <span className={shared['topbar-spacer']} />
                 </div>
                 <form className="auth-body" onSubmit={handleSubmit} noValidate>
-                    <h1 className="auth-headline">비밀번호를<br/>잊으셨나요?</h1>
-                    <p className="auth-sub">가입한 이메일을 입력하시면<br/>재설정 링크를 보내드릴게요</p>
+                    <h1 className="auth-headline">비밀번호를<br/>잊으셨습니까?</h1>
+                    <p className="auth-sub">가입한 이메일을 입력하시면<br/>재설정 링크를 보내드리겠습니다</p>
                     <div className="auth-field">
                         <label className="auth-label" htmlFor="forgot-email">이메일</label>
                         <input id="forgot-email"

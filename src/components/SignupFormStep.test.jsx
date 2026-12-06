@@ -24,7 +24,7 @@ describe('SignupFormStep', () => {
 
     await userEvent.type(screen.getByLabelText(/이메일\(아이디\)/), 'new@test.com');
     await userEvent.click(screen.getByRole('button', { name: '중복 확인' }));
-    await screen.findByText('✓ 사용 가능한 이메일이에요.');
+    await screen.findByText('✓ 사용 가능한 이메일입니다.');
     await userEvent.type(document.getElementById('signup-password'), 'Abcdef1!'); // '비밀번호 확인' 칸과 이름이 겹친다
     await userEvent.type(screen.getByLabelText(/비밀번호 확인/), 'Abcdef1!');
     await userEvent.type(screen.getByLabelText(/닉네임/), '개미투자');

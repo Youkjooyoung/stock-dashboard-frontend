@@ -75,7 +75,7 @@ export default function Header() {
   }, []);
 
   const handleLogout = async () => {
-    if (!window.confirm('로그아웃할까요?')) return;
+    if (!window.confirm('로그아웃하시겠습니까?')) return;
     await logout();
     navigate('/login');
   };
