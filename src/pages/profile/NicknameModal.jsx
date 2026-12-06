@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import api from '../../api/axiosInstance';
+import api, { serverMessage } from '../../api/axiosInstance';
 import styles from '../../styles/pages/ProfilePage.module.css';
 
 const NICK_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30일
@@ -56,7 +56,7 @@ export default function NicknameModal({ onClose, onChanged }) {
         setNickDupOk(false);
       }
     } catch (err) {
-      setNickModalMsg(err.response?.data?.message || '중복 확인 중 오류가 발생했어요.');
+      setNickModalMsg(serverMessage(err) || '중복 확인 중 오류가 발생했어요.');
       setNickModalMsgType('error');
     }
   };
@@ -70,7 +70,7 @@ export default function NicknameModal({ onClose, onChanged }) {
       localStorage.setItem('nicknameLastChanged', new Date().toISOString());
       onChanged(nickModalInput.trim());
     } catch (err) {
-      setNickModalMsg(err.response?.data?.message || '변경에 실패했어요.');
+      setNickModalMsg(serverMessage(err) || '변경에 실패했어요.');
       setNickModalMsgType('error');
     }
   };

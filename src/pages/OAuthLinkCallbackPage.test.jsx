@@ -13,6 +13,7 @@ vi.mock('../api/axiosInstance', () => ({
 		post: vi.fn(),
 		get: vi.fn(),
 	},
+	serverMessage: err => err?.response?.data?.message,
 }));
 
 describe('OAuthLinkCallbackPage (소셜 계정 연동 콜백)', () => {
@@ -47,7 +48,16 @@ describe('OAuthLinkCallbackPage (소셜 계정 연동 콜백)', () => {
 
 		render(<OAuthLinkCallbackPage />);
 
-		await waitFor(() => expect(navigate).toHaveBeenCalledWith('/profile?linkError=true'));
+		await waitFor(() => expect(navigate).toHaveBeenCalledWith('/profile?linkError=true', { state: { linkError: '소셜 계정 연동을 취소했어요.' } }));
 		expect(api.post).not.toHaveBeenCalled();
+	});
+
+	it('서버가 거절하면 그 이유를 화면 상태로 넘긴다(주소에는 싣지 않는다)', async () => {
+		window.history.replaceState(null, '', '/oauth/link?code=abc&state=xyz');
+		api.post.mockRejectedValue({ response: { status: 409, data: { message: '이미 다른 계정에 연동된 소셜 계정입니다.' } } });
+
+		render(<OAuthLinkCallbackPage />);
+
+		await waitFor(() => expect(navigate).toHaveBeenCalledWith('/profile?linkError=true', { state: { linkError: '이미 다른 계정에 연동된 소셜 계정입니다.' } }));
 	});
 });

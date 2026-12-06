@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import { renderMarkdown } from '../utils/markdownLite';
 import { openToClose } from '../utils/stockChange';
 import styles from '../styles/components/AiAnalysis.module.css';
@@ -85,7 +85,7 @@ export default function AiAnalysis({ type, stock, portfolio, priceMap }) {
       const res = await api.post('/ai/analyze', { prompt }, { timeout: 60000 });
       setAnalysis(res.data.analysis || '');
     } catch (e) {
-      const msg = e.response?.data?.message || e.response?.data?.error || 'AI 분석 요청에 실패했어요.';
+      const msg = serverMessage(e) || 'AI 분석 요청에 실패했어요.';
       setError(msg);
     } finally {
       setLoading(false);

@@ -7,11 +7,11 @@ import styles from '../../styles/pages/AdminPage.module.css';
 
 // 목표가 알림·AI 채팅 이력: 같은 모양(필터 + 검색 + 표)의 읽기 전용 목록.
 function useAdminList(url, map) {
-  const { data, isLoading, isError, refetch } = useAdminQuery(url);
+  const { data, isLoading, error, refetch } = useAdminQuery(url);
   // map 은 호출마다 새 함수라 deps 에 넣지 않는다(같은 url 이면 모양이 같다).
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const rows = useMemo(() => (data || []).map(map), [data]);
-  return { rows, loading: isLoading, error: isError, load: refetch };
+  return { rows, loading: isLoading, error, load: refetch };
 }
 
 function Head({ title, sub, onRefresh }) {

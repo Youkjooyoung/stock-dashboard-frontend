@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import PasswordInput from '../components/PasswordInput';
 
 import { validatePassword, PASSWORD_HINT } from '../utils/password';
@@ -38,7 +38,7 @@ export default function ResetPasswordPage() {
             setStatus('success');
             setTimeout(() => navigate('/login'), 3000);
         } catch (err) {
-            setError(err.response?.data?.message || '오류가 발생했어요.');
+            setError(serverMessage(err) || '오류가 발생했어요.');
             setStatus('idle');
         }
     };

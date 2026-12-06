@@ -1,13 +1,14 @@
 import { useState, useMemo } from 'react';
 import { useAlertsByTicker, useAddAlert, useDeleteAlert } from '../hooks/useQueries';
 import styles from '../styles/components/AlertSetter.module.css';
+import { serverMessage } from '../api/axiosInstance';
 
 export default function AlertSetter({ stock }) {
   const [targetPrice, setTargetPrice] = useState('');
   const [alertType, setAlertType]     = useState('ABOVE');
   const [msg, setMsg]                 = useState('');
 
-  const { data: alerts = [] }    = useAlertsByTicker(stock.srtnCd);
+  const { data: alerts = [], error: alertsError } = useAlertsByTicker(stock.srtnCd);
   const addAlert                 = useAddAlert();
   const deleteAlert              = useDeleteAlert();
 
@@ -45,7 +46,7 @@ export default function AlertSetter({ stock }) {
       setTargetPrice('');
       setTimeout(() => setMsg(''), 2000);
     } catch (err) {
-      setMsg(err.response?.data?.message || '알림 등록에 실패했어요.');
+      setMsg(serverMessage(err) || '알림 등록에 실패했어요.');
     }
   };
 
@@ -53,7 +54,7 @@ export default function AlertSetter({ stock }) {
     try {
       await deleteAlert.mutateAsync(alertId);
     } catch (err) {
-      setMsg(err.response?.data?.message || '알림 삭제에 실패했어요.');
+      setMsg(serverMessage(err) || '알림 삭제에 실패했어요.');
     }
   };
 
@@ -100,6 +101,7 @@ export default function AlertSetter({ stock }) {
       )}
 
       {msg && <div className={styles['alert-msg']}>{msg}</div>}
+      {alertsError && <div className={styles['alert-msg']} role="alert">{serverMessage(alertsError) || '설정한 알림을 불러오지 못했어요.'}</div>}
 
       {alerts.length > 0 && (
         <div className={styles['alert-list']}>

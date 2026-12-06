@@ -1,6 +1,7 @@
 import { Line } from 'react-chartjs-2';
 import type { ChartOptions } from 'chart.js';
 import CandlestickChart from './CandlestickChart';
+import { serverMessage } from '../api/axiosInstance';
 import { SkeletonChart } from './StockModalSkeleton';
 import { formatBasDt } from '../utils/marketStatus';
 import { chartAriaLabel } from '../utils/chartLabel';
@@ -42,16 +43,19 @@ interface Props {
   name: string;
   data: StockPrice[];
   loading: boolean;
+  error?: unknown;
   chartType: 'candle' | 'line';
   period: string;
 }
 
 // 종목 창 차트 탭의 그림. 기간·종류 선택 상태는 탭을 오가도 남게 StockModal 이 들고 있다.
-export default function StockPriceChart({ name, data, loading, chartType, period }: Props) {
+export default function StockPriceChart({ name, data, loading, error, chartType, period }: Props) {
   return (
     <>
       {loading ? (
         <SkeletonChart />
+      ) : error && data.length === 0 ? (
+        <div className={styles['modal-chart-loading']} role="alert">{serverMessage(error) || '시세를 불러오지 못했어요.'}</div>
       ) : data.length > 0 ? (
         chartType === 'candle' ? (
           <CandlestickChart data={data} period={period} height={420} />

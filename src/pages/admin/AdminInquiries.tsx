@@ -20,7 +20,7 @@ export default function AdminInquiries() {
   const [category, setCategory] = useState('ALL');
   // 필터가 쿼리 키에 들어가므로 필터를 바꾸면 알아서 다시 불러온다.
   const params = { status: status === 'ALL' ? undefined : status, category: category === 'ALL' ? undefined : category };
-  const { data: rows = [], isLoading, isError, refetch }: { data?: Inquiry[]; isLoading: boolean; isError: boolean; refetch: () => unknown } = useAdminQuery('/admin/inquiries', params);
+  const { data: rows = [], isLoading, error, refetch }: { data?: Inquiry[]; isLoading: boolean; error: unknown; refetch: () => unknown } = useAdminQuery('/admin/inquiries', params);
   const run = useAdminRun();
   // 저장 뒤 목록을 다시 받으면 상세도 새 값으로 보이게 ID 만 들고 있는다
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -90,7 +90,7 @@ export default function AdminInquiries() {
       </div>
 
       <section className={styles.tableCard}>
-        <TableState loading={isLoading} error={isError} onRetry={refetch} empty={rows.length === 0 && '해당하는 문의가 없습니다.'}>
+        <TableState loading={isLoading} error={error} onRetry={refetch} empty={rows.length === 0 && '해당하는 문의가 없습니다.'}>
           <div className={styles.tableScroll}>
             <table className={styles.table}>
               <thead>

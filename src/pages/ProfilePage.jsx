@@ -6,13 +6,14 @@ import { uploadProfileImage } from '../api/profileApi';
 import { formatShortDate } from '../utils/dateUtils';
 import NicknameModal from './profile/NicknameModal';
 import Modal from '../components/Modal';
-import { RouteLoading } from '../components/PageState';
+import PageState, { RouteLoading } from '../components/PageState';
 import AccountTab from './profile/AccountTab';
 import AiSettingsTab from './profile/AiSettingsTab';
 import InquiryTab from './profile/InquiryTab';
 import styles from '../styles/pages/ProfilePage.module.css';
 import section from '../styles/pages/SectionPage.module.css';
 import utils from '../styles/inline-utils.module.css';
+import { serverMessage } from '../api/axiosInstance';
 
 // 왼쪽 탭. 소셜 연동을 마치고 돌아오면(?linked / ?linkError) 결과가 보이게 소셜 탭을 연다.
 const SECTIONS = [
@@ -44,7 +45,7 @@ export default function ProfilePage() {
   }
 
   /* ── React Query 데이터 ── */
-  const { data: userInfo, isLoading: userLoading, refetch: refetchUserInfo }  = useUserInfo();
+  const { data: userInfo, isLoading: userLoading, error: userError, refetch: refetchUserInfo }  = useUserInfo();
   const { data: socialLinks = [] }  = useSocialLinks();
   const { data: watchlistIds = [] } = useWatchlist();
   const { data: portfolio = [] }    = usePortfolio();
@@ -111,7 +112,7 @@ export default function ProfilePage() {
         showToast('프로필 사진을 바꿨어요.', 'success');
     } catch (err) {
         setAvatarUploading(false);
-        showToast(err.response?.data?.message || '이미지 업로드에 실패했어요.', 'error');
+        showToast(serverMessage(err) || '이미지 업로드에 실패했어요.', 'error');
     }
   };
   const handleAvatarCancel = () => {
@@ -128,6 +129,7 @@ export default function ProfilePage() {
 
   // 불러오기 전에는 '0개'·임시 이메일이 잠깐 보이지 않게 한다.
   if (userLoading) return <RouteLoading label="계정 정보를 불러오는 중이에요." />;
+  if (userError && !userInfo) return <PageState tone="error" title="계정 정보를 불러오지 못했어요" error={userError} actionLabel="다시 시도" onAction={() => refetchUserInfo()} />;
 
   return (
     <div>

@@ -1,12 +1,14 @@
 import { useStockPrices } from '../../hooks/useQueries';
+import { serverMessage } from '../../api/axiosInstance';
 import { useAdminQuery } from './adminQueries';
 import { formatBasDt, latestBasDt } from '../../utils/marketStatus';
 import styles from '../../styles/pages/AdminPage.module.css';
 
 export default function AdminStats({ onGo }) {
-  const { data: stats = null, refetch: refetchStats } = useAdminQuery('/admin/stats');
-  const { data: top = [], refetch: refetchTop } = useAdminQuery('/admin/watchlist/top');
-  const { data: bulk = null, refetch: refetchBulk } = useAdminQuery('/stock/collect/history/status');
+  const { data: stats = null, error: statsError, refetch: refetchStats } = useAdminQuery('/admin/stats');
+  const { data: top = [], error: topError, refetch: refetchTop } = useAdminQuery('/admin/watchlist/top');
+  const { data: bulk = null, error: bulkError, refetch: refetchBulk } = useAdminQuery('/stock/collect/history/status');
+  const loadError = statsError || topError || bulkError;
   const { data: prices = [] } = useStockPrices();
   const load = () => { refetchStats(); refetchTop(); refetchBulk(); };
 
@@ -33,6 +35,7 @@ export default function AdminStats({ onGo }) {
         </div>
         <button type="button" className={styles.btn} onClick={load}>새로고침</button>
       </div>
+      {loadError && <p className={styles.empty} role="alert">{serverMessage(loadError) || '통계 일부를 불러오지 못했습니다.'}</p>}
 
       <section className={styles.kpiGrid} aria-label="회원 지표">
         {kpis.map(k => (

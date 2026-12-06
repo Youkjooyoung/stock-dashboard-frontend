@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import useDialog from '../hooks/useDialog';
 import styles from '../styles/components/IdentityVerifyModal.module.css';
 
@@ -38,7 +38,7 @@ export default function IdentityVerifyModal({ onVerified, onClose, title, descri
         }, async (rsp) => {
             if (!rsp.success) {
                 setLoading(false);
-                setError('본인인증이 취소되었거나 실패했어요.');
+                setError(rsp.error_msg || '본인인증이 취소되었거나 실패했어요.');
                 return;
             }
 
@@ -50,7 +50,7 @@ export default function IdentityVerifyModal({ onVerified, onClose, title, descri
                 onVerified(data.verifyToken);
             } catch (err) {
                 setLoading(false);
-                setError(err.response?.data?.message || '본인인증 확인에 실패했어요.');
+                setError(serverMessage(err) || '본인인증 확인에 실패했어요.');
             }
         });
     };

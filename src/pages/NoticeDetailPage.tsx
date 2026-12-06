@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { serverMessage } from '../api/axiosInstance';
 import { useNotices } from '../hooks/useQueries';
 import { useToast } from '../hooks/useToast';
 import ContentBody from '../components/ContentBody';
@@ -19,7 +20,7 @@ const ShareIcon = () => (
 export default function NoticeDetailPage() {
   const { noticeId } = useParams();
   const { showToast } = useToast();
-  const { data: notices = [], isLoading, isError, refetch }: { data?: Notice[]; isLoading: boolean; isError: boolean; refetch: () => unknown } = useNotices();
+  const { data: notices = [], isLoading, isError, error, refetch }: { data?: Notice[]; isLoading: boolean; isError: boolean; error: unknown; refetch: () => unknown } = useNotices();
   const notice = notices.find(n => String(n.noticeId) === noticeId);
 
   const share = async () => {
@@ -37,7 +38,7 @@ export default function NoticeDetailPage() {
       <h1 className={section.title}>공지사항</h1>
       <div className={`${section.card} ${styles.card}`}>
         {isLoading && <p className={styles.state}>불러오는 중이에요…</p>}
-        {isError && <p className={styles.state}>공지사항을 불러오지 못했어요.</p>}
+        {isError && <p className={styles.state} role="alert">{serverMessage(error) || '공지사항을 불러오지 못했어요.'}</p>}
         {!isLoading && !isError && !notice && <p className={styles.state}>공지를 찾을 수 없어요. 삭제됐거나 주소가 바뀌었을 수 있어요.</p>}
         {notice && (
           <article className={styles.article}>

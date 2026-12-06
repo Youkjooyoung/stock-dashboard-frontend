@@ -1,14 +1,17 @@
+import { serverMessage } from '../../api/axiosInstance';
 import { useDeleteAlert } from '../../hooks/useQueries';
+import { useToast } from '../../hooks/useToast';
 import styles from '../../styles/pages/ProfilePage.module.css';
 
 export default function AlertsTab({ alerts }) {
   const deleteAlertMutation = useDeleteAlert();
+  const { showToast } = useToast();
 
   const handleDeleteAlert = async (alertId) => {
     try {
       await deleteAlertMutation.mutateAsync(alertId);
-    } catch {
-      /* ignore */
+    } catch (err) {
+      showToast(serverMessage(err) || '알림을 삭제하지 못했어요.', 'error');
     }
   };
 

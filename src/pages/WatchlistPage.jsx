@@ -11,13 +11,13 @@ import styles from '../styles/pages/SectionPage.module.css';
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
 export default function WatchlistPage() {
-  const { data: watchlist = [], isLoading, isError, refetch } = useWatchlistDetail();
+  const { data: watchlist = [], isLoading, isError, error, refetch } = useWatchlistDetail();
   const { data: alerts = [] } = useAlerts();
   const [selected, setSelected] = useState(null);
 
   if (isLoading) return <RouteLoading label="관심종목을 불러오는 중이에요." />;
   if (isError) {
-    return <PageState tone="error" title="관심종목을 불러오지 못했어요" actionLabel="다시 시도" onAction={() => refetch()} />;
+    return <PageState tone="error" title="관심종목을 불러오지 못했어요" error={error} actionLabel="다시 시도" onAction={() => refetch()} />;
   }
 
   return (

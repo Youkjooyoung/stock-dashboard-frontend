@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import api from '../../api/axiosInstance';
+import api, { serverMessage } from '../../api/axiosInstance';
 import { useToast } from '../../hooks/useToast';
 
 // 관리자 화면의 서버 데이터는 모두 ['admin', 경로, 파라미터] 아래에 둔다.
@@ -30,7 +30,7 @@ export function useAdminRun(extraKey) {
       return true;
     } catch (err) {
       // 자기 자신·마지막 관리자 권한 변경 같은 것은 서버가 이유와 함께 거부한다.
-      showToast(err.response?.data?.message || failMessage, 'error');
+      showToast(serverMessage(err) || failMessage, 'error');
       return false;
     }
   };

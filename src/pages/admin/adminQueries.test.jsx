@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const showToast = vi.fn();
 vi.mock('../../hooks/useToast', () => ({ useToast: () => ({ showToast }) }));
-vi.mock('../../api/axiosInstance', () => ({ default: { get: vi.fn() } }));
+vi.mock('../../api/axiosInstance', () => ({ default: { get: vi.fn() }, serverMessage: err => err?.response?.data?.message }));
 
 import { useAdminRun, adminKey } from './adminQueries';
 

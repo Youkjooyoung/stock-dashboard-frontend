@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import shared from '../styles/pages/AuthShared.module.css';
 import styles from '../styles/components/EmailVerifyStep.toss.module.css';
 
@@ -16,7 +16,7 @@ export default function EmailVerifyStep({ email }) {
             setResendStatus('sent');
             setTimeout(() => setResendStatus(null), 60000); // 60초 뒤 다시 보낼 수 있다(로그인 화면과 같은 간격)
         } catch (err) {
-            setErrorMsg(err.response?.data?.message || '재발송에 실패했어요. 잠시 후 다시 시도해 주세요.'); // 시간당 횟수 제한 안내 등
+            setErrorMsg(serverMessage(err) || '재발송에 실패했어요. 잠시 후 다시 시도해 주세요.'); // 시간당 횟수 제한 안내 등
             setResendStatus('error');
         }
     };

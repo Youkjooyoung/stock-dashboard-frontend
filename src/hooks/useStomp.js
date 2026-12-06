@@ -15,17 +15,19 @@ export function authConnectHeaders(baseHeaders = EMPTY_HEADERS) {
   return token ? { ...baseHeaders, Authorization: `Bearer ${token}` } : { ...baseHeaders };
 }
 
-export default function useStomp(topic, { connectHeaders = EMPTY_HEADERS, onMessage, onConnect, onDisconnect, reconnectDelay = 5000, sockjsOptions } = {}) {
+export default function useStomp(topic, { connectHeaders = EMPTY_HEADERS, onMessage, onConnect, onDisconnect, onError, reconnectDelay = 5000, sockjsOptions } = {}) {
   const clientRef = useRef(null);
   const onMessageRef = useRef(onMessage);
   const onConnectRef = useRef(onConnect);
   const onDisconnectRef = useRef(onDisconnect);
+  const onErrorRef = useRef(onError);
 
   useEffect(() => {
     onMessageRef.current = onMessage;
     onConnectRef.current = onConnect;
     onDisconnectRef.current = onDisconnect;
-  }, [onMessage, onConnect, onDisconnect]);
+    onErrorRef.current = onError;
+  }, [onMessage, onConnect, onDisconnect, onError]);
 
   useEffect(() => {
     if (!topic || !onMessage) return;
@@ -38,11 +40,13 @@ export default function useStomp(topic, { connectHeaders = EMPTY_HEADERS, onMess
         client.connectHeaders = authConnectHeaders(connectHeaders);
       },
       onConnect: () => {
-        onConnectRef.current?.();
+        onConnectRef.current?.(client); // 개인 큐를 더 구독할 수 있게 client 를 넘긴다
         client.subscribe(topic, msg => onMessageRef.current?.(msg));
       },
       onDisconnect: (...args) => onDisconnectRef.current?.(...args),
       onWebSocketClose: (...args) => onDisconnectRef.current?.(...args),
+      // 서버가 거절하면(로그인 만료, 구독할 수 없는 채널 등) ERROR 프레임의 message 헤더에 이유를 담아 보낸다.
+      onStompError: frame => onErrorRef.current?.(frame.headers?.message || ''),
     });
     client.activate();
     clientRef.current = client;

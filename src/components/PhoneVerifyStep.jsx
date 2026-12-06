@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import { useToast } from '../hooks/useToast';
 import { loadPortOne, requestCertification } from '../utils/portone';
 import shared from '../styles/pages/AuthShared.module.css';
@@ -35,7 +35,7 @@ export default function PhoneVerifyStep({ onCertified, onExistingFound }) {
             }
             onCertified({ name: data.name, phone: data.phone, impUid });
         } catch (err) {
-            showToast(err.response?.data?.message || '본인인증 정보 확인에 실패했어요.', 'error');
+            showToast(serverMessage(err) || '본인인증 정보 확인에 실패했어요.', 'error');
         }
     };
 
