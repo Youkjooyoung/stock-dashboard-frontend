@@ -51,7 +51,7 @@ export default function AdminUsers({ initialFilter = 'ALL' }) {
   const toggleRole = u => {
     const next = u.role === 'ADMIN' ? '일반' : '관리자';
     return window.confirm(`이 회원의 권한을 ${next}(으)로 바꿀까요?`)
-      && run(() => api.post(`/admin/users/${u.userId}/role`), '권한을 바꿨습니다.');
+      && run(() => api.post(`/admin/users/${u.userId}/role`, { role: u.role === 'ADMIN' ? 'USER' : 'ADMIN' }), '권한을 바꿨습니다.');
   };
 
   return (
