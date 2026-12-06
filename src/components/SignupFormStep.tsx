@@ -46,7 +46,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
             emailRef.current = value;
             setEmailChecked(false);
             setEmailExists(false);
-            if (value && !validateEmail(value)) next.email = '올바른 이메일 형식이 아니에요.';
+            if (value && !validateEmail(value)) next.email = '올바른 이메일 형식이 아닙니다.';
             else delete next.email;
         }
 
@@ -54,13 +54,13 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
             const err = validatePassword(value);
             if (err) next.password = err; else delete next.password;
             if (touched.passwordConfirm && form.passwordConfirm) {
-                if (val !== form.passwordConfirm) next.passwordConfirm = '비밀번호가 일치하지 않아요.';
+                if (val !== form.passwordConfirm) next.passwordConfirm = '비밀번호가 일치하지 않습니다.';
                 else delete next.passwordConfirm;
             }
         }
 
         if (name === 'passwordConfirm') {
-            if (val && val !== form.password) next.passwordConfirm = '비밀번호가 일치하지 않아요.';
+            if (val && val !== form.password) next.passwordConfirm = '비밀번호가 일치하지 않습니다.';
             else delete next.passwordConfirm;
         }
 
@@ -71,7 +71,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
 
         if (name === 'agreedTerms') {
             if (val) delete next.agreedTerms;
-            else next.agreedTerms = '이용약관에 동의해 주세요.';
+            else next.agreedTerms = '이용약관에 동의해 주십시오.';
         }
 
         setErrors(next);
@@ -79,7 +79,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
 
     const checkEmail = async () => {
         if (!validateEmail(form.email)) {
-            setErrors(prev => ({ ...prev, email: '올바른 이메일 형식이 아니에요.' }));
+            setErrors(prev => ({ ...prev, email: '올바른 이메일 형식이 아닙니다.' }));
             return;
         }
         const email = form.email;
@@ -88,11 +88,11 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
             if (emailRef.current !== email) return; // 응답 전에 이메일을 고쳤으면 이 결과는 버린다
             setEmailChecked(true);
             setEmailExists(data.exists);
-            if (data.exists) setErrors(prev => ({ ...prev, email: '이미 사용 중인 이메일이에요.' }));
+            if (data.exists) setErrors(prev => ({ ...prev, email: '이미 사용 중인 이메일입니다.' }));
             else setErrors(prev => { const e = { ...prev }; delete e.email; return e; });
         } catch (err) {
             if (emailRef.current !== email) return;
-            setErrors(prev => ({ ...prev, email: serverMessage(err) || '중복 확인 중 오류가 발생했어요.' }));
+            setErrors(prev => ({ ...prev, email: serverMessage(err) || '중복 확인 중 오류가 발생했습니다.' }));
         }
     };
 
@@ -101,18 +101,18 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
         setTouched({ email: true, password: true, passwordConfirm: true, nickname: true, agreedTerms: true });
 
         const errs: Record<string, string> = {};
-        if (!validateEmail(form.email))  errs.email = '올바른 이메일 형식이 아니에요.';
-        else if (!emailChecked)          errs.email = '이메일 중복 확인을 해 주세요.';
-        else if (emailExists)            errs.email = '이미 사용 중인 이메일이에요.';
+        if (!validateEmail(form.email))  errs.email = '올바른 이메일 형식이 아닙니다.';
+        else if (!emailChecked)          errs.email = '이메일 중복 확인을 해 주십시오.';
+        else if (emailExists)            errs.email = '이미 사용 중인 이메일입니다.';
 
         const pwErr = validatePassword(form.password);
         if (pwErr) errs.password = pwErr;
-        if (form.password !== form.passwordConfirm) errs.passwordConfirm = '비밀번호가 일치하지 않아요.';
+        if (form.password !== form.passwordConfirm) errs.passwordConfirm = '비밀번호가 일치하지 않습니다.';
 
         const nickErr = validateNickname(form.nickname);
         if (nickErr) errs.nickname = nickErr;
 
-        if (!form.agreedTerms) errs.agreedTerms = '이용약관에 동의해 주세요.';
+        if (!form.agreedTerms) errs.agreedTerms = '이용약관에 동의해 주십시오.';
 
         setErrors(errs);
         if (Object.keys(errs).length > 0) return;
@@ -139,7 +139,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
             });
             onComplete(form.email);
         } catch (err) {
-            showToast(serverMessage(err) || '회원가입 중 오류가 발생했어요.', 'error');
+            showToast(serverMessage(err) || '회원가입 중 오류가 발생했습니다.', 'error');
         } finally {
             setLoading(false);
         }
@@ -156,7 +156,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
             });
             setRecoverMsg(data.message);
         } catch (err) {
-            setRecoverMsg(serverMessage(err) || '계정 복구에 실패했어요.');
+            setRecoverMsg(serverMessage(err) || '계정 복구에 실패했습니다.');
         } finally {
             setRecoverLoading(false);
         }
@@ -179,8 +179,8 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
             )}
 
             <form className="auth-body" onSubmit={handleSubmit} noValidate>
-                <h1 className="auth-headline">정보를<br/>입력해 주세요</h1>
-                <p className="auth-sub">계정을 만들고 주식 정보 보기를 시작하세요</p>
+                <h1 className="auth-headline">정보를<br/>입력해 주십시오</h1>
+                <p className="auth-sub">계정을 만들고 주식 정보 보기를 시작하십시오</p>
 
                 <div className="auth-field">
                     <label className="auth-label" htmlFor="signup-name">이름</label>
@@ -209,7 +209,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
                         </button>
                     </div>
                     {emailChecked && !emailExists && !errors.email &&
-                        <span className={styles['msg-ok']}>✓ 사용 가능한 이메일이에요.</span>}
+                        <span className={styles['msg-ok']}>✓ 사용 가능한 이메일입니다.</span>}
                     {errors.email && <p className="auth-error-msg" role="alert">{errors.email}</p>}
                 </div>
 
@@ -220,7 +220,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
                     <PasswordInput
                         id="signup-password"
                         name="password"
-                        placeholder="비밀번호를 입력하세요"
+                        placeholder="비밀번호를 입력하십시오"
                         value={form.password}
                         onChange={change}
                         autoComplete="new-password"
@@ -241,7 +241,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
                     <PasswordInput
                         id="signup-password-confirm"
                         name="passwordConfirm"
-                        placeholder="비밀번호를 다시 입력하세요"
+                        placeholder="비밀번호를 다시 입력하십시오"
                         value={form.passwordConfirm}
                         onChange={change}
                         autoComplete="new-password"
@@ -249,8 +249,8 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
                     />
                     {form.passwordConfirm && (
                         pwMatch
-                            ? <span className={styles['msg-ok']}>✓ 비밀번호가 일치해요.</span>
-                            : <p className="auth-error-msg" role="alert">비밀번호가 일치하지 않아요.</p>
+                            ? <span className={styles['msg-ok']}>✓ 비밀번호가 일치합니다.</span>
+                            : <p className="auth-error-msg" role="alert">비밀번호가 일치하지 않습니다.</p>
                     )}
                 </div>
 
@@ -262,7 +262,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
                         className={`auth-input ${errors.nickname ? 'error' : ''}`} aria-invalid={!!errors.nickname}
                         name="nickname"
                         autoComplete="nickname"
-                        placeholder="닉네임을 입력하세요"
+                        placeholder="닉네임을 입력하십시오"
                         maxLength={8}
                         value={form.nickname}
                         onChange={change}
@@ -270,7 +270,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
                     <p className={styles.hint}>{NICKNAME_HINT}</p>
                     {errors.nickname && <p className="auth-error-msg" role="alert">{errors.nickname}</p>}
                     {touched.nickname && !errors.nickname && form.nickname &&
-                        <span className={styles['msg-ok']}>✓ 쓸 수 있는 형식이에요. 중복 여부는 가입할 때 확인해요.</span>}
+                        <span className={styles['msg-ok']}>✓ 쓸 수 있는 형식입니다. 중복 여부는 가입할 때 확인합니다.</span>}
                 </div>
 
                 <div className={styles['terms-row']}>
@@ -283,7 +283,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
                         />
                         <span>
                             <a href="/terms" target="_blank" rel="noreferrer" className={styles['terms-link']}>이용약관</a>{' '}및{' '}
-                            <a href="/privacy" target="_blank" rel="noreferrer" className={styles['terms-link']}>개인정보처리방침</a>에 동의해요{' '}
+                            <a href="/privacy" target="_blank" rel="noreferrer" className={styles['terms-link']}>개인정보처리방침</a>에 동의합니다{' '}
                             <span className={styles.required}>(필수)</span>
                         </span>
                     </label>

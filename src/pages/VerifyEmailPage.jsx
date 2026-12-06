@@ -19,7 +19,7 @@ export default function VerifyEmailPage() {
       setResendStatus('sent');
       setTimeout(() => setResendStatus(null), 60000); // 60초 뒤 다시 보낼 수 있다(로그인 화면과 같은 간격)
     } catch (err) {
-      setErrorMsg(serverMessage(err) || '이메일을 확인하거나 잠시 후 다시 시도해 주세요.');
+      setErrorMsg(serverMessage(err) || '이메일을 확인하거나 잠시 후 다시 시도해 주십시오.');
       setResendStatus('error');
     }
   };
@@ -49,7 +49,7 @@ export default function VerifyEmailPage() {
           <div className="auth-hero">
             <div className="auth-hero-emoji">⏳</div>
             <h2 className="auth-hero-title">인증 처리 중...</h2>
-            <p className="auth-hero-sub">잠시만 기다려 주세요.</p>
+            <p className="auth-hero-sub">잠시만 기다려 주십시오.</p>
           </div>
         </div>
       </div>
@@ -62,8 +62,8 @@ export default function VerifyEmailPage() {
         <div className="auth-card">
           <div className="auth-hero">
             <div className="auth-hero-emoji success">✅</div>
-            <h2 className="auth-hero-title">이메일 인증이<br/>완료됐어요</h2>
-            <p className="auth-hero-sub">잠시 후 로그인 페이지로 이동해요.</p>
+            <h2 className="auth-hero-title">이메일 인증이<br/>완료되었습니다</h2>
+            <p className="auth-hero-sub">잠시 후 로그인 페이지로 이동합니다.</p>
           </div>
           <div className="auth-cta-bar">
             <button type="button" className="auth-btn" onClick={() => navigate('/login')}>
@@ -80,10 +80,10 @@ export default function VerifyEmailPage() {
       <div className="auth-card">
         <div className="auth-hero">
           <div className="auth-hero-emoji">❌</div>
-          <h2 className="auth-hero-title">인증에 실패했어요</h2>
+          <h2 className="auth-hero-title">인증에 실패했습니다</h2>
           <p className="auth-hero-sub">
-            {errorMsg && resendStatus !== 'error' ? errorMsg : '인증 링크가 만료됐거나 유효하지 않아요.'}<br/>
-            이메일을 입력하고 인증 메일을 다시 받아 보세요.
+            {errorMsg && resendStatus !== 'error' ? errorMsg : '인증 링크가 만료됐거나 유효하지 않습니다.'}<br/>
+            이메일을 입력하고 인증 메일을 다시 받아 보십시오.
           </p>
         </div>
         <div className="auth-body">
@@ -99,7 +99,7 @@ export default function VerifyEmailPage() {
             />
           </div>
           {resendStatus === 'sent' && (
-            <p className="auth-help-msg auth-success-msg" role="status">인증 메일을 다시 보냈어요. 받은 편지함을 확인해 주세요. 60초 뒤 다시 보낼 수 있어요.</p>
+            <p className="auth-help-msg auth-success-msg" role="status">인증 메일을 다시 보냈습니다. 받은 편지함을 확인해 주십시오. 60초 뒤 다시 보낼 수 있습니다.</p>
           )}
           {resendStatus === 'error' && (
             <p className="auth-error-msg" role="alert">{errorMsg}</p>

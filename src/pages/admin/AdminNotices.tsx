@@ -58,7 +58,7 @@ export default function AdminNotices() {
   };
 
   const remove = async (n: Notice) => {
-    if (!window.confirm(`"${n.title}" 공지를 삭제할까요?`)) return;
+    if (!window.confirm(`"${n.title}" 공지를 삭제하시겠습니까?`)) return;
     const ok = await run(() => api.delete(`/admin/notices/${n.noticeId}`), '공지사항을 삭제했습니다.', '삭제하지 못했습니다.');
     if (ok && form.noticeId === n.noticeId) reset();
     if (ok && viewId === n.noticeId) setViewId(null);

@@ -24,7 +24,7 @@ for (const theme of ['light', 'dark']) test(`1:1 문의(${theme}): 본문 중간
   await expect(page.getByRole('tab', { name: '문의하기' })).toHaveAttribute('aria-selected', 'true'); // 문의가 없으면 작성부터
 
   await page.getByLabel('문의 종류').selectOption('BUG');
-  await page.getByLabel('제목').fill('차트가 안 보여요');
+  await page.getByLabel('제목').fill('차트가 안 보입니다');
   const content = page.getByLabel('내용');
   await content.fill('앞 문장');
   await page.getByLabel(/이미지 첨부/).setInputFiles([png('a.png'), png('b.png')]);
@@ -95,7 +95,7 @@ test('관리자 1:1 문의: 행을 누르면 상세, 답변 수정에서 뺀 이
   const { calls } = await mockApi(page, {
     role: 'ADMIN',
     inquiries: [{
-      inquiryId: 5, category: 'AI', title: '분석 결과 문의', content: 'AI 답이 이상해요', status: 'ANSWERED', userEmail: 'user@test.com',
+      inquiryId: 5, category: 'AI', title: '분석 결과 문의', content: 'AI 답이 이상합니다', status: 'ANSWERED', userEmail: 'user@test.com',
       answer: '확인했습니다', answeredAt: '2026-12-05T09:00:00', createdAt: '2026-12-04T09:00:00',
       images: [image(1)], answerImages: [image(11), image(12)],
     }],
@@ -112,7 +112,7 @@ test('관리자 1:1 문의: 행을 누르면 상세, 답변 수정에서 뺀 이
 
   await page.getByRole('row', { name: /분석 결과 문의/ }).getByRole('cell', { name: 'AI 분석' }).click();
   const panel = page.getByRole('region', { name: '문의 상세: 분석 결과 문의' });
-  await expect(panel).toContainText('AI 답이 이상해요');
+  await expect(panel).toContainText('AI 답이 이상합니다');
   await expect(panel).toContainText('확인했습니다');
   await expect(panel.getByRole('img', { name: '첨부 이미지 2' })).toBeVisible();
   await expect(page.getByRole('button', { name: '분석 결과 문의' })).toHaveAttribute('aria-expanded', 'true');
@@ -148,11 +148,11 @@ for (const theme of ['light', 'dark']) test(`관리자 공지(${theme}): 목록 
   await page.getByRole('tab', { name: '새 공지' }).click();
   await page.getByLabel('제목').fill('점검 안내');
   const content = page.getByLabel('내용');
-  await content.fill('오늘 점검해요.');
+  await content.fill('오늘 점검합니다.');
   await page.getByLabel(/이미지 첨부/).setInputFiles([png('a.png')]);
   await content.press('Home');
   await page.getByRole('button', { name: '이미지 1 본문에 넣기' }).click(); // 커서 자리(맨 앞)에 한 번 더
-  await expect(content).toHaveValue('[이미지1]오늘 점검해요.[이미지1]');
+  await expect(content).toHaveValue('[이미지1]오늘 점검합니다.[이미지1]');
   const preview = page.getByRole('group', { name: '본문 미리보기' });
   await expect(preview.getByRole('img', { name: '첨부 이미지 1' })).toHaveCount(2);
   await expectNoViolations(page);
@@ -160,7 +160,7 @@ for (const theme of ['light', 'dark']) test(`관리자 공지(${theme}): 목록 
   await page.getByRole('button', { name: '공지 올리기' }).click();
   const isSent = c => c.method === 'POST' && c.path === '/admin/notices';
   await expect.poll(() => calls.some(isSent)).toBe(true);
-  expect(calls.find(isSent).body).toContain('name="content"\r\n\r\n[이미지1]오늘 점검해요.[이미지1]');
+  expect(calls.find(isSent).body).toContain('name="content"\r\n\r\n[이미지1]오늘 점검합니다.[이미지1]');
   await expect(page.getByRole('tab', { name: '공지 목록 (2)' })).toHaveAttribute('aria-selected', 'true');
 
   // 수정은 작성 탭에서 기존 이미지와 함께 연다

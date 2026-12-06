@@ -15,9 +15,9 @@ export default function WatchlistPage() {
   const { data: alerts = [] } = useAlerts();
   const [selected, setSelected] = useState(null);
 
-  if (isLoading) return <RouteLoading label="관심종목을 불러오는 중이에요." />;
+  if (isLoading) return <RouteLoading label="관심종목을 불러오는 중입니다." />;
   if (isError) {
-    return <PageState tone="error" title="관심종목을 불러오지 못했어요" error={error} actionLabel="다시 시도" onAction={() => refetch()} />;
+    return <PageState tone="error" title="관심종목을 불러오지 못했습니다" error={error} actionLabel="다시 시도" onAction={() => refetch()} />;
   }
 
   return (

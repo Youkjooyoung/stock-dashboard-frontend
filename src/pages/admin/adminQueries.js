@@ -21,7 +21,7 @@ export function useAdminQuery(path, params, options) {
 export function useAdminRun(extraKey) {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
-  return async (request, okMessage, failMessage = '처리하지 못했어요.') => {
+  return async (request, okMessage, failMessage = '처리하지 못했습니다.') => {
     try {
       await request();
       if (okMessage) showToast(okMessage, 'success');

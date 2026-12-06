@@ -8,7 +8,7 @@ function buildStockPrompt(stock) {
   // 서버 시세에는 전일 대비·시가총액이 없다. 있는 값(시가·고가·저가·종가)만 보낸다.
   const { diff, rate } = openToClose(stock);
   const sign = diff > 0 ? '+' : '';
-  return `다음 종목을 분석해 주세요.
+  return `다음 종목을 분석해 주십시오.
 
 종목명: ${stock.itmsNm}
 종목코드: ${stock.srtnCd}
@@ -17,7 +17,7 @@ function buildStockPrompt(stock) {
 시가 대비: ${sign}${diff.toLocaleString()}원 (${sign}${rate.toFixed(2)}%)
 거래량: ${(stock.trqu || 0).toLocaleString()}주
 
-아래 항목을 중심으로 한국어로 답변해 주세요.
+아래 항목을 중심으로 한국어로 답변해 주십시오.
 1. 가격 흐름과 주요 포인트
 2. 거래량 관점
 3. 단기 리스크
@@ -42,7 +42,7 @@ function buildPortfolioPrompt(portfolio, priceMap) {
   const totalPnl = totalCur - totalBuy;
   const totalRate = totalBuy > 0 ? ((totalCur - totalBuy) / totalBuy) * 100 : 0;
 
-  return `다음 포트폴리오를 분석해 주세요.
+  return `다음 포트폴리오를 분석해 주십시오.
 
 보유 종목 ${portfolio.length}개:
 ${items.join('\n')}
@@ -52,7 +52,7 @@ ${items.join('\n')}
 - 총 평가금액: ${Math.round(totalCur).toLocaleString()}원
 - 총 손익: ${totalPnl >= 0 ? '+' : ''}${Math.round(totalPnl).toLocaleString()}원 (${totalRate >= 0 ? '+' : ''}${totalRate.toFixed(2)}%)
 
-아래 항목을 중심으로 한국어로 답변해 주세요.
+아래 항목을 중심으로 한국어로 답변해 주십시오.
 1. 전체 포트폴리오 상태
 2. 수익/손실 종목의 특징
 3. 집중도와 리스크
@@ -73,7 +73,7 @@ export default function AiAnalysis({ type, stock, portfolio, priceMap }) {
   const handleAnalyze = async () => {
     const prompt = buildPrompt();
     if (!prompt) {
-      setError('분석할 데이터가 없어요.');
+      setError('분석할 데이터가 없습니다.');
       return;
     }
 
@@ -85,7 +85,7 @@ export default function AiAnalysis({ type, stock, portfolio, priceMap }) {
       const res = await api.post('/ai/analyze', { prompt }, { timeout: 60000 });
       setAnalysis(res.data.analysis || '');
     } catch (e) {
-      const msg = serverMessage(e) || 'AI 분석 요청에 실패했어요.';
+      const msg = serverMessage(e) || 'AI 분석 요청에 실패했습니다.';
       setError(msg);
     } finally {
       setLoading(false);
@@ -111,7 +111,7 @@ export default function AiAnalysis({ type, stock, portfolio, priceMap }) {
           <span className={styles['ai-dot']} />
           <span className={styles['ai-dot']} />
           <span className={styles['ai-dot']} />
-          <span className={styles['ai-loading-text']}>AI가 데이터를 분석하고 있어요.</span>
+          <span className={styles['ai-loading-text']}>AI가 데이터를 분석하고 있습니다.</span>
         </div>
       )}
 
@@ -125,7 +125,7 @@ export default function AiAnalysis({ type, stock, portfolio, priceMap }) {
 
       {!loading && !analysis && !error && (
         <div className={styles['ai-placeholder']}>
-          선택한 데이터를 기반으로 AI 분석을 요청할 수 있어요.
+          선택한 데이터를 기반으로 AI 분석을 요청할 수 있습니다.
         </div>
       )}
     </div>

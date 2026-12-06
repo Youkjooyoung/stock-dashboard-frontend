@@ -38,7 +38,7 @@ export function buildChatPrompt(question: string, matches: { stock: StockPrice; 
   return `[이 사이트의 시세 데이터 · 공공데이터포털 일별 종가, 실시간 아님]
 ${blocks.join('\n\n')}
 
-위 데이터를 우선 근거로 답하고, 데이터에 없는 내용은 일반 지식이라고 밝혀 주세요.
+위 데이터를 우선 근거로 답하고, 데이터에 없는 내용은 일반 지식이라고 밝혀 주십시오.
 
 질문: ${question}`;
 }

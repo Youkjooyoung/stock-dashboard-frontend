@@ -29,7 +29,7 @@ export default function ResetPasswordPage() {
         e.preventDefault();
         const err = validatePassword(password);
         if (err) { setPwError(err); return; }
-        if (password !== passwordConfirm) { setPwError('비밀번호가 일치하지 않아요.'); return; }
+        if (password !== passwordConfirm) { setPwError('비밀번호가 일치하지 않습니다.'); return; }
         setPwError('');
         setError('');
         setStatus('loading');
@@ -38,7 +38,7 @@ export default function ResetPasswordPage() {
             setStatus('success');
             setTimeout(() => navigate('/login'), 3000);
         } catch (err) {
-            setError(serverMessage(err) || '오류가 발생했어요.');
+            setError(serverMessage(err) || '오류가 발생했습니다.');
             setStatus('idle');
         }
     };
@@ -49,10 +49,10 @@ export default function ResetPasswordPage() {
                 <div className="auth-card">
                     <div className="auth-hero">
                         <div className="auth-hero-emoji">❌</div>
-                        <h2 className="auth-hero-title">유효하지 않은 링크예요</h2>
+                        <h2 className="auth-hero-title">유효하지 않은 링크입니다</h2>
                         <p className="auth-hero-sub">
-                            링크가 만료됐거나 올바르지 않아요.<br/>
-                            비밀번호 찾기를 다시 시도해 주세요.
+                            링크가 만료됐거나 올바르지 않습니다.<br/>
+                            비밀번호 찾기를 다시 시도해 주십시오.
                         </p>
                     </div>
                     <div className="auth-cta-bar">
@@ -71,8 +71,8 @@ export default function ResetPasswordPage() {
                 <div className="auth-card">
                     <div className="auth-hero">
                         <div className="auth-hero-emoji success">✅</div>
-                        <h2 className="auth-hero-title">비밀번호가 변경됐어요</h2>
-                        <p className="auth-hero-sub">잠시 후 로그인 페이지로 이동해요.</p>
+                        <h2 className="auth-hero-title">비밀번호가 변경되었습니다</h2>
+                        <p className="auth-hero-sub">잠시 후 로그인 페이지로 이동합니다.</p>
                     </div>
                     <div className="auth-cta-bar">
                         <button type="button" className="auth-btn" onClick={() => navigate('/login')}>
@@ -90,8 +90,8 @@ export default function ResetPasswordPage() {
         <div className="auth-page">
             <div className="auth-card">
                 <form className="auth-body" onSubmit={handleSubmit} noValidate>
-                    <h1 className="auth-headline">새 비밀번호를<br/>설정해 주세요</h1>
-                    <p className="auth-sub">새 비밀번호로 다시 로그인해 주세요</p>
+                    <h1 className="auth-headline">새 비밀번호를<br/>설정해 주십시오</h1>
+                    <p className="auth-sub">새 비밀번호로 다시 로그인해 주십시오</p>
 
                     <div className="auth-field">
                         <label className="auth-label" htmlFor="reset-password">새 비밀번호</label>
@@ -115,7 +115,7 @@ export default function ResetPasswordPage() {
                             invalid={!!passwordConfirm && password !== passwordConfirm}
                         />
                         {passwordConfirm && password !== passwordConfirm && (
-                            <p className="auth-error-msg" role="alert">비밀번호가 일치하지 않아요</p>
+                            <p className="auth-error-msg" role="alert">비밀번호가 일치하지 않습니다</p>
                         )}
                     </div>
 

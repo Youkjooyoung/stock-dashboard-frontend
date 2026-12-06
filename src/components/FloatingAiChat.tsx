@@ -57,11 +57,11 @@ export default function FloatingAiChat() {
       const res = await api.post('/ai/analyze', { prompt }, { timeout: 60000 });
       const note = matches.length > 0
         ? `사이트 시세 반영: ${matches.map(m => m.stock.itmsNm).join(', ')}`
-        : '사이트 시세에서 맞는 종목을 찾지 못해 일반 지식으로 답했어요.';
-      setMessages(prev => [...prev, { role: 'ai', text: res.data.analysis || '분석 결과를 가져오지 못했어요.', note }]);
+        : '사이트 시세에서 맞는 종목을 찾지 못해 일반 지식으로 답했습니다.';
+      setMessages(prev => [...prev, { role: 'ai', text: res.data.analysis || '분석 결과를 가져오지 못했습니다.', note }]);
     } catch (err) {
       // 사용량 제한(429) 같은 서버 안내 문구가 있으면 그대로 보여준다.
-      const text = serverMessage(err) || 'AI 분석 요청에 실패했어요. 잠시 후 다시 시도해 주세요.';
+      const text = serverMessage(err) || 'AI 분석 요청에 실패했습니다. 잠시 후 다시 시도해 주십시오.';
       setMessages(prev => [...prev, { role: 'ai', text, error: true }]);
     } finally {
       setLoading(false);
@@ -88,7 +88,7 @@ export default function FloatingAiChat() {
               </span>
               <span>
                 {mode === 'faq' ? '도움말' : 'AI 종목 분석'}
-                <span className={styles.headerSub}>{mode === 'faq' ? '자주 묻는 질문은 바로 답해드려요' : '답변이 틀릴 수 있어요. 판단은 직접 하세요'}</span>
+                <span className={styles.headerSub}>{mode === 'faq' ? '자주 묻는 질문은 바로 답해드립니다' : '답변이 틀릴 수 있습니다. 판단은 직접 하십시오'}</span>
               </span>
             </div>
             <div className={styles.headerActions}>
@@ -125,8 +125,8 @@ export default function FloatingAiChat() {
               <div className={styles.faqSection}>
                 {messages.length === 0 && (
                   <div className={styles.faqEmpty}>
-                    <p className={styles.faqEmptyTitle}>무엇이 궁금하신가요?</p>
-                    <p className={styles.faqEmptyHint}>주제를 고르고 질문을 누르거나, 아래에 직접 입력하세요.</p>
+                    <p className={styles.faqEmptyTitle}>무엇이 궁금하십니까?</p>
+                    <p className={styles.faqEmptyHint}>주제를 고르고 질문을 누르거나, 아래에 직접 입력하십시오.</p>
                   </div>
                 )}
                 <div className={styles.chips} role="group" aria-label="질문 주제">
@@ -154,8 +154,8 @@ export default function FloatingAiChat() {
             {messages.length === 0 && mode === 'ai' && (
               <div className={styles.empty}>
                 <span className={styles.emptyIcon}>✦</span>
-                <p>종목명과 궁금한 점을 함께 입력해 보세요.</p>
-                <p className={styles.emptyHint}>예: "삼성전자 매수 타이밍인가요?", "SK하이닉스 리스크 분석해줘"</p>
+                <p>종목명과 궁금한 점을 함께 입력해 보십시오.</p>
+                <p className={styles.emptyHint}>예: "삼성전자 매수 타이밍입니까?", "SK하이닉스 리스크 분석해줘"</p>
               </div>
             )}
 
@@ -185,7 +185,7 @@ export default function FloatingAiChat() {
             <div className={styles.inputBar}>
               <textarea
                 className={styles.input}
-                placeholder="종목명과 질문을 입력하세요... (예: 삼성전자 매수 타이밍인가요?)"
+                placeholder="종목명과 질문을 입력하십시오... (예: 삼성전자 매수 타이밍입니까?)"
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -205,7 +205,7 @@ export default function FloatingAiChat() {
             <div className={styles.faqInputBar}>
               <input
                 className={styles.faqInput}
-                placeholder="직접 질문을 입력하세요..."
+                placeholder="직접 질문을 입력하십시오..."
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={(e) => {

@@ -55,7 +55,7 @@ export default function DashboardPage() {
       await toggleWatchMutation.mutateAsync({ itemId, isWatched });
     } catch (err) {
       // 로그인 만료는 axios 인터셉터가 로그인 화면으로 보낸다. 여기서는 서버 안내만 보여준다.
-      showToast(serverMessage(err) || '관심종목 변경에 실패했어요.', 'error');
+      showToast(serverMessage(err) || '관심종목 변경에 실패했습니다.', 'error');
     }
   };
 
@@ -69,7 +69,7 @@ export default function DashboardPage() {
             <p className={styles['dashboard-eyebrow']}>시장 개요</p>
             <h1>주식 시장 한눈에 보기</h1>
             <p className={styles['dashboard-description']}>
-              관심 종목과 주요 지표를 한 화면에서 확인하세요.
+              관심 종목과 주요 지표를 한 화면에서 확인하십시오.
             </p>
           </div>
           {/* 시세는 실시간이 아니라 직전 거래일 종가다. 푸시마다 읽어 주지 않게 live 영역은 두지 않는다. */}
@@ -93,16 +93,16 @@ export default function DashboardPage() {
         ) : stocksError ? (
           <PageState
             tone="error"
-            title="시세 정보를 불러오지 못했어요"
-            description="네트워크 연결 또는 서버 상태를 확인한 뒤 다시 시도해 주세요."
+            title="시세 정보를 불러오지 못했습니다"
+            description="네트워크 연결 또는 서버 상태를 확인한 뒤 다시 시도해 주십시오."
             error={stocksLoadError}
             actionLabel="다시 시도"
             onAction={() => refetchStocks()}
           />
         ) : stocks.length === 0 ? (
           <PageState
-            title="표시할 시세가 아직 없어요"
-            description="데이터 수집이 끝난 뒤 자동으로 표시돼요. 잠시 후 다시 확인해 주세요."
+            title="표시할 시세가 아직 없습니다"
+            description="데이터 수집이 끝난 뒤 자동으로 표시됩니다. 잠시 후 다시 확인해 주십시오."
             actionLabel="새로고침"
             onAction={() => refetchStocks()}
           />

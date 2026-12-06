@@ -5,15 +5,15 @@ import styles from '../../styles/pages/ProfilePage.module.css';
 const NICK_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30일
 
 function validateNickname(name) {
-  if (!name.trim()) return '닉네임을 입력해 주세요.';
+  if (!name.trim()) return '닉네임을 입력해 주십시오.';
   if (/[!@#$%^&*()\-_=+[\]{};':"\\|,.<>/?~`]/.test(name))
-    return '특수문자는 사용할 수 없어요.';
+    return '특수문자는 사용할 수 없습니다.';
   if (!/^[가-힣a-zA-Z0-9]+$/.test(name))
-    return '한글, 영문, 숫자만 사용 가능해요.';
+    return '한글, 영문, 숫자만 사용 가능합니다.';
   if (/^[가-힣]+$/.test(name)) {
-    if (name.length < 2 || name.length > 8) return '한글만 사용 시 2~8자여야 해요.';
+    if (name.length < 2 || name.length > 8) return '한글만 사용 시 2~8자여야 합니다.';
   } else {
-    if (name.length < 4 || name.length > 8) return '영문·한글·숫자 혼합 시 4~8자여야 해요.';
+    if (name.length < 4 || name.length > 8) return '영문·한글·숫자 혼합 시 4~8자여야 합니다.';
   }
   return null;
 }
@@ -30,7 +30,7 @@ function getCooldownDays() {
 export default function NicknameModal({ onClose, onChanged }) {
   const initialDays = getCooldownDays();
   const [nickModalInput, setNickModalInput]     = useState('');
-  const [nickModalMsg, setNickModalMsg]         = useState(initialDays > 0 ? `닉네임은 ${initialDays}일 후에 변경 가능해요.` : '');
+  const [nickModalMsg, setNickModalMsg]         = useState(initialDays > 0 ? `닉네임은 ${initialDays}일 후에 변경 가능합니다.` : '');
   const [nickModalMsgType, setNickModalMsgType] = useState(initialDays > 0 ? 'error' : '');
   const [nickDupOk, setNickDupOk]               = useState(false);
 
@@ -47,30 +47,30 @@ export default function NicknameModal({ onClose, onChanged }) {
     try {
       const res = await api.get(`/user/nickname/check?nickname=${encodeURIComponent(nickModalInput.trim())}`);
       if (res.data.available) {
-        setNickModalMsg('사용 가능한 닉네임이에요.');
+        setNickModalMsg('사용 가능한 닉네임입니다.');
         setNickModalMsgType('success');
         setNickDupOk(true);
       } else {
-        setNickModalMsg('이미 사용 중인 닉네임이에요.');
+        setNickModalMsg('이미 사용 중인 닉네임입니다.');
         setNickModalMsgType('error');
         setNickDupOk(false);
       }
     } catch (err) {
-      setNickModalMsg(serverMessage(err) || '중복 확인 중 오류가 발생했어요.');
+      setNickModalMsg(serverMessage(err) || '중복 확인 중 오류가 발생했습니다.');
       setNickModalMsgType('error');
     }
   };
 
   const handleConfirmNickname = async () => {
-    if (!nickDupOk) { setNickModalMsg('중복 확인를 먼저 진행해 주세요.'); setNickModalMsgType('error'); return; }
+    if (!nickDupOk) { setNickModalMsg('중복 확인를 먼저 진행해 주십시오.'); setNickModalMsgType('error'); return; }
     if (getCooldownDays() > 0) return;
-    if (!window.confirm('닉네임을 바꿀까요?')) return;
+    if (!window.confirm('닉네임을 바꾸시겠습니까?')) return;
     try {
       await api.put('/user/nickname', { nickname: nickModalInput.trim() });
       localStorage.setItem('nicknameLastChanged', new Date().toISOString());
       onChanged(nickModalInput.trim());
     } catch (err) {
-      setNickModalMsg(serverMessage(err) || '변경에 실패했어요.');
+      setNickModalMsg(serverMessage(err) || '변경에 실패했습니다.');
       setNickModalMsgType('error');
     }
   };
@@ -91,8 +91,8 @@ export default function NicknameModal({ onClose, onChanged }) {
       </>}>
       {cooldownDays > 0 ? (
         <p className={styles['nick-cooldown-msg']}>
-          닉네임은 <strong>{cooldownDays}일</strong> 뒤에 바꿀 수 있어요.<br/>
-          <span className={styles['nick-cooldown-sub']}>닉네임은 바꾼 뒤 30일 동안 다시 바꿀 수 없어요.</span>
+          닉네임은 <strong>{cooldownDays}일</strong> 뒤에 바꿀 수 있습니다.<br/>
+          <span className={styles['nick-cooldown-sub']}>닉네임은 바꾼 뒤 30일 동안 다시 바꿀 수 없습니다.</span>
         </p>
       ) : (
         <>

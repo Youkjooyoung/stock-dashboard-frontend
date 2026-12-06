@@ -35,7 +35,7 @@ export default function PhoneVerifyStep({ onCertified, onExistingFound }) {
             }
             onCertified({ name: data.name, phone: data.phone, impUid });
         } catch (err) {
-            showToast(serverMessage(err) || '본인인증 정보 확인에 실패했어요.', 'error');
+            showToast(serverMessage(err) || '본인인증 정보 확인에 실패했습니다.', 'error');
         }
     };
 
@@ -43,15 +43,15 @@ export default function PhoneVerifyStep({ onCertified, onExistingFound }) {
         <>
             <div className="auth-hero">
                 <div className="auth-hero-emoji">📱</div>
-                <h1 className="auth-hero-title">본인인증을<br/>진행해 주세요</h1>
-                <p className="auth-hero-sub">회원가입 시작 전 본인 명의 휴대폰으로<br/>인증해 주세요</p>
+                <h1 className="auth-hero-title">본인인증을<br/>진행해 주십시오</h1>
+                <p className="auth-hero-sub">회원가입 시작 전 본인 명의 휴대폰으로<br/>인증해 주십시오</p>
             </div>
 
             <div className="auth-body">
                 <ul className={styles['info-list']}>
-                    <li>휴대폰 본인인증을 통해 본인을 확인해요.</li>
-                    <li>인증 후 휴대폰 번호가 자동으로 입력돼요.</li>
-                    <li>본인 명의의 휴대폰이 필요해요.</li>
+                    <li>휴대폰 본인인증을 통해 본인을 확인합니다.</li>
+                    <li>인증 후 휴대폰 번호가 자동으로 입력됩니다.</li>
+                    <li>본인 명의의 휴대폰이 필요합니다.</li>
                 </ul>
             </div>
 
@@ -63,7 +63,7 @@ export default function PhoneVerifyStep({ onCertified, onExistingFound }) {
                     type="button"
                     className={`auth-btn auth-btn-secondary ${shared['btn-secondary-spaced']}`}
                     onClick={() => navigate('/login')}>
-                    이미 계정이 있어요
+                    이미 계정이 있습니다
                 </button>
             </div>
         </>

@@ -27,9 +27,9 @@ export default function NoticeDetailPage() {
     if (!notice) return;
     try {
       const result = await shareLink({ title: notice.title, url: `${window.location.origin}/notices/${notice.noticeId}` });
-      if (result === 'copied') showToast('링크를 복사했어요.', 'success');
+      if (result === 'copied') showToast('링크를 복사했습니다.', 'success');
     } catch {
-      showToast('링크를 복사하지 못했어요.', 'error');
+      showToast('링크를 복사하지 못했습니다.', 'error');
     }
   };
 
@@ -37,9 +37,9 @@ export default function NoticeDetailPage() {
     <div className={section.page}>
       <h1 className={section.title}>공지사항</h1>
       <div className={`${section.card} ${styles.card}`}>
-        {isLoading && <p className={styles.state}>불러오는 중이에요…</p>}
-        {isError && <p className={styles.state} role="alert">{serverMessage(error) || '공지사항을 불러오지 못했어요.'}</p>}
-        {!isLoading && !isError && !notice && <p className={styles.state}>공지를 찾을 수 없어요. 삭제됐거나 주소가 바뀌었을 수 있어요.</p>}
+        {isLoading && <p className={styles.state}>불러오는 중입니다…</p>}
+        {isError && <p className={styles.state} role="alert">{serverMessage(error) || '공지사항을 불러오지 못했습니다.'}</p>}
+        {!isLoading && !isError && !notice && <p className={styles.state}>공지를 찾을 수 없습니다. 삭제됐거나 주소가 바뀌었을 수 있습니다.</p>}
         {notice && (
           <article className={styles.article}>
             <header className={styles.head}>

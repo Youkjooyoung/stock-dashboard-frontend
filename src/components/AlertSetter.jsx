@@ -31,9 +31,9 @@ export default function AlertSetter({ stock }) {
   }, [targetPrice, alertType, alerts]);
 
   const handleAdd = async () => {
-    if (!targetPrice) { setMsg('목표가를 입력해 주세요.'); return; }
-    if (!(Number(targetPrice) > 0)) { setMsg('목표가는 0보다 커야 해요.'); return; }
-    if (isDuplicate)  { setMsg('동일한 조건의 알림이 이미 있어요.'); return; }
+    if (!targetPrice) { setMsg('목표가를 입력해 주십시오.'); return; }
+    if (!(Number(targetPrice) > 0)) { setMsg('목표가는 0보다 커야 합니다.'); return; }
+    if (isDuplicate)  { setMsg('동일한 조건의 알림이 이미 있습니다.'); return; }
     try {
       await addAlert.mutateAsync({
         ticker:      stock.srtnCd,
@@ -42,11 +42,11 @@ export default function AlertSetter({ stock }) {
         targetPrice: Number(targetPrice),
         alertType,
       });
-      setMsg('알림이 등록됐어요!');
+      setMsg('알림이 등록되었습니다!');
       setTargetPrice('');
       setTimeout(() => setMsg(''), 2000);
     } catch (err) {
-      setMsg(serverMessage(err) || '알림 등록에 실패했어요.');
+      setMsg(serverMessage(err) || '알림 등록에 실패했습니다.');
     }
   };
 
@@ -54,7 +54,7 @@ export default function AlertSetter({ stock }) {
     try {
       await deleteAlert.mutateAsync(alertId);
     } catch (err) {
-      setMsg(serverMessage(err) || '알림 삭제에 실패했어요.');
+      setMsg(serverMessage(err) || '알림 삭제에 실패했습니다.');
     }
   };
 
@@ -101,7 +101,7 @@ export default function AlertSetter({ stock }) {
       )}
 
       {msg && <div className={styles['alert-msg']}>{msg}</div>}
-      {alertsError && <div className={styles['alert-msg']} role="alert">{serverMessage(alertsError) || '설정한 알림을 불러오지 못했어요.'}</div>}
+      {alertsError && <div className={styles['alert-msg']} role="alert">{serverMessage(alertsError) || '설정한 알림을 불러오지 못했습니다.'}</div>}
 
       {alerts.length > 0 && (
         <div className={styles['alert-list']}>

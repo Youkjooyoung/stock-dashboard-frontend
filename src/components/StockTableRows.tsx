@@ -74,7 +74,7 @@ export default function StockTableRows({ rows, tab, watchlist, flashMap, sortKey
           {rows.length === 0 ? (
             <tr>
               <td colSpan={10} className={styles['table-empty']}>
-                {tab === 'watch' ? '관심종목이 없어요.' : '검색 결과가 없어요.'}
+                {tab === 'watch' ? '관심종목이 없습니다.' : '검색 결과가 없습니다.'}
               </td>
             </tr>
           ) : rows.map((d) => {
@@ -133,7 +133,7 @@ export default function StockTableRows({ rows, tab, watchlist, flashMap, sortKey
       <div className={styles['stock-cards']}>
         {rows.length === 0 ? (
           <div className={styles['stock-cards-empty']}>
-            {tab === 'watch' ? '관심종목이 없어요.' : '검색 결과가 없어요.'}
+            {tab === 'watch' ? '관심종목이 없습니다.' : '검색 결과가 없습니다.'}
           </div>
         ) : rows.map((d) => {
           const close     = d.clpr || 0;

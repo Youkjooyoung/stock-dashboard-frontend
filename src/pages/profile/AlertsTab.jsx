@@ -11,7 +11,7 @@ export default function AlertsTab({ alerts }) {
     try {
       await deleteAlertMutation.mutateAsync(alertId);
     } catch (err) {
-      showToast(serverMessage(err) || '알림을 삭제하지 못했어요.', 'error');
+      showToast(serverMessage(err) || '알림을 삭제하지 못했습니다.', 'error');
     }
   };
 
@@ -19,7 +19,7 @@ export default function AlertsTab({ alerts }) {
     <>
       <div className="section-title">목표가 알림 ({alerts.length})</div>
       {alerts.length === 0 ? (
-        <div className={styles['profile-empty']}>설정된 알림이 없어요.</div>
+        <div className={styles['profile-empty']}>설정된 알림이 없습니다.</div>
       ) : (
         alerts.map(a => (
           <div

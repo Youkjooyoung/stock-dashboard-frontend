@@ -48,7 +48,7 @@ describe('OAuthLinkCallbackPage (소셜 계정 연동 콜백)', () => {
 
 		render(<OAuthLinkCallbackPage />);
 
-		await waitFor(() => expect(navigate).toHaveBeenCalledWith('/profile?linkError=true', { state: { linkError: '소셜 계정 연동을 취소했어요.' } }));
+		await waitFor(() => expect(navigate).toHaveBeenCalledWith('/profile?linkError=true', { state: { linkError: '소셜 계정 연동을 취소했습니다.' } }));
 		expect(api.post).not.toHaveBeenCalled();
 	});
 

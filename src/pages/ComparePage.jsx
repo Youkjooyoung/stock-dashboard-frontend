@@ -42,7 +42,7 @@ export default function ComparePage() {
     // 목록에서 고른 '이름 (코드)'·이름·코드 모두 받는다. 목록에 없으면 입력한 코드를 그대로 쓴다.
     const t = (pickStock(tickerInput, stocks)?.srtnCd ?? tickerInput.trim()).toUpperCase();
     if (!t || tickers.includes(t)) return;
-    if (tickers.length >= 5) { showToast('최대 5개까지 비교할 수 있어요.', 'warning'); return; }
+    if (tickers.length >= 5) { showToast('최대 5개까지 비교할 수 있습니다.', 'warning'); return; }
     setTickers(prev => [...prev, t]);
     setTickerInput('');
   };
@@ -103,11 +103,11 @@ export default function ComparePage() {
       setChartData(chartData);
       setStatsData(stats);
     },
-    onError: (err) => showToast(serverMessage(err) || '조회에 실패했어요. 종목을 확인해 주세요.', 'error'),
+    onError: (err) => showToast(serverMessage(err) || '조회에 실패했습니다. 종목을 확인해 주십시오.', 'error'),
   });
 
   const handleSearch = () => {
-    if (tickers.length === 0) { showToast('비교할 종목을 추가해 주세요.', 'warning'); return; }
+    if (tickers.length === 0) { showToast('비교할 종목을 추가해 주십시오.', 'warning'); return; }
     searchMutation.mutate({ tickers, startDate, endDate });
   };
 
@@ -253,8 +253,8 @@ export default function ComparePage() {
         ) : (
           <div className={styles['compare-empty']}>
             <span className={styles['compare-empty-icon']}>📊</span>
-            <p className={styles['compare-empty-title']}>종목코드를 입력하고 조회하세요</p>
-            <p className={styles['compare-empty-sub']}>최대 5개 종목을 동시에 비교할 수 있어요</p>
+            <p className={styles['compare-empty-title']}>종목코드를 입력하고 조회하십시오</p>
+            <p className={styles['compare-empty-sub']}>최대 5개 종목을 동시에 비교할 수 있습니다</p>
           </div>
         )}
       </div>

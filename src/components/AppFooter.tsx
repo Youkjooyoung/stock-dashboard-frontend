@@ -34,8 +34,8 @@ export default function AppFooter() {
           </nav>
         </div>
         <div className={styles.bottom}>
-          <p>시세는 공공데이터 종가 기준이며 실시간이 아니에요.</p>
-          <p>시세·AI 분석은 투자 참고용이며, 투자 판단의 책임은 본인에게 있어요.</p>
+          <p>시세는 공공데이터 종가 기준이며 실시간이 아닙니다.</p>
+          <p>시세·AI 분석은 투자 참고용이며, 투자 판단의 책임은 본인에게 있습니다.</p>
           <p className={styles.copy}>Copyright © 2026 개미레이더</p>
         </div>
       </div>

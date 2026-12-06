@@ -591,7 +591,7 @@ AI 종목 분석 (OpenAI Responses API).
 ```json
 {
   "ticker": "005930",
-  "question": "삼성전자 현재 매수 타이밍인가요?"
+  "question": "삼성전자 현재 매수 타이밍입니까?"
 }
 ```
 

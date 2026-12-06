@@ -18,9 +18,9 @@ describe('FloatingAiChat FAQ', () => {
     );
 
     await user.click(screen.getByRole('button', { name: '도움말 · AI 분석 열기' }));
-    await user.type(screen.getByPlaceholderText('직접 질문을 입력하세요...'), '?');
+    await user.type(screen.getByPlaceholderText('직접 질문을 입력하십시오...'), '?');
     await user.click(screen.getByRole('button', { name: '전송' }));
 
-    expect(screen.getByText(/답변을 준비 중이에요/)).toBeInTheDocument();
+    expect(screen.getByText(/답변을 준비 중입니다/)).toBeInTheDocument();
   });
 });

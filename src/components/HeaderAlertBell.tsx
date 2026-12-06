@@ -94,19 +94,19 @@ export default function HeaderAlertBell() {
     try {
       await deleteAlertMutation.mutateAsync(alertId);
     } catch (err) {
-      showToast(serverMessage(err) || '알림 삭제에 실패했어요.', 'error');
+      showToast(serverMessage(err) || '알림 삭제에 실패했습니다.', 'error');
     }
   };
 
   const deleteAllAlerts = async () => {
     if (triggeredAlerts.length === 0) return;
-    if (!window.confirm('수신된 모든 알림을 삭제할까요?')) return;
+    if (!window.confirm('수신된 모든 알림을 삭제하시겠습니까?')) return;
     try {
       await Promise.all(
         triggeredAlerts.map(a => deleteAlertMutation.mutateAsync(a.alertId))
       );
     } catch (err) {
-      showToast(serverMessage(err) || '일부 알림 삭제에 실패했어요.', 'error');
+      showToast(serverMessage(err) || '일부 알림 삭제에 실패했습니다.', 'error');
     }
   };
 
@@ -159,7 +159,7 @@ export default function HeaderAlertBell() {
                 <button type="button" className={`${styles['alert-item']} ${styles['alert-link']}`} onClick={() => openFromBell('/notices')}>
                   <span className={styles['alert-item-content']}>
                     <span className={styles['alert-item-title']}>새 공지 {newNotices}건</span>
-                    <span className={styles['alert-item-desc']}>공지사항에서 확인하세요</span>
+                    <span className={styles['alert-item-desc']}>공지사항에서 확인하십시오</span>
                   </span>
                 </button>
               )}
@@ -167,7 +167,7 @@ export default function HeaderAlertBell() {
                 <button type="button" className={`${styles['alert-item']} ${styles['alert-link']}`} onClick={() => openFromBell('/profile?section=inquiry')}>
                   <span className={styles['alert-item-content']}>
                     <span className={styles['alert-item-title']}>문의 답변 {newAnswers}건</span>
-                    <span className={styles['alert-item-desc']}>계정 설정 › 1:1 문의에서 확인하세요</span>
+                    <span className={styles['alert-item-desc']}>계정 설정 › 1:1 문의에서 확인하십시오</span>
                   </span>
                 </button>
               )}
@@ -175,12 +175,12 @@ export default function HeaderAlertBell() {
                 <button type="button" className={`${styles['alert-item']} ${styles['alert-link']}`} onClick={() => openFromBell('/admin?tab=inquiries')}>
                   <span className={styles['alert-item-content']}>
                     <span className={styles['alert-item-title']}>답변 대기 문의 {pendingInquiries}건</span>
-                    <span className={styles['alert-item-desc']}>관리자 › 1:1 문의에서 답변하세요</span>
+                    <span className={styles['alert-item-desc']}>관리자 › 1:1 문의에서 답변하십시오</span>
                   </span>
                 </button>
               )}
               {triggeredAlerts.length === 0 ? (newNotices + newAnswers + pendingInquiries === 0 &&
-                <div className={styles['alert-empty']}>수신된 알림이 없어요.</div>
+                <div className={styles['alert-empty']}>수신된 알림이 없습니다.</div>
               ) : (
                 triggeredAlerts.map(a => {
                   const alertId = a.alertId;

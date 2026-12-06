@@ -24,7 +24,7 @@ export default function OAuthCallbackPage() {
     // 토큰은 주소로 받지 않는다. code 는 이 탭에서 시작한 로그인(state 일치)일 때만 토큰으로 바꾼다.
     if (!code || !consumeOAuthState(state)) {
       // 동의 화면에서 취소했거나(error 파라미터) 다른 탭에서 시작한 로그인이다.
-      showToast(params.get('error') ? '소셜 로그인을 취소했어요.' : '소셜 로그인을 다시 시도해 주세요.', 'warning');
+      showToast(params.get('error') ? '소셜 로그인을 취소했습니다.' : '소셜 로그인을 다시 시도해 주십시오.', 'warning');
       navigate('/login', { replace: true });
       return;
     }
@@ -46,7 +46,7 @@ export default function OAuthCallbackPage() {
       })
       .catch(err => {
         // 탈퇴·잠금·관리자 계정 등 서버가 알려 준 이유를 보여 준다.
-        showToast(serverMessage(err) || '소셜 로그인에 실패했어요.', 'error');
+        showToast(serverMessage(err) || '소셜 로그인에 실패했습니다.', 'error');
         navigate('/login', { replace: true });
       });
   }, [navigate, setAuth, showToast]);
@@ -57,7 +57,7 @@ export default function OAuthCallbackPage() {
         <div className="auth-hero">
           <div className="auth-hero-emoji">⏳</div>
           <h2 className="auth-hero-title">로그인 처리 중...</h2>
-          <p className="auth-hero-sub">잠시만 기다려 주세요.</p>
+          <p className="auth-hero-sub">잠시만 기다려 주십시오.</p>
         </div>
       </div>
     </div>

@@ -109,10 +109,10 @@ export default function ProfilePage() {
         setAvatarPreview('');
         setAvatarFile(null);
         setAvatarUploading(false);
-        showToast('프로필 사진을 바꿨어요.', 'success');
+        showToast('프로필 사진을 바꿨습니다.', 'success');
     } catch (err) {
         setAvatarUploading(false);
-        showToast(serverMessage(err) || '이미지 업로드에 실패했어요.', 'error');
+        showToast(serverMessage(err) || '이미지 업로드에 실패했습니다.', 'error');
     }
   };
   const handleAvatarCancel = () => {
@@ -128,8 +128,8 @@ export default function ProfilePage() {
   };
 
   // 불러오기 전에는 '0개'·임시 이메일이 잠깐 보이지 않게 한다.
-  if (userLoading) return <RouteLoading label="계정 정보를 불러오는 중이에요." />;
-  if (userError && !userInfo) return <PageState tone="error" title="계정 정보를 불러오지 못했어요" error={userError} actionLabel="다시 시도" onAction={() => refetchUserInfo()} />;
+  if (userLoading) return <RouteLoading label="계정 정보를 불러오는 중입니다." />;
+  if (userError && !userInfo) return <PageState tone="error" title="계정 정보를 불러오지 못했습니다" error={userError} actionLabel="다시 시도" onAction={() => refetchUserInfo()} />;
 
   return (
     <div>
@@ -149,7 +149,7 @@ export default function ProfilePage() {
               </button>
             </>}>
             <img src={avatarPreview} alt="새 프로필 사진 미리보기" className={utils['avatar-preview']} />
-            <p className={utils['avatar-preview-caption']}>이 사진으로 바꿀까요?</p>
+            <p className={utils['avatar-preview-caption']}>이 사진으로 바꾸시겠습니까?</p>
           </Modal>
         )}
 

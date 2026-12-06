@@ -45,12 +45,12 @@ export default function AdminUsers({ initialFilter = 'ALL' }) {
     { value: 'UNVERIFIED', label: '이메일 미인증', count: users.filter(isUnverified).length },
   ];
 
-  const unlock = u => window.confirm('이 계정의 잠금을 해제할까요?')
+  const unlock = u => window.confirm('이 계정의 잠금을 해제하시겠습니까?')
     && run(() => api.post(`/admin/users/${u.userId}/unlock`), '잠금을 해제했습니다.');
   const resend = u => run(() => api.post(`/admin/users/${u.userId}/resend-verify`), '인증 메일을 다시 보냈습니다.');
   const toggleRole = u => {
     const next = u.role === 'ADMIN' ? '일반' : '관리자';
-    return window.confirm(`이 회원의 권한을 ${next}(으)로 바꿀까요?`)
+    return window.confirm(`이 회원의 권한을 ${next}(으)로 바꾸시겠습니까?`)
       && run(() => api.post(`/admin/users/${u.userId}/role`, { role: u.role === 'ADMIN' ? 'USER' : 'ADMIN' }), '권한을 바꿨습니다.');
   };
 

@@ -23,7 +23,7 @@ export default function IdentityVerifyModal({ onVerified, onClose, title, descri
     const handleVerify = () => {
         const { IMP } = window;
         if (!IMP) {
-            setError('본인인증 모듈 로딩 중이에요. 잠시 후 다시 시도해 주세요.');
+            setError('본인인증 모듈 로딩 중입니다. 잠시 후 다시 시도해 주십시오.');
             return;
         }
 
@@ -38,7 +38,7 @@ export default function IdentityVerifyModal({ onVerified, onClose, title, descri
         }, async (rsp) => {
             if (!rsp.success) {
                 setLoading(false);
-                setError(rsp.error_msg || '본인인증이 취소되었거나 실패했어요.');
+                setError(rsp.error_msg || '본인인증이 취소되었거나 실패했습니다.');
                 return;
             }
 
@@ -50,7 +50,7 @@ export default function IdentityVerifyModal({ onVerified, onClose, title, descri
                 onVerified(data.verifyToken);
             } catch (err) {
                 setLoading(false);
-                setError(serverMessage(err) || '본인인증 확인에 실패했어요.');
+                setError(serverMessage(err) || '본인인증 확인에 실패했습니다.');
             }
         });
     };
@@ -67,7 +67,7 @@ export default function IdentityVerifyModal({ onVerified, onClose, title, descri
             >
                 <h3 className={styles.title}>{title || '본인인증'}</h3>
                 <p className={styles.desc}>
-                    {description || '보안을 위해 본인인증이 필요해요. 휴대폰 인증을 진행해 주세요.'}
+                    {description || '보안을 위해 본인인증이 필요합니다. 휴대폰 인증을 진행해 주십시오.'}
                 </p>
                 <div className={styles.icon}>🔐</div>
 

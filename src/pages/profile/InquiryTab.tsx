@@ -46,9 +46,9 @@ export default function InquiryTab() {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.myInquiries });
       setView('list');
       setOpenId(created?.inquiryId ?? null); // 방금 보낸 문의를 펼쳐 둔다
-      showToast('문의를 보냈어요. 답변이 달리면 여기에서 확인할 수 있어요.', 'success');
+      showToast('문의를 보냈습니다. 답변이 달리면 여기에서 확인할 수 있습니다.', 'success');
     } catch (err) {
-      showToast(serverMessage(err) || '문의를 보내지 못했어요.', 'error');
+      showToast(serverMessage(err) || '문의를 보내지 못했습니다.', 'error');
     } finally {
       setSending(false);
     }
@@ -65,17 +65,17 @@ export default function InquiryTab() {
             <label className={section.field}>
               <span>문의 종류</span>
               <select className={section.input} value={category} required onChange={e => setCategory(e.target.value)}>
-                <option value="">골라 주세요</option>
+                <option value="">골라 주십시오</option>
                 {INQUIRY_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
               </select>
             </label>
             <label className={section.field}>
               <span>제목</span>
-              <input className={section.input} value={title} maxLength={100} onChange={e => setTitle(e.target.value)} placeholder="무엇이 궁금하신가요?" />
+              <input className={section.input} value={title} maxLength={100} onChange={e => setTitle(e.target.value)} placeholder="무엇이 궁금하십니까?" />
             </label>
             <label className={section.field}>
               <span>내용</span>
-              <textarea ref={contentRef} className={section.textarea} value={content} maxLength={2000} rows={5} onChange={e => setContent(e.target.value)} placeholder="자세히 적어 주시면 더 정확히 답할 수 있어요." />
+              <textarea ref={contentRef} className={section.textarea} value={content} maxLength={2000} rows={5} onChange={e => setContent(e.target.value)} placeholder="자세히 적어 주시면 더 정확히 답할 수 있습니다." />
             </label>
             <ImagePicker files={files} onFilesChange={setFiles} disabled={sending} body={{ value: content, onChange: setContent, textareaRef: contentRef }} />
             <div className={section.formFoot}>
@@ -88,9 +88,9 @@ export default function InquiryTab() {
         </div>
       ) : (
         <div id="inquiry-panel-list" role="tabpanel" aria-labelledby="inquiry-tab-list">
-          {isLoading && <p className={section.rowDesc}>불러오는 중이에요…</p>}
-          {!isLoading && !!error && <p className={section.rowDesc} role="alert">{serverMessage(error) || '문의 목록을 불러오지 못했어요.'}</p>}
-          {!isLoading && !error && inquiries.length === 0 && <p className={section.rowDesc}>남긴 문의가 없어요.</p>}
+          {isLoading && <p className={section.rowDesc}>불러오는 중입니다…</p>}
+          {!isLoading && !!error && <p className={section.rowDesc} role="alert">{serverMessage(error) || '문의 목록을 불러오지 못했습니다.'}</p>}
+          {!isLoading && !error && inquiries.length === 0 && <p className={section.rowDesc}>남긴 문의가 없습니다.</p>}
           <ul className={section.noticeList}>
             {inquiries.map(q => {
               const open = openId === q.inquiryId;

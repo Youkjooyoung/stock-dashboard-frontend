@@ -13,7 +13,7 @@ export default function RateChartTab({ watchlist }) {
     <>
       <div className="section-title">관심종목 등락률 ({CHANGE_BASIS})</div>
       {rateList.length === 0 ? (
-        <div className={styles['profile-empty']}>관심종목이 없어요.</div>
+        <div className={styles['profile-empty']}>관심종목이 없습니다.</div>
       ) : (
         <>
           <Bar
