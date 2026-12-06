@@ -1,3 +1,5 @@
+// 오류 수집을 가장 먼저 시작해 시작 중 오류도 잡는다
+import { sentryRootOptions } from './instrument';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -16,7 +18,7 @@ document.documentElement.setAttribute('data-up', localStorage.getItem('tweaks.up
 document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
 
 // 새로고침하면 메모리의 액세스 토큰이 사라지므로, 그리기 전에 쿠키로 다시 받아 온다.
-restoreSession().finally(() => createRoot(document.getElementById('root')).render(
+restoreSession().finally(() => createRoot(document.getElementById('root'), sentryRootOptions).render(
   <StrictMode>
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
