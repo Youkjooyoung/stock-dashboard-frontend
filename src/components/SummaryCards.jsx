@@ -66,7 +66,7 @@ export default function SummaryCards({ stocks }) {
           <span className={styles['summary-stat-down']}><span aria-hidden="true">▼</span>{downCount}<span className="sr-only">개 하락</span></span>
         </div>
         <div className={`${styles['summary-sub']} ${avgRate > 0 ? styles['color-up'] : avgRate < 0 ? styles['color-down'] : ''}`}>
-          평균 {changeArrow(avgRate)} {Math.abs(avgRate).toFixed(2)}% ({CHANGE_BASIS})
+          평균 {changeArrow(avgRate)} {Math.abs(avgRate).toFixed(2)}% <span className={styles.nowrap}>({CHANGE_BASIS})</span>
         </div>
       </div>
 

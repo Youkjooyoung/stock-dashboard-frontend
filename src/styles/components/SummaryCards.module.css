@@ -160,4 +160,8 @@
   .summary-value { font-size: 22px; }
   .summary-stat-row { font-size: 18px; }
   .summary-value-name { font-size: 14px; }
+  /* 두 칸 카드에서 '평균 − 0.00% (시가 대비)'가 잘리지 않게 줄바꿈 */
+  .summary-sub { white-space: normal; }
 }
+
+.nowrap { white-space: nowrap; }
