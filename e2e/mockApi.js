@@ -35,10 +35,11 @@ export const TOKEN = `${b64({ alg: 'none' })}.${b64({ sub: 'e2e@test.com', exp: 
  * @param {import('@playwright/test').Page} page
  * @returns {Promise<{ calls: {method: string, path: string, body: any}[] }>} 받은 요청 기록
  */
-export async function mockApi(page, { watchlist = [], role = 'USER', inquiries = [] } = {}) {
+export async function mockApi(page, { watchlist = [], role = 'USER', inquiries = [], notices = [] } = {}) {
   const calls = [];
   const watched = new Set(watchlist);
   const inquiryList = [...inquiries];
+  const noticeList = [...notices];
 
   await page.route((url) => url.origin === API_HOST, async (route) => {
     const req = route.request();
@@ -67,7 +68,11 @@ export async function mockApi(page, { watchlist = [], role = 'USER', inquiries =
       return json({});
     }
     if (path === '/inquiries' && method === 'POST') {
-      inquiryList.unshift({ inquiryId: 100, category: 'BUG', title: '새로 보낸 문의', content: '내용', status: 'OPEN', answer: null, answeredAt: null, createdAt: '2026-12-06T10:00:00', images: [image(1)], answerImages: [] });
+      // 보낸 본문과 이미지 장수를 그대로 돌려준다(본문 속 [이미지N] 자리 확인용)
+      const sent = req.postData() ?? '';
+      const content = sent.match(/name="content"\r\n\r\n([\s\S]*?)\r\n--/)?.[1] ?? '';
+      const images = Array.from({ length: sent.split('filename=').length - 1 }, (_, i) => image(i + 1));
+      inquiryList.unshift({ inquiryId: 100, category: 'BUG', title: '새로 보낸 문의', content, status: 'OPEN', answer: null, answeredAt: null, createdAt: '2026-12-06T10:00:00', images, answerImages: [] });
       return json(inquiryList[0]);
     }
     if (path === '/inquiries' || path === '/admin/inquiries') {
@@ -75,6 +80,16 @@ export async function mockApi(page, { watchlist = [], role = 'USER', inquiries =
       return json(inquiryList.filter(i => (!q.get('status') || i.status === q.get('status')) && (!q.get('category') || i.category === q.get('category'))));
     }
     if (/^\/admin\/inquiries\/\d+\/answer$/.test(path)) return json({ message: '답변을 저장했습니다.' });
+    if (path === '/notices') return json(noticeList);
+    if (path === '/admin/notices' && method === 'POST') {
+      // 보낸 multipart 필드로 공지를 만든다
+      const sent = req.postData() ?? '';
+      const field = (name) => sent.match(new RegExp(`name="${name}"\\r\\n\\r\\n([\\s\\S]*?)\\r\\n--`))?.[1] ?? '';
+      const images = Array.from({ length: sent.split('filename=').length - 1 }, (_, i) => image(i + 1));
+      noticeList.unshift({ noticeId: 200, title: field('title'), content: field('content'), pinned: field('pinned') === 'true' ? 'Y' : 'N', source: 'ADMIN', createdAt: '2026-12-06T10:00:00', images });
+      return json(noticeList[0]);
+    }
+    if (/^\/admin\/notices\/\d+$/.test(path)) return json({});
     if (path === '/user/info') return json({ email: 'e2e@test.com', nickname: '테스터', createdAt: '2026-01-01' });
     if (path === '/ai/usage' || path === '/user/invest-style') return json({});
     if (method === 'GET') return json([]); // 뉴스·공지·알림·문의·채팅 등 목록은 비어 있음

@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import api from '../../api/axiosInstance';
 import { useAdminQuery, useAdminRun } from './adminQueries';
 import { maskEmail } from '../../utils/maskEmail';
 import { FilterChips, TableState } from './AdminUi';
 import { formatDate } from './adminList';
 import ImagePicker from '../../components/ImagePicker';
-import ImageGallery from '../../components/ImageGallery';
+import ContentBody from '../../components/ContentBody';
 import { buildFormData, categoryLabel, INQUIRY_CATEGORIES, UPLOAD_CONFIG } from '../../utils/contentImages';
 import styles from '../../styles/pages/AdminPage.module.css';
 import detail from '../../styles/pages/AdminDetail.module.css';
@@ -27,6 +27,7 @@ export default function AdminInquiries() {
   const selected = rows.find(q => q.inquiryId === selectedId) ?? null;
   const [editing, setEditing] = useState(false);
   const [answer, setAnswer] = useState('');
+  const answerRef = useRef<HTMLTextAreaElement>(null);
   const [kept, setKept] = useState<UploadedImage[]>([]);
   const [files, setFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
@@ -78,11 +79,14 @@ export default function AdminInquiries() {
           options={[{ value: 'OPEN', label: '답변 대기' }, { value: 'ANSWERED', label: '답변 완료' }, { value: 'ALL', label: '전체' }]}
           value={status}
           onChange={changeFilter(setStatus)} />
-        <FilterChips
-          label="문의 종류"
-          options={[{ value: 'ALL', label: '모든 종류' }, ...INQUIRY_CATEGORIES]}
-          value={category}
-          onChange={changeFilter(setCategory)} />
+        {/* 종류는 여섯 가지라 칩 대신 드롭다운으로 */}
+        <label className={detail.filterSelect}>
+          <span>문의 종류</span>
+          <select value={category} onChange={e => changeFilter(setCategory)(e.target.value)}>
+            <option value="ALL">모든 종류</option>
+            {INQUIRY_CATEGORIES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+          </select>
+        </label>
       </div>
 
       <section className={styles.tableCard}>
@@ -133,17 +137,17 @@ export default function AdminInquiries() {
           </div>
           <div className={detail.section}>
             <h3 className={detail.sectionTitle}>문의 내용</h3>
-            <p className={styles.prewrap}>{selected.content}</p>
-            <ImageGallery images={selected.images} label="문의 이미지" onExpired={refetch} />
+            <ContentBody className={styles.prewrap} text={selected.content} images={selected.images} onExpired={refetch} />
           </div>
 
           {editing ? (
             <form className={styles.stack} onSubmit={submit} aria-label="문의 답변">
               <label className={styles.field}>
                 <span>답변</span>
-                <textarea className={styles.textarea} rows={5} maxLength={2000} value={answer} onChange={e => setAnswer(e.target.value)} />
+                <textarea ref={answerRef} className={styles.textarea} rows={5} maxLength={2000} value={answer} onChange={e => setAnswer(e.target.value)} />
               </label>
-              <ImagePicker files={files} onFilesChange={setFiles} kept={kept} onRemoveKept={id => setKept(kept.filter(i => i.imageId !== id))} disabled={saving} />
+              <ImagePicker files={files} onFilesChange={setFiles} kept={kept} onRemoveKept={id => setKept(kept.filter(i => i.imageId !== id))} disabled={saving}
+                body={{ value: answer, onChange: setAnswer, textareaRef: answerRef }} />
               <div className={styles.collectControls}>
                 <button type="button" className={styles.btn} onClick={() => setEditing(false)}>취소</button>
                 <button type="submit" className={styles.btnPrimary} disabled={saving || !answer.trim()}>{saving ? '저장 중…' : '답변 저장'}</button>
@@ -155,8 +159,7 @@ export default function AdminInquiries() {
                 <div className={detail.section}>
                   <h3 className={detail.sectionTitle}>답변</h3>
                   <p className={detail.meta}>{formatDate(selected.answeredAt, true)}</p>
-                  <p className={styles.prewrap}>{selected.answer}</p>
-                  <ImageGallery images={selected.answerImages} label="답변 이미지" onExpired={refetch} />
+                  <ContentBody className={styles.prewrap} text={selected.answer} images={selected.answerImages} onExpired={refetch} />
                 </div>
               )}
               <div className={styles.collectControls}>

@@ -1,5 +1,6 @@
-import { useEffect, useId, useState, type ChangeEvent } from 'react';
-import { checkImages, IMAGE_TYPES, MAX_IMAGES } from '../utils/contentImages';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type RefObject } from 'react';
+import ContentBody from './ContentBody';
+import { checkImages, IMAGE_TYPES, imageMarker, MAX_IMAGES, removeImageMarker } from '../utils/contentImages';
 import styles from '../styles/components/ContentImages.module.css';
 import type { UploadedImage } from '../types';
 
@@ -9,10 +10,16 @@ interface Props {
   kept?: UploadedImage[]; // 수정할 때 남겨 둘 기존 이미지
   onRemoveKept?: (imageId: number) => void;
   disabled?: boolean;
+  // 이미지 자리 표시([이미지N])를 넣고 지울 본문
+  body: { value: string; onChange: (value: string) => void; textareaRef: RefObject<HTMLTextAreaElement | null> };
 }
 
-/** 이미지 첨부: 파일 고르기(키보드로도 열림), 미리보기, 한 장씩 빼기. 규칙에 어긋나면 고르지 않고 이유를 보인다. */
-export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveKept, disabled = false }: Props) {
+/**
+ * 이미지 첨부: 파일 고르기(키보드로도 열림, 내용 칸에 파일을 끌어 놓아도 됨), 한 장씩 빼기,
+ * 썸네일을 누르거나 끌어 본문에 자리 표시 넣기, 본문 미리보기.
+ * 번호는 남긴 기존 이미지 다음 새 파일 순서로, 서버가 저장하는 순서와 같다.
+ */
+export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveKept, disabled = false, body }: Props) {
   const id = useId();
   const [error, setError] = useState('');
   // 미리보기 주소는 effect 안에서 만들고 지운다(StrictMode 가 effect 를 두 번 돌려도 지운 주소를 쓰지 않게)
@@ -26,19 +33,60 @@ export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveK
 
   const total = kept.length + files.length;
 
+  // 본문 커서 자리에 표시를 넣고 커서를 그 뒤로 옮긴다
+  const insert = (markers: string) => {
+    const at = body.textareaRef.current?.selectionEnd ?? body.value.length;
+    body.onChange(body.value.slice(0, at) + markers + body.value.slice(at));
+    const end = at + markers.length;
+    requestAnimationFrame(() => body.textareaRef.current?.setSelectionRange(end, end));
+  };
+
+  // 규칙에 맞으면 첨부하고 커서 자리에 표시를 넣는다. 아니면 첨부하지 않고 이유를 보인다.
+  const addFiles = (picked: File[]) => {
+    if (disabled || !picked.length) return;
+    const reason = checkImages([...files, ...picked], kept.length);
+    setError(reason ?? '');
+    if (reason) return;
+    insert(picked.map((_, i) => imageMarker(total + i + 1)).join(''));
+    onFilesChange([...files, ...picked]);
+  };
+
   const pick = (e: ChangeEvent<HTMLInputElement>) => {
     const picked = Array.from(e.target.files ?? []);
     e.target.value = ''; // 같은 파일을 다시 고를 수 있게
-    if (!picked.length) return;
-    const reason = checkImages([...files, ...picked], kept.length);
-    setError(reason ?? '');
-    if (!reason) onFilesChange([...files, ...picked]);
+    addFiles(picked);
   };
 
-  const removeFile = (index: number) => {
+  // PC 의 이미지 파일을 내용 칸에 끌어 놓으면 첨부한다. 글자(썸네일 끌기)는 브라우저 기본 동작으로 놓은 자리에 들어간다.
+  const addFilesRef = useRef(addFiles);
+  useEffect(() => { addFilesRef.current = addFiles; });
+  useEffect(() => {
+    const textarea = body.textareaRef.current;
+    if (!textarea) return;
+    const onDrop = (e: DragEvent) => {
+      const dropped = Array.from(e.dataTransfer?.files ?? []);
+      if (!dropped.length) return;
+      e.preventDefault(); // 파일을 브라우저가 열지 않게
+      addFilesRef.current(dropped);
+    };
+    textarea.addEventListener('drop', onDrop);
+    return () => textarea.removeEventListener('drop', onDrop);
+  }, [body.textareaRef]);
+
+  // n번(1부터) 이미지를 빼면 본문에서 그 표시를 지우고 뒤 번호를 당긴다
+  const remove = (n: number) => {
     setError('');
-    onFilesChange(files.filter((_, i) => i !== index));
+    body.onChange(removeImageMarker(body.value, n));
+    if (n <= kept.length) onRemoveKept?.(kept[n - 1].imageId);
+    else onFilesChange(files.filter((_, i) => i !== n - kept.length - 1));
   };
+
+  const thumbs = [
+    ...kept.map(img => ({ key: `kept-${img.imageId}`, src: img.url })),
+    ...files.map((f, i) => ({ key: `${f.name}-${i}`, src: previews[i] || undefined })),
+  ];
+  // 미리보기용 이미지 목록(번호 순서 = 남긴 기존 이미지 → 새 파일)
+  const previewImages = thumbs.map((t, i) => ({ imageId: i, url: t.src ?? '' }));
 
   return (
     <div className={styles.picker}>
@@ -52,23 +100,29 @@ export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveK
         onChange={pick}
       />
       <label htmlFor={id} className={styles.pickButton}>이미지 첨부 ({total}/{MAX_IMAGES})</label>
-      <p className={styles.hint}>PNG·JPG·GIF·WEBP, 한 장에 5MB, {MAX_IMAGES}장까지</p>
+      <p className={styles.hint}>PNG·JPG·GIF·WEBP, 한 장에 5MB, {MAX_IMAGES}장까지. 썸네일을 누르거나 내용 칸으로 끌어 놓으면 본문에 [이미지N]으로 들어가요.</p>
       {error && <p className={styles.error} role="alert">{error}</p>}
       {total > 0 && (
         <ul className={styles.gallery} aria-label="첨부할 이미지">
-          {kept.map((img, i) => (
-            <li key={`kept-${img.imageId}`} className={styles.item}>
-              <img className={styles.thumb} src={img.url} alt={`기존 이미지 ${i + 1}`} />
-              <button type="button" className={styles.remove} onClick={() => onRemoveKept?.(img.imageId)} aria-label={`기존 이미지 ${i + 1} 빼기`} disabled={disabled}>✕</button>
-            </li>
-          ))}
-          {files.map((f, i) => (
-            <li key={`${f.name}-${i}`} className={styles.item}>
-              <img className={styles.thumb} src={previews[i] || undefined} alt={`새 이미지 ${i + 1}: ${f.name}`} />
-              <button type="button" className={styles.remove} onClick={() => removeFile(i)} aria-label={`새 이미지 ${i + 1} 빼기`} disabled={disabled}>✕</button>
+          {thumbs.map((t, i) => (
+            <li key={t.key} className={styles.item}>
+              {/* 누르면 커서 자리에, 내용 칸으로 끌어 놓으면 놓은 자리에 표시가 들어간다(미리보기 주소 blob: 대신) */}
+              <button type="button" className={styles.thumbButton} draggable={!disabled} disabled={disabled}
+                onClick={() => insert(imageMarker(i + 1))} aria-label={`이미지 ${i + 1} 본문에 넣기`}
+                onDragStart={e => { e.dataTransfer.clearData(); e.dataTransfer.setData('text/plain', imageMarker(i + 1)); }}>
+                <img className={styles.thumb} src={t.src} alt={`첨부 이미지 ${i + 1}`} />
+              </button>
+              <span className={styles.number} aria-hidden="true">{i + 1}</span>
+              <button type="button" className={styles.remove} onClick={() => remove(i + 1)} aria-label={`첨부 이미지 ${i + 1} 빼기`} disabled={disabled}>✕</button>
             </li>
           ))}
         </ul>
+      )}
+      {total > 0 && (
+        <div className={styles.preview} role="group" aria-label="본문 미리보기">
+          <p className={styles.previewTitle}>미리보기</p>
+          <ContentBody text={body.value} images={previewImages} />
+        </div>
       )}
     </div>
   );
