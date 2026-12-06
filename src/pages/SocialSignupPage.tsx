@@ -68,7 +68,8 @@ export default function SocialSignupPage() {
         } catch (err) {
             const status = (err as { response?: { status?: number } }).response?.status;
             const message = serverMessage(err);
-            if (status === 400) { showNicknameError(message || '닉네임을 확인해 주십시오.'); return; }
+            // 닉네임 형식은 보내기 전에 검사했으니, 칸 오류는 중복(409)만. 400(본인인증 실패 등)은 아래 토스트로 이유를 보여 준다.
+            if (status === 409) { showNicknameError(message || '이미 사용 중인 닉네임입니다.'); return; }
             showToast(message || '가입 중 오류가 발생했습니다.', 'error');
             // 만 14세 미만(403)·가입 시간 만료(410): 이 가입 토큰은 더 못 쓴다. 화면 상태째 버리고 로그인으로.
             if (status === 403 || status === 410) navigate('/login', { replace: true });

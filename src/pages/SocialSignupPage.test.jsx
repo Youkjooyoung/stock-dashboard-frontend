@@ -96,12 +96,21 @@ describe('소셜 첫 가입', () => {
     expect(useAuthStore.getState().token).toBeNull();
   });
 
-  it('400(닉네임 오류)은 닉네임 칸에 보여 주고 화면에 남는다', async () => {
-    api.post.mockRejectedValue(httpError(400, '사용할 수 없는 닉네임입니다.'));
+  it('409(닉네임 중복)는 닉네임 칸에 보여 주고 화면에 남는다', async () => {
+    api.post.mockRejectedValue(httpError(409, '이미 사용 중인 닉네임입니다.'));
     renderSignup();
     await submit();
-    expect(await screen.findByText('사용할 수 없는 닉네임입니다.')).toBeInTheDocument();
+    expect(await screen.findByText('이미 사용 중인 닉네임입니다.')).toBeInTheDocument();
     expect(screen.getByLabelText(/닉네임/)).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('400(본인인증 실패 등)은 닉네임 칸이 아니라 토스트로 이유를 보여 주고 화면에 남는다', async () => {
+    api.post.mockRejectedValue(httpError(400, '본인인증이 완료되지 않았습니다.'));
+    renderSignup();
+    await submit();
+    await vi.waitFor(() => expect(showToast).toHaveBeenCalledWith('본인인증이 완료되지 않았습니다.', 'error'));
+    expect(screen.getByLabelText(/닉네임/)).not.toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByText('로그인 화면')).not.toBeInTheDocument();
   });
 
   it('같은 사람이 이미 가입했으면 기존 계정 안내를 보여 준다(다시 가입 버튼 없음)', async () => {
