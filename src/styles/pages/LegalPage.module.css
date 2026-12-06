@@ -1,3 +1,4 @@
+/* stylelint-disable color-no-hex, color-named, function-disallowed-list -- 예전 하드코딩 색. 이 파일을 고칠 때 tokens.css 토큰으로 바꾸고 이 줄을 지운다 */
 .page {
   max-width: 820px;
   margin: 0 auto;

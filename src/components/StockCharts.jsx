@@ -212,7 +212,12 @@ function StockCharts({ stocks, loading }) {
             {c.empty ? (
               <div className={styles['chart-empty']}>{c.empty}</div>
             ) : (
-              <Bar data={c.data} options={c.options} />
+              <Bar
+                data={c.data}
+                options={c.options}
+                // 캔버스는 스크린리더가 못 읽으니 막대 값을 글로 붙인다
+                aria-label={`${c.title}: ${c.data.labels.map((l, j) => `${l} ${Number(c.data.datasets[0].data[j]).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}`).join(', ')}`}
+              />
             )}
           </div>
         </div>

@@ -35,6 +35,9 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
+      - name: Run Stylelint (design tokens)
+        run: npm run lint:css
+
       - name: Type check
         run: npm run typecheck
 

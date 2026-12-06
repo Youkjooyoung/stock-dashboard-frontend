@@ -1,3 +1,4 @@
+/* stylelint-disable color-no-hex, color-named, function-disallowed-list -- 예전 하드코딩 색. 이 파일을 고칠 때 tokens.css 토큰으로 바꾸고 이 줄을 지운다 */
 .container {
   position: fixed;
   bottom: 96px; /* 오른쪽 아래 AI 채팅 버튼(56px) 위 */

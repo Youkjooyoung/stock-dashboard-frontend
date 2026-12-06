@@ -25,7 +25,7 @@ export default function EmailVerifyStep({ email }) {
         <>
             <div className="auth-hero">
                 <div className="auth-hero-emoji">✉️</div>
-                <h2 className="auth-hero-title">이메일 인증을<br/>완료해 주세요</h2>
+                <h1 className="auth-hero-title">이메일 인증을<br/>완료해 주세요</h1>
                 <p className="auth-hero-sub">아래 이메일로 인증 메일을 보냈어요.<br/>메일함에서 인증 버튼을 눌러주세요.</p>
                 <div className="auth-email-pill">
                     <span className={shared['email-pill-icon']}>✉</span> {email}

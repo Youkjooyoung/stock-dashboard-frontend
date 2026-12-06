@@ -1,0 +1,44 @@
+import { test, expect } from '@playwright/test';
+import { mockApi, login } from './mockApi.js';
+
+// 글꼴 렌더링이 OS마다 달라 기준 이미지는 리눅스(CI·Playwright Docker 이미지)에서만 만들고 비교한다.
+test.skip(process.platform !== 'linux', '화면 비교는 리눅스에서만 (AGENTS.md 참고)');
+test.use({ reducedMotion: 'reduce' }); // 숫자 카운트·모달 애니메이션 없이 최종 화면만
+
+async function openDashboard(page, { theme = 'light', up = 'red' } = {}) {
+  await page.addInitScript(([t, u]) => {
+    localStorage.setItem('theme', t);
+    localStorage.setItem('tweaks.up', u);
+  }, [theme, up]);
+  await mockApi(page);
+  await page.goto('/login');
+  await login(page);
+  await expect(page.getByRole('main').getByText('삼성전자').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+test('대시보드 · 라이트', async ({ page }) => {
+  await openDashboard(page);
+  await expect(page).toHaveScreenshot('dashboard-light.png', { fullPage: true });
+});
+
+test('대시보드 · 다크 + 상승 녹색', async ({ page }) => {
+  await openDashboard(page, { theme: 'dark', up: 'green' });
+  await expect(page).toHaveScreenshot('dashboard-dark-green.png', { fullPage: true });
+});
+
+test.describe('360px 휴대폰', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  test('대시보드', async ({ page }) => {
+    await openDashboard(page);
+    await expect(page).toHaveScreenshot('dashboard-360.png', { fullPage: true });
+  });
+
+  test('로그인', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/login');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page).toHaveScreenshot('login-360.png');
+  });
+});

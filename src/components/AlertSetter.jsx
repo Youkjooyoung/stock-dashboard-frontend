@@ -70,6 +70,7 @@ export default function AlertSetter({ stock }) {
       <div className={styles['alert-form']}>
         <select
           className={styles['alert-type-select']}
+          aria-label="알림 조건"
           value={alertType}
           onChange={e => setAlertType(e.target.value)}>
           <option value="ABOVE">이상 (상승 알림)</option>
@@ -78,6 +79,7 @@ export default function AlertSetter({ stock }) {
         <input
           type="number"
           className={styles['alert-price-input']}
+          aria-label="목표가 (원)"
           placeholder="목표가 입력 (원)"
           value={targetPrice}
           onChange={e => setTargetPrice(e.target.value)}
