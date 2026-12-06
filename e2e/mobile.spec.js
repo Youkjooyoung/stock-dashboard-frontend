@@ -1,0 +1,36 @@
+import { test, expect, devices } from '@playwright/test';
+
+test('웹앱 매니페스트: 설치 조건을 채우고 아이콘이 모두 있다', async ({ page, request }) => {
+  await page.goto('/login');
+  const manifest = await (await request.get('/manifest.webmanifest')).json();
+  expect(manifest).toMatchObject({ display: 'standalone', start_url: '/', short_name: '개미레이더' });
+  for (const href of [...manifest.icons.map(i => i.src), '/icons/apple-touch-icon.png']) {
+    expect((await request.get(href)).status(), href).toBe(200);
+  }
+  const cdp = await page.context().newCDPSession(page);
+  const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
+  expect(installabilityErrors).toEqual([]);
+});
+
+// 화면마다 입력칸 크기가 달라 14px 짜리 입력칸을 직접 넣어 전역 규칙만 본다.
+const smallInputSize = (page) => page.evaluate(() => {
+  const input = document.createElement('input');
+  input.style.fontSize = '14px';
+  document.body.append(input);
+  return getComputedStyle(input).fontSize;
+});
+
+test('PC 에서는 입력칸 글자 크기를 바꾸지 않는다', async ({ page }) => {
+  await page.goto('/login');
+  expect(await smallInputSize(page)).toBe('14px');
+});
+
+test.describe('터치 휴대폰', () => {
+  const { defaultBrowserType: _ignored, ...pixel } = devices['Pixel 7'];
+  test.use(pixel);
+
+  test('입력칸을 16px 로 올려 아이폰이 눌렀을 때 화면을 확대하지 않는다', async ({ page }) => {
+    await page.goto('/login');
+    expect(await smallInputSize(page)).toBe('16px');
+  });
+});
