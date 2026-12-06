@@ -53,7 +53,7 @@ These rules come from the 2026-10-15 security review.
 - WebSocket clients set headers in `beforeConnect` with `authConnectHeaders()` so every reconnect sends the latest token. Personal alerts subscribe to `/user/queue/alert`; publish only to `/app/**`.
 - Do not send identity fields (nickname, email, user ID) in chat or other messages; the server decides who the sender is.
 - Identify "my" items with public IDs (`senderId`, `userId`), never by comparing email addresses from shared responses.
-- Show the server's `message` field for errors (`err.response?.data?.message`, or `serverMessage(err)` from `axiosInstance` in TypeScript); it is safe to display.
+- Show the server's `message` field for errors with `serverMessage(err) || '기본 문구'` from `axiosInstance` (JS and TS); it is safe to display. When the server sends no message, `serverMessage` returns a fitting reason for network loss, timeout, 413, 429 and 5xx (2026-12-06). A failed query shows its reason too: pass the query's `error` to `PageState`/`TableState`, or show `serverMessage(error)` in a `role="alert"` line, so a failure never looks like an empty list. Do not swallow errors in `catch {}` unless failing is harmless (background badges).
 - Keep API paths relative to the axios `baseURL` (`/api` is already included). Delete unused API modules instead of keeping stale copies.
 - Before release, run `npm audit` (runtime and dev). As of 2026-12-05 it reports 0 vulnerabilities.
 

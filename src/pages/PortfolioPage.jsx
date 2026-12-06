@@ -8,12 +8,12 @@ import styles from '../styles/pages/SectionPage.module.css';
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend);
 
 export default function PortfolioPage() {
-  const { data: portfolio = [], isLoading, isError, refetch } = usePortfolio();
+  const { data: portfolio = [], isLoading, isError, error, refetch } = usePortfolio();
   const { data: stockPrices = [] } = useStockPrices();
 
   if (isLoading) return <RouteLoading label="포트폴리오를 불러오는 중이에요." />;
   if (isError) {
-    return <PageState tone="error" title="포트폴리오를 불러오지 못했어요" actionLabel="다시 시도" onAction={() => refetch()} />;
+    return <PageState tone="error" title="포트폴리오를 불러오지 못했어요" error={error} actionLabel="다시 시도" onAction={() => refetch()} />;
   }
 
   return (

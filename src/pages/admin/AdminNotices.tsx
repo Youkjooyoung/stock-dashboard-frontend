@@ -22,7 +22,7 @@ const PANEL_ID = 'admin-notice-panel';
  */
 export default function AdminNotices() {
   // 헤더 공지 알림과 같은 쿼리를 쓴다. 바꾸면 헤더 목록도 함께 새로 받는다.
-  const { data: notices = [], isLoading, isError, refetch }: { data?: Notice[]; isLoading: boolean; isError: boolean; refetch: () => unknown } = useNotices();
+  const { data: notices = [], isLoading, error, refetch }: { data?: Notice[]; isLoading: boolean; error: unknown; refetch: () => unknown } = useNotices();
   const run = useAdminRun(QUERY_KEYS.notices);
   const [form, setForm] = useState<Form>(EMPTY);
   const [files, setFiles] = useState<File[]>([]);
@@ -111,7 +111,7 @@ export default function AdminNotices() {
       ) : (
         <div id="admin-notice-panel-list" role="tabpanel" aria-labelledby="admin-notice-tab-list" className={styles.stack}>
           <section className={styles.tableCard}>
-            <TableState loading={isLoading} error={isError} onRetry={refetch} empty={notices.length === 0 && '등록된 공지사항이 없습니다.'}>
+            <TableState loading={isLoading} error={error} onRetry={refetch} empty={notices.length === 0 && '등록된 공지사항이 없습니다.'}>
               <div className={styles.tableScroll}>
                 <table className={styles.table}>
                   <thead>

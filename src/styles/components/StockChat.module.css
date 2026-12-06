@@ -135,6 +135,12 @@
 .chat-msg-time.mine  { text-align: right; }
 .chat-msg-time.other { text-align: left; }
 
+.chat-send-error {
+  margin: 0 0 6px;
+  color: var(--danger);
+  font-size: 12px;
+}
+
 .chat-input-row {
   display: flex;
   gap: 7px;

@@ -16,6 +16,7 @@ import { SkeletonCards, SkeletonTable } from '../components/StockListSkeleton';
 import { useStockPrices, useWatchlist, useToggleWatchlist, QUERY_KEYS } from '../hooks/useQueries';
 import styles from '../styles/pages/DashboardPage.module.css';
 import { formatBasDt, latestBasDt } from '../utils/marketStatus';
+import { serverMessage } from '../api/axiosInstance';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointElement, Title, Tooltip, Legend);
 
@@ -32,6 +33,7 @@ export default function DashboardPage() {
     data: stocks = [],
     isLoading: stocksLoading,
     isError: stocksError,
+    error: stocksLoadError,
     isFetching: stocksFetching,
     refetch: refetchStocks,
   } = useStockPrices();
@@ -53,7 +55,7 @@ export default function DashboardPage() {
       await toggleWatchMutation.mutateAsync({ itemId, isWatched });
     } catch (err) {
       // 로그인 만료는 axios 인터셉터가 로그인 화면으로 보낸다. 여기서는 서버 안내만 보여준다.
-      showToast(err.response?.data?.message || '관심종목 변경에 실패했어요.', 'error');
+      showToast(serverMessage(err) || '관심종목 변경에 실패했어요.', 'error');
     }
   };
 
@@ -93,6 +95,7 @@ export default function DashboardPage() {
             tone="error"
             title="시세 정보를 불러오지 못했어요"
             description="네트워크 연결 또는 서버 상태를 확인한 뒤 다시 시도해 주세요."
+            error={stocksLoadError}
             actionLabel="다시 시도"
             onAction={() => refetchStocks()}
           />

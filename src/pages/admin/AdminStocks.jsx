@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import api from '../../api/axiosInstance';
+import api, { serverMessage } from '../../api/axiosInstance';
 import { useToast } from '../../hooks/useToast';
 import { adminKey, useAdminQuery, useAdminRun } from './adminQueries';
 import { toYYYYMMDD } from '../../utils/dateUtils';
@@ -23,7 +23,7 @@ function BulkCollect() {
   const [years, setYears] = useState(1);
   // 수집 중에만 2초마다 진행 상황을 다시 받는다(통계 화면과 같은 쿼리).
   const STATUS_PATH = '/stock/collect/history/status';
-  const { data: status = null } = useAdminQuery(STATUS_PATH, undefined, {
+  const { data: status = null, error: statusError } = useAdminQuery(STATUS_PATH, undefined, {
     refetchInterval: q => (q.state.data?.status === 'running' ? 2000 : false),
   });
 
@@ -33,7 +33,7 @@ function BulkCollect() {
       // 서버가 상태를 바꾸기 전에 다시 받아도 폴링이 멈추지 않게 먼저 '수집 중'으로 둔다.
       queryClient.setQueryData(adminKey(STATUS_PATH), s => ({ status: 'running', current: fromIndex, total: s?.total || 0 }));
     } catch (err) {
-      showToast(err.response?.data?.message || '수집을 시작하지 못했습니다.', 'error');
+      showToast(serverMessage(err) || '수집을 시작하지 못했습니다.', 'error');
     }
   };
 
@@ -60,6 +60,7 @@ function BulkCollect() {
         </div>
         <div className={styles.progressBar}><div style={{ width: `${status?.status === 'done' ? 100 : pct}%` }} /></div>
       </div>
+      {statusError && <p className={styles.empty} role="alert">{serverMessage(statusError) || '수집 진행 상황을 불러오지 못했습니다.'}</p>}
 
       <div className={styles.collectControls}>
         <FilterChips
@@ -85,7 +86,7 @@ const mmdd = basDt => `${basDt.slice(0, 4)}-${basDt.slice(4, 6)}-${basDt.slice(6
 
 // 수집 누락 점검: 최근 30일 평일별 저장 건수. 나중에 자동화(RPA)가 같은 API로 매일 점검·재수집한다.
 function CollectGaps() {
-  const { data: rows = [], isLoading: loading, isError, refetch } = useAdminQuery('/admin/collect/gaps', { days: 30 });
+  const { data: rows = [], isLoading: loading, error, refetch } = useAdminQuery('/admin/collect/gaps', { days: 30 });
   const run = useAdminRun();
   const [busy, setBusy] = useState(null);
 
@@ -106,7 +107,7 @@ function CollectGaps() {
         </div>
         <span className={`${styles.state} ${missing ? styles.stateWarn : styles.stateOk}`}>{loading ? '확인 중' : missing ? `누락 ${missing}일` : '누락 없음'}</span>
       </div>
-      <TableState loading={loading} error={isError} onRetry={refetch} empty={rows.length === 0 && '데이터가 없습니다.'}>
+      <TableState loading={loading} error={error} onRetry={refetch} empty={rows.length === 0 && '데이터가 없습니다.'}>
         <div className={styles.tableScroll}>
           <table className={styles.table}>
             <thead>
@@ -144,7 +145,7 @@ function CollectGaps() {
 
 export default function AdminStocks() {
   const { showToast } = useToast();
-  const { data: stocks = [], isLoading: loading, isError, refetch } = useAdminQuery('/admin/stocks');
+  const { data: stocks = [], isLoading: loading, error, refetch } = useAdminQuery('/admin/stocks');
   const [market, setMarket] = useState('ALL');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
@@ -164,7 +165,7 @@ export default function AdminStocks() {
       const { data } = await api.post(`/stock/prices/${s.ticker}/collect`, null, { params: rangeParams(1) });
       showToast(`${s.name}: ${data}`, 'success');
     } catch (err) {
-      showToast(err.response?.data?.message || `${s.name} 수집에 실패했습니다.`, 'error');
+      showToast(serverMessage(err) || `${s.name} 수집에 실패했습니다.`, 'error');
     } finally {
       setCollecting(null);
     }
@@ -193,7 +194,7 @@ export default function AdminStocks() {
           <FilterChips label="시장" options={options} value={market} onChange={v => { setMarket(v); setPage(1); }} />
           <SearchBox label="종목 검색" placeholder="종목명 · 코드" value={q} onChange={v => { setQ(v); setPage(1); }} />
         </div>
-        <TableState loading={loading} error={isError} onRetry={refetch} empty={list.length === 0 && '조건에 맞는 종목이 없습니다.'}>
+        <TableState loading={loading} error={error} onRetry={refetch} empty={list.length === 0 && '조건에 맞는 종목이 없습니다.'}>
           <div className={styles.tableScroll}>
             <table className={styles.table}>
               <thead>

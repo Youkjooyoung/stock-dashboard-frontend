@@ -46,8 +46,21 @@ export const tryRefresh = async (): Promise<string> => {
 // 서버가 리프레시 토큰을 거절했는지(401·403). 응답 없는 네트워크 오류나 서버 재시작 중 5xx 면 로그인을 유지한다.
 export const isAuthRejection = (err: unknown) => [401, 403].includes((err as { response?: { status?: number } } | null)?.response?.status ?? 0);
 
-// 서버가 보낸 오류 문구(화면에 보여도 되는 값). 없으면 undefined 라 호출부가 기본 문구를 붙인다.
-export const serverMessage = (err: unknown): string | undefined => (err as { response?: { data?: { message?: string } } } | null)?.response?.data?.message;
+// 사용자에게 보여 줄 오류 문구. 서버가 보낸 message(화면에 보여도 되는 값)가 먼저다.
+// 없으면 연결 끊김·시간 초과·용량 초과·서버 장애처럼 상황을 알 수 있는 문구를 주고, 그 밖에는 undefined 라 호출부가 기본 문구를 붙인다.
+export const serverMessage = (err: unknown): string | undefined => {
+  const e = err as { code?: string; response?: { status?: number; data?: { message?: unknown } } } | null;
+  const message = e?.response?.data?.message;
+  if (typeof message === 'string' && message.trim()) return message;
+  if (!e || typeof e !== 'object' || !('isAxiosError' in e || 'response' in e || 'code' in e)) return undefined;
+  if (e.code === 'ECONNABORTED' || e.code === 'ETIMEDOUT') return '응답이 늦어지고 있어요. 잠시 후 다시 시도해 주세요.';
+  const status = e.response?.status;
+  if (!status) return e.code === 'ERR_CANCELED' ? undefined : '서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+  if (status === 413) return '파일이 너무 커요. 크기를 줄여서 다시 올려 주세요.';
+  if (status === 429) return '요청이 너무 많아요. 잠시 후 다시 시도해 주세요.';
+  if (status >= 500) return '서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
+  return undefined;
+};
 // ─────────────────────────────────────────────────────────
 
 api.interceptors.response.use(
@@ -59,7 +72,8 @@ api.interceptors.response.use(
     const hasToken        = !!getAccessToken() || !!localStorage.getItem('userEmail');
 
     // 로그인·가입 같은 인증 요청의 401/403(잠김 등)은 그 자체가 답이다. 갱신을 시도하면 실패 시 화면이 새로 열려 안내가 사라진다.
-    if ((status === 403 && !hasToken) || originalRequest?.url?.startsWith('/auth/')) {
+    // 로그인한 적 없는 방문자의 401·403 도 갱신할 세션이 없으니 그대로 돌려준다(공지처럼 공개 화면에서 로그인 화면으로 튕기지 않게).
+    if (([401, 403].includes(status) && !hasToken) || originalRequest?.url?.startsWith('/auth/')) {
       return Promise.reject(error);
     }
 

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import StockChat from './StockChat';
@@ -7,6 +7,8 @@ import StockOverview from './StockOverview';
 import StockPriceChart from './StockPriceChart';
 import { useStockDetail, useStockNews, useCollectTickerHistory } from '../hooks/useQueries';
 import useAuthStore from '../store/authStore';
+import { serverMessage } from '../api/axiosInstance';
+import { useToast } from '../hooks/useToast';
 import { SkeletonNews } from './StockModalSkeleton';
 import { toYYYYMMDD, formatNewsDate } from '../utils/dateUtils';
 import { formatBasDt } from '../utils/marketStatus';
@@ -80,8 +82,8 @@ export default function StockModal({ stock, onClose }: { stock: StockPrice | nul
   const tabGroupRef = useRef<HTMLDivElement>(null);
   const modalBodyRef = useRef<HTMLDivElement>(null);
 
-  const { data: detailData = [], isLoading: chartLoading } = useStockDetail(stock?.srtnCd);
-  const { data: news = [], isLoading: newsLoading } = useStockNews(stock?.itmsNm);
+  const { data: detailData = [], isLoading: chartLoading, error: chartError } = useStockDetail(stock?.srtnCd);
+  const { data: news = [], isLoading: newsLoading, error: newsError } = useStockNews(stock?.itmsNm);
 
   // 열리면 닫기 버튼에 포커스, Esc·포커스 가두기·포커스 복귀·스크롤 잠금은 useDialog 가 맡는다.
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -101,6 +103,8 @@ export default function StockModal({ stock, onClose }: { stock: StockPrice | nul
   const autoCollected = useRef(new Set<string>());
   const ticker = stock?.srtnCd;
   const { mutate: collect } = collectMutation;
+  const { showToast } = useToast();
+  const collectFailed = useCallback((err: unknown) => showToast(serverMessage(err) || '과거 시세를 수집하지 못했습니다.', 'error'), [showToast]);
   useEffect(() => {
     if (!isAdmin || activeTab !== 'chart' || chartLoading || !ticker) return;
     if (detailData.length >= AUTO_COLLECT_MIN_DAYS || autoCollected.current.has(ticker)) return;
@@ -108,8 +112,8 @@ export default function StockModal({ stock, onClose }: { stock: StockPrice | nul
     const end = new Date();
     const start = new Date();
     start.setFullYear(start.getFullYear() - 1);
-    collect({ startDate: toYYYYMMDD(start), endDate: toYYYYMMDD(end) });
-  }, [isAdmin, activeTab, chartLoading, ticker, detailData.length, collect]);
+    collect({ startDate: toYYYYMMDD(start), endDate: toYYYYMMDD(end) }, { onError: collectFailed });
+  }, [isAdmin, activeTab, chartLoading, ticker, detailData.length, collect, collectFailed]);
 
   function handleCollect(months: number) {
     const end = new Date();
@@ -117,7 +121,7 @@ export default function StockModal({ stock, onClose }: { stock: StockPrice | nul
     start.setMonth(start.getMonth() - months);
     collectMutation.mutate(
       { startDate: toYYYYMMDD(start), endDate: toYYYYMMDD(end) },
-      { onSuccess: () => setCollectOpen(false) }
+      { onSuccess: () => setCollectOpen(false), onError: collectFailed }
     );
   }
 
@@ -262,7 +266,7 @@ export default function StockModal({ stock, onClose }: { stock: StockPrice | nul
                 </div>
 
                 <div className={styles['modal-chart-canvas']}>
-                  <StockPriceChart name={stock.itmsNm} data={detailData} loading={chartLoading} chartType={chartType} period={period} />
+                  <StockPriceChart name={stock.itmsNm} data={detailData} loading={chartLoading} error={chartError} chartType={chartType} period={period} />
                 </div>
               </div>
             )}
@@ -272,6 +276,8 @@ export default function StockModal({ stock, onClose }: { stock: StockPrice | nul
               <div className={styles['modal-news-wrap']}>
                 {newsLoading ? (
                   <SkeletonNews />
+                ) : newsError && news.length === 0 ? (
+                  <div className={styles['modal-news-empty']} role="alert">{serverMessage(newsError) || '뉴스를 불러오지 못했어요.'}</div>
                 ) : news.length > 0 ? (
                   news.map((n: NewsItem, i: number) => (
                     <a

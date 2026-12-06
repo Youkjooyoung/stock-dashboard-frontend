@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import api from '../../api/axiosInstance';
+import api, { serverMessage } from '../../api/axiosInstance';
 import { QUERY_KEYS, useAiUsage, useInvestStyle } from '../../hooks/useQueries';
 import { useToast } from '../../hooks/useToast';
 import section from '../../styles/pages/SectionPage.module.css';
@@ -15,8 +15,8 @@ const STYLES = [
 export default function AiSettingsTab() {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const { data: usage } = useAiUsage();
-  const { data: style = '' } = useInvestStyle();
+  const { data: usage, error: usageError } = useAiUsage();
+  const { data: style = '', error: styleError } = useInvestStyle();
 
   const save = async (value) => {
     try {
@@ -24,7 +24,7 @@ export default function AiSettingsTab() {
       queryClient.setQueryData(QUERY_KEYS.investStyle, value);
       showToast(value ? '투자 성향을 저장했어요.' : '투자 성향을 해제했어요.', 'success');
     } catch (err) {
-      showToast(err.response?.data?.message || '저장하지 못했어요.', 'error');
+      showToast(serverMessage(err) || '저장하지 못했어요.', 'error');
     }
   };
 
@@ -36,7 +36,9 @@ export default function AiSettingsTab() {
     <>
       <section className={section.card}>
         <h2 className={section.cardTitle}>AI 분석 사용량</h2>
-        <p className={section.rowDesc}>최근 1시간 동안 {used}회 사용 · 한도 {limit}회 · 남은 횟수 {Math.max(0, limit - used)}회</p>
+        {usageError
+          ? <p className={section.rowDesc} role="alert">{serverMessage(usageError) || 'AI 사용량을 불러오지 못했어요.'}</p>
+          : <p className={section.rowDesc}>최근 1시간 동안 {used}회 사용 · 한도 {limit}회 · 남은 횟수 {Math.max(0, limit - used)}회</p>}
         <div className={section.usageBar} role="progressbar" aria-valuenow={used} aria-valuemin={0} aria-valuemax={limit} aria-label="AI 분석 사용량">
           <div style={{ width: `${pct}%` }} />
         </div>
@@ -45,6 +47,7 @@ export default function AiSettingsTab() {
       <section className={section.card}>
         <h2 className={section.cardTitle}>투자 성향</h2>
         <p className={section.rowDesc}>정해 두면 AI 종목·포트폴리오 분석이 이 성향에 맞춰 답해요. 투자 판단은 직접 하셔야 해요.</p>
+        {styleError && <p className={section.rowDesc} role="alert">{serverMessage(styleError) || '저장된 투자 성향을 불러오지 못했어요.'}</p>}
         <div className={section.choiceList} role="radiogroup" aria-label="투자 성향">
           {STYLES.map(s => (
             <button

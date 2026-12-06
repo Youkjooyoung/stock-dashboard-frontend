@@ -2,7 +2,7 @@
 const SCRIPT_SRC = 'https://cdn.iamport.kr/v1/iamport.js';
 const CHANNEL_KEY = 'channel-key-9d22f33f-5c96-4c09-ace1-957763da1b9e';
 
-interface CertResponse { success: boolean; imp_uid?: string }
+interface CertResponse { success: boolean; imp_uid?: string; error_msg?: string }
 interface Imp {
     init(key: string | undefined): void;
     certification(params: Record<string, unknown>, callback: (rsp: CertResponse) => void): void;
@@ -24,7 +24,7 @@ export function requestCertification(): Promise<string> {
     return new Promise((resolve, reject) => {
         IMP.certification({ merchant_uid: `cert_${Date.now()}`, channel_key: CHANNEL_KEY, popup: true }, (rsp) => {
             if (rsp.success && rsp.imp_uid) resolve(rsp.imp_uid);
-            else reject(new Error('본인인증이 실패했어요.'));
+            else reject(new Error(rsp.error_msg || '본인인증이 실패했어요.')); // 취소·실패 이유는 PortOne 이 알려 준다
         });
     });
 }

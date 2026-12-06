@@ -1,3 +1,4 @@
+import { serverMessage } from '../../api/axiosInstance';
 import styles from '../../styles/pages/AdminPage.module.css';
 
 // 관리자 화면들이 같이 쓰는 필터 칩·검색창·페이지 버튼·빈 화면.
@@ -55,7 +56,7 @@ export function TableState({ loading, error, onRetry, empty, children }) {
   if (error) {
     return (
       <p className={styles.empty} role="alert">
-        목록을 불러오지 못했습니다.{' '}
+        {serverMessage(error) || '목록을 불러오지 못했습니다.'}{' '}
         {onRetry && <button type="button" className={styles.btnSm} onClick={onRetry}>다시 시도</button>}
       </p>
     );

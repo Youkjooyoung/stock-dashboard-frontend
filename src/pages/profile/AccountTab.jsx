@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import api from '../../api/axiosInstance';
+import api, { serverMessage } from '../../api/axiosInstance';
 import useAuthStore from '../../store/authStore';
 import { useUnlinkSocial } from '../../hooks/useQueries';
 import IdentityVerifyModal from '../../components/IdentityVerifyModal';
@@ -41,10 +41,10 @@ export default function AccountTab({ email, socialLinks, section: active }) {
       setSocialMsg(`${p === 'kakao' ? '카카오' : '구글'} 계정 연동이 완료됐어요.`);
       setSocialMsgType('success');
     } else if (params.get('linkError')) {
-      setSocialMsg('소셜 계정 연동에 실패했어요.');
+      setSocialMsg(location.state?.linkError || '소셜 계정 연동에 실패했어요.');
       setSocialMsgType('error');
     }
-  }, [location.search]);
+  }, [location.search, location.state?.linkError]);
 
   // 토큰을 URL 에 싣지 않는다. 서버가 일회용 state 를 붙인 소셜 로그인 주소를 돌려준다.
   const startSocialLink = async (provider) => {
@@ -52,7 +52,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
       const { data } = await api.post(`/auth/link/${provider}/start`);
       window.location.href = data.url;
     } catch (err) {
-      setSocialMsg(err.response?.data?.message || '소셜 계정 연동을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      setSocialMsg(serverMessage(err) || '소셜 계정 연동을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');
       setSocialMsgType('error');
     }
   };
@@ -67,7 +67,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
       await unlinkSocialMutation.mutateAsync(provider);
       setSocialMsg('연동이 해제됐어요.'); setSocialMsgType('success');
     } catch (err) {
-      setSocialMsg(err.response?.data?.message || '연동 해제에 실패했어요.'); setSocialMsgType('error');
+      setSocialMsg(serverMessage(err) || '연동 해제에 실패했어요.'); setSocialMsgType('error');
     }
   };
 
@@ -105,7 +105,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
       logout();
       navigate('/login');
     } catch (err) {
-      setDeleteMsg(err.response?.data?.message || '탈퇴 처리 중 오류가 발생했어요.');
+      setDeleteMsg(serverMessage(err) || '탈퇴 처리 중 오류가 발생했어요.');
       setDeleting(false);
     }
   };

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import useAuthStore from '../store/authStore';
 import { API_BASE_URL } from '../config/env';
 import { createOAuthState } from '../utils/oauthState';
@@ -19,6 +19,7 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(!!localStorage.getItem('savedEmail'));
   const [showResend, setShowResend] = useState(false);
   const [resendStatus, setResendStatus] = useState(null);
+  const [resendError, setResendError] = useState('');
   const [cooldown, setCooldown]     = useState(0);
   const cooldownRef                 = useRef(null);
 
@@ -54,7 +55,7 @@ export default function LoginPage() {
       const from = location.state?.from;
       navigate(role === 'ADMIN' ? '/admin' : (from && from !== '/login' ? from : '/'), { replace: true });
     } catch (err) {
-      const msg = err.response?.data?.message || '로그인에 실패했어요.';
+      const msg = serverMessage(err) || '로그인에 실패했어요.';
       setError(msg);
       if (msg === '이메일 인증이 필요합니다.') setShowResend(true);
     } finally {
@@ -75,7 +76,9 @@ export default function LoginPage() {
           return prev - 1;
         });
       }, 1000);
-    } catch {
+    } catch (err) {
+      // 시간당 재발송 한도 등 서버가 알려 준 이유를 보여 준다.
+      setResendError(serverMessage(err) || '발송에 실패했어요. 잠시 후 다시 시도해 주세요.');
       setResendStatus('error');
     }
   };
@@ -147,7 +150,7 @@ export default function LoginPage() {
                 <p className={styles['resend-msg-success']}>인증 메일을 다시 보냈어요. 받은 편지함을 확인해 주세요.</p>
               )}
               {resendStatus === 'error' && (
-                <p className={styles['resend-msg-error']}>발송에 실패했어요. 잠시 후 다시 시도해 주세요.</p>
+                <p className={styles['resend-msg-error']} role="alert">{resendError}</p>
               )}
             </div>
           )}

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../hooks/useToast';
 import useAuthStore from '../store/authStore';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import { consumeOAuthState } from '../utils/oauthState';
 
 export default function OAuthCallbackPage() {
@@ -46,7 +46,7 @@ export default function OAuthCallbackPage() {
       })
       .catch(err => {
         // 탈퇴·잠금·관리자 계정 등 서버가 알려 준 이유를 보여 준다.
-        showToast(err.response?.data?.message || '소셜 로그인에 실패했어요.', 'error');
+        showToast(serverMessage(err) || '소셜 로그인에 실패했어요.', 'error');
         navigate('/login', { replace: true });
       });
   }, [navigate, setAuth, showToast]);

@@ -17,7 +17,7 @@ const formatDate = (v: string | null) => (v ? new Date(v).toLocaleString('ko-KR'
 export default function InquiryTab() {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const { data: inquiries = [], isLoading, refetch }: { data?: Inquiry[]; isLoading: boolean; refetch: () => unknown } = useMyInquiries();
+  const { data: inquiries = [], isLoading, error, refetch }: { data?: Inquiry[]; isLoading: boolean; error: unknown; refetch: () => unknown } = useMyInquiries();
   const [category, setCategory] = useState('');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -26,7 +26,7 @@ export default function InquiryTab() {
   const [sending, setSending] = useState(false);
   const [openId, setOpenId] = useState<number | null>(null);
   const [view, setView] = useState<'list' | 'write' | null>(null);
-  const current = view ?? (isLoading || inquiries.length ? 'list' : 'write');
+  const current = view ?? (isLoading || error || inquiries.length ? 'list' : 'write'); // 못 불러왔으면 '없음'으로 보지 않는다
 
   useEffect(() => { if (!isLoading) markSeen(INQUIRIES_SEEN_KEY); }, [isLoading]);
 
@@ -89,7 +89,8 @@ export default function InquiryTab() {
       ) : (
         <div id="inquiry-panel-list" role="tabpanel" aria-labelledby="inquiry-tab-list">
           {isLoading && <p className={section.rowDesc}>불러오는 중이에요…</p>}
-          {!isLoading && inquiries.length === 0 && <p className={section.rowDesc}>남긴 문의가 없어요.</p>}
+          {!isLoading && !!error && <p className={section.rowDesc} role="alert">{serverMessage(error) || '문의 목록을 불러오지 못했어요.'}</p>}
+          {!isLoading && !error && inquiries.length === 0 && <p className={section.rowDesc}>남긴 문의가 없어요.</p>}
           <ul className={section.noticeList}>
             {inquiries.map(q => {
               const open = openId === q.inquiryId;

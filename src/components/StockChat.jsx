@@ -1,14 +1,16 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import useStomp from '../hooks/useStomp';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import styles from '../styles/components/StockChat.module.css';
 
 export default function StockChat({ ticker, stockName }) {
   const [messages, setMessages]       = useState([]);
   const [input, setInput]             = useState('');
   const [connected, setConnected]     = useState(false);
-  const [errorTicker, setErrorTicker] = useState(null); // 이력을 못 불러온 종목(종목이 바뀌면 자연히 풀린다)
-  const historyError = errorTicker === ticker;
+  const [historyFailure, setHistoryFailure] = useState(null); // 이력을 못 불러온 종목과 이유(종목이 바뀌면 자연히 풀린다)
+  const historyError = historyFailure?.ticker === ticker ? historyFailure.message : '';
+  const [socketError, setSocketError] = useState('');
+  const [sendError, setSendError] = useState('');
   const [profileImageUrl, setProfileImageUrl] = useState('');
   const listRef = useRef(null);
 
@@ -31,7 +33,7 @@ export default function StockChat({ ticker, stockName }) {
         const ids = new Set(res.data.map(m => m.msgId));
         setMessages(prev => [...res.data, ...prev.filter(m => m.ticker === ticker && !ids.has(m.msgId))]);
       })
-      .catch(() => { if (alive) setErrorTicker(ticker); });
+      .catch(err => { if (alive) setHistoryFailure({ ticker, message: serverMessage(err) || '이전 대화를 불러오지 못했어요.' }); });
     return () => { alive = false; };
   }, [ticker]);
 
@@ -42,8 +44,18 @@ export default function StockChat({ ticker, stockName }) {
       const data = JSON.parse(msg.body);
       setMessages(prev => [...prev, data]);
     },
-    onConnect: () => setConnected(true),
+    onConnect: (client) => {
+      setConnected(true);
+      setSocketError('');
+      // 전송이 거절되면(빈 내용, 길이 초과, 도배 등) 서버가 보낸 사람에게만 이유를 보낸다.
+      client.subscribe('/user/queue/errors', msg => {
+        let message = '';
+        try { message = JSON.parse(msg.body).message; } catch { /* 형식이 다르면 기본 문구 */ }
+        setSendError(message || '메시지를 보내지 못했어요.');
+      });
+    },
     onDisconnect: () => setConnected(false),
+    onError: (message) => setSocketError(message || '채팅 서버가 연결을 거절했어요. 잠시 후 다시 연결해요.'),
   }), []);
 
   const clientRef = useStomp(`/topic/chat/${ticker}`, chatSocketOptions);
@@ -62,6 +74,7 @@ export default function StockChat({ ticker, stockName }) {
       body: JSON.stringify({ content }),
     });
     setInput('');
+    setSendError('');
   };
 
   const handleKeyDown = (e) => {
@@ -83,12 +96,12 @@ export default function StockChat({ ticker, stockName }) {
       <div className={styles['chat-header']}>
         <span className={styles['chat-title']}>💬 {stockName} 토론</span>
         <span className={`${styles['chat-status-dot']} ${connected ? styles.connected : styles.disconnected}`} />
-        <span className={styles['chat-status-text']}>{connected ? '연결됨' : '연결 중..'}</span>
+        <span className={styles['chat-status-text']}>{connected ? '연결됨' : socketError || '연결 중..'}</span>
       </div>
 
       <div className={styles['chat-message-list']} ref={listRef}>
         {historyError && (
-          <div className={styles['chat-empty']} role="alert">이전 대화를 불러오지 못했어요. 새 메시지는 계속 받아요.</div>
+          <div className={styles['chat-empty']} role="alert">{historyError} 새 메시지는 계속 받아요.</div>
         )}
         {!historyError && messages.length === 0 && (
           <div className={styles['chat-empty']}>첫 번째 의견을 남겨 보세요!</div>
@@ -123,6 +136,7 @@ export default function StockChat({ ticker, stockName }) {
         })}
       </div>
 
+      {sendError && <p className={styles['chat-send-error']} role="alert">{sendError}</p>}
       <div className={styles['chat-input-row']}>
         <input
           className={styles['chat-input']}

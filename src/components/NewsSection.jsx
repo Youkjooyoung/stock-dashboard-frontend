@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { serverMessage } from '../api/axiosInstance';
 import { useNews } from '../hooks/useQueries';
 import { formatNewsDate } from '../utils/dateUtils';
 import styles from '../styles/components/NewsSection.module.css';
@@ -21,7 +22,7 @@ export default function NewsSection({ stockName }) {
   const [query, setQuery] = useState(stockName || '코스피');
   const [inputVal, setInputVal] = useState(query);
 
-  const { data: news = [], isLoading, isError, refetch } = useNews(query);
+  const { data: news = [], isLoading, isError, error, refetch } = useNews(query);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -48,7 +49,7 @@ export default function NewsSection({ stockName }) {
         <NewsSkeleton />
       ) : isError ? (
         <div className={styles['news-empty']} role="alert">
-          뉴스를 불러오지 못했어요.{' '}
+          {serverMessage(error) || '뉴스를 불러오지 못했어요.'}{' '}
           <button type="button" className={styles['news-search-btn']} onClick={() => refetch()}>다시 시도</button>
         </div>
       ) : (

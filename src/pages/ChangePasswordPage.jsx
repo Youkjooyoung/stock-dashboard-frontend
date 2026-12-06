@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import useAuthStore from '../store/authStore';
 import IdentityVerifyModal from '../components/IdentityVerifyModal';
 import shared from '../styles/pages/AuthShared.module.css';
@@ -53,7 +53,7 @@ export default function ChangePasswordPage() {
       // 이동할 때까지 버튼을 잠가 둔다(이미 쓴 인증 토큰으로 다시 보내지 않게).
       setTimeout(() => { logout(); navigate('/login'); }, 2000);
     } catch (err) {
-      setMsg(err.response?.data?.message || '비밀번호 변경에 실패했어요.'); setMsgType('error');
+      setMsg(serverMessage(err) || '비밀번호 변경에 실패했어요.'); setMsgType('error');
       setLoading(false);
     }
   };

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import shared from '../styles/pages/AuthShared.module.css';
 
 export default function VerifyEmailPage() {
@@ -19,7 +19,7 @@ export default function VerifyEmailPage() {
       setResendStatus('sent');
       setTimeout(() => setResendStatus(null), 60000); // 60초 뒤 다시 보낼 수 있다(로그인 화면과 같은 간격)
     } catch (err) {
-      setErrorMsg(err.response?.data?.message || '이메일을 확인하거나 잠시 후 다시 시도해 주세요.');
+      setErrorMsg(serverMessage(err) || '이메일을 확인하거나 잠시 후 다시 시도해 주세요.');
       setResendStatus('error');
     }
   };
@@ -39,7 +39,7 @@ export default function VerifyEmailPage() {
         setStatus('success');
         setTimeout(() => navigate('/login'), 3000);
       })
-      .catch(err => { setErrorMsg(err.response?.data?.message || ''); setStatus('error'); });
+      .catch(err => { setErrorMsg(serverMessage(err) || ''); setStatus('error'); });
   }, [navigate]);
 
   if (status === 'loading') {

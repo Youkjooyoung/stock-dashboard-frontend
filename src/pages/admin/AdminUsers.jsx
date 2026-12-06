@@ -22,7 +22,7 @@ function stateOf(u) {
 }
 
 export default function AdminUsers({ initialFilter = 'ALL' }) {
-  const { data: users = [], isLoading, isError, refetch } = useAdminQuery('/admin/users');
+  const { data: users = [], isLoading, error, refetch } = useAdminQuery('/admin/users');
   const run = useAdminRun();
   const [filter, setFilter] = useState(initialFilter);
   const [q, setQ] = useState('');
@@ -70,7 +70,7 @@ export default function AdminUsers({ initialFilter = 'ALL' }) {
       </div>
 
       <section className={styles.tableCard}>
-        <TableState loading={isLoading} error={isError} onRetry={refetch} empty={list.length === 0 && '조건에 맞는 회원이 없습니다.'}>
+        <TableState loading={isLoading} error={error} onRetry={refetch} empty={list.length === 0 && '조건에 맞는 회원이 없습니다.'}>
           <div className={styles.tableScroll}>
             <table className={styles.table}>
               <thead>

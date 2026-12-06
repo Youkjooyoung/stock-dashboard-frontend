@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import shared from '../styles/pages/AuthShared.module.css';
 
 export default function ForgotPasswordPage() {
@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
             await api.post('/auth/forgot-password', { email });
             setStatus('sent');
         } catch (err) {
-            setError(err.response?.data?.message || '오류가 발생했어요. 잠시 후 다시 시도해 주세요.');
+            setError(serverMessage(err) || '오류가 발생했어요. 잠시 후 다시 시도해 주세요.');
             setStatus('idle');
         }
     };

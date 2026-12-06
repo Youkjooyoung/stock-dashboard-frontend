@@ -11,7 +11,7 @@ import {
   Chart as ChartJS, CategoryScale, LinearScale,
   LineElement, PointElement, Title, Tooltip, Legend
 } from 'chart.js';
-import api from '../api/axiosInstance';
+import api, { serverMessage } from '../api/axiosInstance';
 import { useStockPrices } from '../hooks/useQueries';
 import { pickStock } from '../utils/stockSearch';
 import styles from '../styles/pages/ComparePage.module.css';
@@ -103,7 +103,7 @@ export default function ComparePage() {
       setChartData(chartData);
       setStatsData(stats);
     },
-    onError: (err) => showToast(err.response?.data?.message || '조회에 실패했어요. 종목을 확인해 주세요.', 'error'),
+    onError: (err) => showToast(serverMessage(err) || '조회에 실패했어요. 종목을 확인해 주세요.', 'error'),
   });
 
   const handleSearch = () => {
