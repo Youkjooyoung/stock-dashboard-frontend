@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import api, { serverMessage } from '../api/axiosInstance';
 import useDialog from '../hooks/useDialog';
+import { loadPortOne, requestCertification } from '../utils/portone';
 import styles from '../styles/components/IdentityVerifyModal.module.css';
 
 export default function IdentityVerifyModal({ onVerified, onClose, title, description }) {
@@ -8,51 +9,29 @@ export default function IdentityVerifyModal({ onVerified, onClose, title, descri
     const [error, setError] = useState('');
     const dialogRef = useDialog(true, onClose);
 
-    useEffect(() => {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.iamport.kr/v1/iamport.js';
-        script.async = true;
-        document.head.appendChild(script);
-        return () => {
-            if (document.head.contains(script)) {
-                document.head.removeChild(script);
-            }
-        };
-    }, []);
+    useEffect(loadPortOne, []);
 
-    const handleVerify = () => {
-        const { IMP } = window;
-        if (!IMP) {
-            setError('본인인증 모듈 로딩 중입니다. 잠시 후 다시 시도해 주십시오.');
+    const handleVerify = async () => {
+        setError('');
+        setLoading(true); // 팝업이 열린 동안 버튼을 숨긴다
+
+        let impUid;
+        try {
+            impUid = await requestCertification();
+        } catch (err) {
+            setLoading(false);
+            setError(err.message); // 모듈 로딩 중·취소·실패 이유
             return;
         }
 
-        setError('');
-        setLoading(true);
-
-        IMP.init(import.meta.env.VITE_PORTONE_IMP_KEY);
-        IMP.certification({
-            merchant_uid: `cert_${Date.now()}`,
-            channel_key: 'channel-key-9d22f33f-5c96-4c09-ace1-957763da1b9e',
-            popup: true
-        }, async (rsp) => {
-            if (!rsp.success) {
-                setLoading(false);
-                setError(rsp.error_msg || '본인인증이 취소되었거나 실패했습니다.');
-                return;
-            }
-
-            try {
-                const { data } = await api.post('/auth/verify-identity', {
-                    impUid: rsp.imp_uid
-                });
-                setLoading(false);
-                onVerified(data.verifyToken);
-            } catch (err) {
-                setLoading(false);
-                setError(serverMessage(err) || '본인인증 확인에 실패했습니다.');
-            }
-        });
+        try {
+            const { data } = await api.post('/auth/verify-identity', { impUid });
+            setLoading(false);
+            onVerified(data.verifyToken);
+        } catch (err) {
+            setLoading(false);
+            setError(serverMessage(err) || '본인인증 확인에 실패했습니다.');
+        }
     };
 
     return (

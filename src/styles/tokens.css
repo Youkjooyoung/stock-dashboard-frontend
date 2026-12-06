@@ -112,7 +112,7 @@
   --warning-border: rgba(249, 38, 42, 0.20);
   --warning-text: #D40C1A;
 
-  --success: #00847C;
+  --success: var(--bm-mint-700);  /* 연한 배경(--success-soft) 위 글자 4.5:1 이상 (예전 #00847C 는 4.0:1) */
   --success-soft: rgba(0, 132, 124, 0.10);
 
   --on-primary: #FFFFFF;     /* 딥민트(#00847C) 위 글자 4.6:1 */
