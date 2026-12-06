@@ -47,6 +47,7 @@
   --z-modal: 1000;
   --z-toast: 1100;
   --z-skip-link: 1200;
+  --overlay: rgba(0, 0, 0, 0.45);        /* 모달 뒤 배경 */
   --overlay-strong: rgba(0, 0, 0, 0.85); /* 이미지 크게 보기 배경(밝게/어둡게 같음) */
 
   /* 등락: 한국 관례(빨강↑·파랑↓) 유지, 배민 red·frozen 계열 */
@@ -126,6 +127,7 @@
 
 /* ---------- Dark theme ---------- */
 [data-theme='dark'] {
+  --overlay: rgba(0, 0, 0, 0.6);
   --bg: #141414;
   --bg-elev: #1E1E1E;
   --bg-soft: #2A2A2A;
@@ -246,6 +248,19 @@
   --kakao:            #FEE500;
   --kakao-text:       #391B1B;
   --google:           #4285F4;
+  --google-bg:        #FFFFFF;   /* 구글 버튼은 두 테마 모두 흰 바탕(브랜드 가이드) */
+  --google-border:    #DADCE0;
+  --on-strong:        #FFFFFF;   /* 테마와 상관없이 진한 고정색(검정 메뉴·구글 파랑) 위 글자 */
+  --shadow-float:       0 6px 20px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.12);  /* 떠 있는 버튼 */
+  --shadow-float-hover: 0 10px 28px rgba(0, 0, 0, 0.24), 0 4px 10px rgba(0, 0, 0, 0.16);
+  --shadow-popover:     0 20px 60px rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.08); /* 패널·모달 */
+  --strength-1:       #FF4D4D;   /* 비밀번호 강도: 약함 → 강함 */
+  --strength-2:       #FF9800;
+  --strength-3:       #8BC34A;
+  --strength-4:       #00C853;
+  --medal-gold:       #F59E0B;   /* 메달 위 숫자는 --bm-ink(흰 글자는 2~3:1) */
+  --medal-silver:     #94A3B8;
+  --medal-bronze:     #CD7C2F;
   --red:              var(--warning-text);
   --green:            var(--success);
 

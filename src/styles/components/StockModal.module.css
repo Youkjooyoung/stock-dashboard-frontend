@@ -1,4 +1,3 @@
-/* stylelint-disable color-no-hex, color-named, function-disallowed-list -- 예전 하드코딩 색. 이 파일을 고칠 때 tokens.css 토큰으로 바꾸고 이 줄을 지운다 */
 /* ===================================================================
    StockModal — Light-first Bloomberg v2
    중앙 정렬 · 1px 디바이더 · 숫자는 tabular-nums mono · 색은 의미로만
@@ -7,7 +6,7 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(11, 13, 16, 0.38);
+  background: var(--overlay);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: flex;
@@ -630,10 +629,6 @@
 /* ===================================================================
    다크 모드
    =================================================================== */
-[data-theme="dark"] .modal-overlay {
-  background: rgba(0, 0, 0, 0.6);
-}
-
 [data-theme="dark"] .modal-stat-item:hover {
   background: var(--surface-2);
 }
@@ -664,13 +659,13 @@
 @media print {
   .modal-overlay {
     position: static;
-    background: white;
+    background: transparent;
   }
 
   .modal-box {
     box-shadow: none;
     max-height: none;
-    border: 1px solid #000;
+    border: 1px solid currentColor;
   }
 
   .modal-close,

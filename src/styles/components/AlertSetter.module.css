@@ -1,4 +1,3 @@
-/* stylelint-disable color-no-hex, color-named, function-disallowed-list -- 예전 하드코딩 색. 이 파일을 고칠 때 tokens.css 토큰으로 바꾸고 이 줄을 지운다 */
 /* ===================================================================
    AlertSetter — 목표가 알림 설정
    =================================================================== */
@@ -92,7 +91,7 @@
 
 .alert-price-input:focus {
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.10);
+  box-shadow: 0 0 0 3px var(--focus-glow);
 }
 
 .alert-price-input::placeholder { color: var(--text-4); }
