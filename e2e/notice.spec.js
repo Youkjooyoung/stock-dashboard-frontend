@@ -91,3 +91,14 @@ test('내용이 짧은 화면에서도 푸터는 화면 맨 아래에 붙는다'
   const { height } = page.viewportSize();
   expect(Math.abs(box.y + box.height - height)).toBeLessThanOrEqual(1);
 });
+
+test('넓은 화면에서 푸터는 대시보드 본문과 시작선·폭이 같다', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await mockApi(page);
+  await page.goto('/login');
+  await login(page);
+  const main = await page.locator('[class*="dashboard-main"]').boundingBox();
+  const inner = await page.getByRole('contentinfo').locator('> div').first().boundingBox();
+  expect(inner.x).toBe(main.x);
+  expect(inner.width).toBe(main.width);
+});

@@ -225,7 +225,8 @@
   animation: ticker-scroll 80s linear infinite;
 }
 .ticker-track-wrap:hover .ticker-track,
-.ticker-track-wrap:focus-within .ticker-track { animation-play-state: paused; }
+/* 키보드 포커스만 멈춘다. 마우스로 연 창을 닫을 때 돌아온 포커스로는 멈추지 않는다. */
+.ticker-track-wrap:has(:focus-visible) .ticker-track { animation-play-state: paused; }
 /* 시세 띠는 흐르는 것이 기능이라 OS의 '애니메이션 줄이기'에서도 멈추지 않는다(마우스를 올리거나 포커스하면 멈춤). 전역 규칙을 덮으려고 !important. */
 @media (prefers-reduced-motion: reduce) {
   .ticker .ticker-track {

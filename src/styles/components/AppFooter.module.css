@@ -7,9 +7,10 @@
 }
 
 .inner {
-  max-width: 1280px;
+  /* 대시보드·종목 비교와 같은 폭·여백이라 시작선이 맞는다. */
+  max-width: var(--max-width);
   margin: 0 auto;
-  padding: 40px 28px 96px;
+  padding: 40px 24px;
 }
 
 .top {
