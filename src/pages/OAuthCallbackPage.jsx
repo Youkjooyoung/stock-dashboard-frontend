@@ -32,6 +32,12 @@ export default function OAuthCallbackPage() {
     const provider = window.location.pathname.includes('kakao') ? 'kakao' : 'google';
     api.post(`/auth/${provider}/exchange`, { code })
       .then(res => {
+        // 처음 온 소셜 사용자: 계정이 아직 없다. 본인인증 화면으로 보낸다. 가입 토큰은 주소가 아니라 화면 상태로 넘긴다.
+        if (res.data.signupRequired) {
+          const { signupToken, suggestedNickname } = res.data;
+          navigate('/signup/social', { replace: true, state: { signupToken, provider, suggestedNickname } });
+          return;
+        }
         const { accessToken, email, nickname, role, userId } = res.data;
         setAuth(email, accessToken, userId || null, role || 'USER');
         localStorage.setItem('kakaoNickname', nickname || '');

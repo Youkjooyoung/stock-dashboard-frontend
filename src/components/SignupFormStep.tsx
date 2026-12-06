@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api, { serverMessage } from '../api/axiosInstance';
 import { useToast } from '../hooks/useToast';
 import { validatePassword, PASSWORD_HINT } from '../utils/password';
+import { validateNickname, NICKNAME_HINT } from '../utils/nickname';
 import styles from '../styles/components/SignupFormStep.toss.module.css';
 import PasswordInput from './PasswordInput';
 import PasswordStrength from './PasswordStrength';
@@ -12,18 +13,6 @@ interface CertInfo { name: string; phone: string; impUid?: string }
 
 function validateEmail(v: string) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-}
-
-function validateNickname(name: string) {
-    if (!name.trim()) return '닉네임을 입력해 주세요.';
-    if (/[!@#$%^&*()\-_=+[\]{};':"\\|,.<>/?~`]/.test(name)) return '특수문자는 사용할 수 없어요.';
-    if (!/^[가-힣a-zA-Z0-9]+$/.test(name)) return '한글, 영문, 숫자만 사용 가능해요.';
-    if (/^[가-힣]+$/.test(name)) {
-        if (name.length < 2 || name.length > 8) return '한글만 사용 시 2~8자여야 해요.';
-    } else {
-        if (name.length < 4 || name.length > 8) return '영문·한글·숫자 혼합 시 4~8자여야 해요.';
-    }
-    return null;
 }
 
 export default function SignupFormStep({ certInfo, onComplete }: { certInfo: CertInfo; onComplete: (email: string) => void }) {
@@ -278,7 +267,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
                         value={form.nickname}
                         onChange={change}
                     />
-                    <p className={styles.hint}>한글만 2~8자, 영문·숫자 포함 4~8자 (특수문자 불가)</p>
+                    <p className={styles.hint}>{NICKNAME_HINT}</p>
                     {errors.nickname && <p className="auth-error-msg" role="alert">{errors.nickname}</p>}
                     {touched.nickname && !errors.nickname && form.nickname &&
                         <span className={styles['msg-ok']}>✓ 쓸 수 있는 형식이에요. 중복 여부는 가입할 때 확인해요.</span>}

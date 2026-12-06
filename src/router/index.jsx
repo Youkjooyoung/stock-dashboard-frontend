@@ -7,6 +7,7 @@ import useAuthStore from '../store/authStore';
 
 const LoginPage            = lazy(() => import('../pages/LoginPage'));
 const SignupPage           = lazy(() => import('../pages/SignupPage'));
+const SocialSignupPage     = lazy(() => import('../pages/SocialSignupPage'));
 const DashboardPage        = lazy(() => import('../pages/DashboardPage'));
 const ProfilePage          = lazy(() => import('../pages/ProfilePage'));
 const OAuthCallbackPage    = lazy(() => import('../pages/OAuthCallbackPage'));
@@ -35,7 +36,7 @@ function UserOnly({ children }) {
 // 탭 제목에 지금 화면을 보여 준다(여러 탭·방문 기록·스크린리더에서 구분되게).
 const TITLES = {
     '/': '대시보드', '/watchlist': '관심종목', '/portfolio': '포트폴리오', '/notices': '공지사항',
-    '/compare': '종목 비교', '/profile': '계정 설정', '/login': '로그인', '/signup': '회원가입',
+    '/compare': '종목 비교', '/profile': '계정 설정', '/login': '로그인', '/signup': '회원가입', '/signup/social': '회원가입',
     '/forgot-password': '비밀번호 찾기', '/reset-password': '비밀번호 재설정', '/change-password': '비밀번호 변경',
     '/verify-email': '이메일 인증', '/admin': '관리자', '/terms': '이용약관', '/privacy': '개인정보처리방침',
 };
@@ -55,6 +56,7 @@ export default function AppRouter() {
                 <Routes>
                     <Route path="/login"         element={<LoginPage />} />
                     <Route path="/signup"        element={<SignupPage />} />
+                    <Route path="/signup/social" element={<SocialSignupPage />} />
                     <Route path="/oauth"         element={<OAuthCallbackPage />} />
                     <Route path="/oauth/kakao"   element={<OAuthCallbackPage />} />
                     <Route path="/oauth/google"  element={<OAuthCallbackPage />} />

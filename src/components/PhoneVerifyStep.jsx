@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axiosInstance';
 import { useToast } from '../hooks/useToast';
+import { loadPortOne, requestCertification } from '../utils/portone';
 import shared from '../styles/pages/AuthShared.module.css';
 import styles from '../styles/components/PhoneVerifyStep.toss.module.css';
 
@@ -9,43 +10,33 @@ export default function PhoneVerifyStep({ onCertified, onExistingFound }) {
     const navigate = useNavigate();
     const { showToast } = useToast();
 
-    useEffect(() => {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.iamport.kr/v1/iamport.js';
-        script.async = true;
-        document.head.appendChild(script);
-        return () => document.head.removeChild(script);
-    }, []);
+    useEffect(loadPortOne, []);
 
-    const handleVerify = () => {
-        const { IMP } = window;
-        if (!IMP) { showToast('본인인증 모듈 로딩 중이에요. 잠시 후 다시 시도해 주세요.', 'warning'); return; }
+    const handleVerify = async () => {
+        let impUid;
+        try {
+            impUid = await requestCertification();
+        } catch (err) {
+            showToast(err.message, 'error');
+            return;
+        }
 
-        IMP.init(import.meta.env.VITE_PORTONE_IMP_KEY);
-        IMP.certification({
-            merchant_uid: `cert_${Date.now()}`,
-            channel_key: 'channel-key-9d22f33f-5c96-4c09-ace1-957763da1b9e',
-            popup: true
-        }, async (rsp) => {
-            if (!rsp.success) { showToast('본인인증이 실패했어요.', 'error'); return; }
-
-            try {
-                const { data } = await api.post('/auth/certify', { impUid: rsp.imp_uid });
-                if (data.existingMember === true && typeof onExistingFound === 'function') {
-                    onExistingFound({
-                        name: data.name,
-                        phone: data.phone,
-                        impUid: rsp.imp_uid,
-                        provider: data.existingProvider ?? null,
-                        maskedEmail: data.existingMaskedEmail ?? null,
-                    });
-                    return;
-                }
-                onCertified({ name: data.name, phone: data.phone, impUid: rsp.imp_uid });
-            } catch (err) {
-                showToast(err.response?.data?.message || '본인인증 정보 확인에 실패했어요.', 'error');
+        try {
+            const { data } = await api.post('/auth/certify', { impUid });
+            if (data.existingMember === true && typeof onExistingFound === 'function') {
+                onExistingFound({
+                    name: data.name,
+                    phone: data.phone,
+                    impUid,
+                    provider: data.existingProvider ?? null,
+                    maskedEmail: data.existingMaskedEmail ?? null,
+                });
+                return;
             }
-        });
+            onCertified({ name: data.name, phone: data.phone, impUid });
+        } catch (err) {
+            showToast(err.response?.data?.message || '본인인증 정보 확인에 실패했어요.', 'error');
+        }
     };
 
     return (

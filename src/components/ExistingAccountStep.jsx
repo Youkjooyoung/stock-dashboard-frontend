@@ -15,6 +15,8 @@ const PROVIDER_ICONS = {
   GOOGLE: 'G',
 };
 
+/** 소셜 가입에서는 휴대폰 번호를 받지 않고, 다시 가입할 수도 없어 phone·onRetry 를 넘기지 않는다.
+ * @param {{ phone?: string, provider?: string | null, maskedEmail?: string | null, onRetry?: () => void }} props */
 export default function ExistingAccountStep({ phone, provider, maskedEmail, onRetry }) {
   const navigate = useNavigate();
 
@@ -34,10 +36,12 @@ export default function ExistingAccountStep({ phone, provider, maskedEmail, onRe
         <p className="auth-hero-sub">
           본인인증된 휴대폰 번호로<br/>이미 가입된 계정이 있어요
         </p>
-        <div className="auth-email-pill">
-          <span className={`${shared['email-pill-icon']} ${styles['phone-icon']}`}>📱</span>
-          {maskPhone(phone)}
-        </div>
+        {phone && (
+          <div className="auth-email-pill">
+            <span className={`${shared['email-pill-icon']} ${styles['phone-icon']}`}>📱</span>
+            {maskPhone(phone)}
+          </div>
+        )}
         <div className={styles['provider-pill']}>
           <span className={`${styles['provider-icon']} ${styles[providerCls]}`}>{providerIcon}</span>
           <span className={styles['provider-name']}>{providerLabel}</span>
@@ -52,12 +56,14 @@ export default function ExistingAccountStep({ phone, provider, maskedEmail, onRe
         {providerKey !== 'EMAIL' && (
           <p className="auth-help-msg">로그인 화면 아래의 {providerLabel} 버튼으로 로그인해 주세요.</p>
         )}
-        <button
-          type="button"
-          className={`auth-btn auth-btn-secondary ${shared['btn-secondary-spaced']}`}
-          onClick={onRetry}>
-          다른 계정으로 가입
-        </button>
+        {onRetry && (
+          <button
+            type="button"
+            className={`auth-btn auth-btn-secondary ${shared['btn-secondary-spaced']}`}
+            onClick={onRetry}>
+            다른 계정으로 가입
+          </button>
+        )}
       </div>
     </>
   );
