@@ -33,7 +33,7 @@ afterEach(() => { setAccessToken(null); vi.clearAllMocks(); });
 describe('HeaderAlertBell', () => {
   it('관리자: 새 공지 대신 답변 대기 문의 수를 센다', async () => {
     renderBell('ADMIN');
-    const bell = await screen.findByRole('button', { name: '알림 2건 새로 옴' });
+    const bell = await screen.findByRole('button', { name: '새 알림 2' });
     expect(api.get).toHaveBeenCalledWith('/admin/inquiries', { params: { status: 'OPEN' } });
     await userEvent.click(bell);
     expect(screen.getByRole('button', { name: /답변 대기 문의 2건/ })).toBeInTheDocument();
@@ -42,7 +42,7 @@ describe('HeaderAlertBell', () => {
 
   it('일반 사용자: 새 공지를 세고 관리자 문의 목록은 부르지 않는다', async () => {
     renderBell('USER');
-    await screen.findByRole('button', { name: '알림 1건 새로 옴' });
+    await screen.findByRole('button', { name: '새 알림 1' });
     expect(api.get).not.toHaveBeenCalledWith('/admin/inquiries', expect.anything());
   });
 });

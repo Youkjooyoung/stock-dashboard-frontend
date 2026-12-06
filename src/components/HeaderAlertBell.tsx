@@ -32,6 +32,8 @@ export default function HeaderAlertBell() {
   const newAnswers = isAdmin ? 0 : countNew(inquiries, 'answeredAt', INQUIRIES_SEEN_KEY);
   const pendingInquiries = isAdmin ? openInquiries.length : 0;
   const badgeCount = priceBadgeCount + newNotices + newAnswers + pendingInquiries;
+  // 보이는 숫자를 버튼 이름에 그대로 넣는다(보이는 글자와 읽는 이름이 같아야 음성 명령이 통한다)
+  const badgeText = badgeCount > 99 ? '99+' : String(badgeCount);
   const deleteAlertMutation = useDeleteAlert();
 
   const [isAlertOpen, setIsAlertOpen] = useState(false);
@@ -115,7 +117,7 @@ export default function HeaderAlertBell() {
           className="header-bell"
           onClick={handleBellClick}
           title="알림 목록 열기"
-          aria-label={badgeCount > 0 ? `알림 ${badgeCount}건 새로 옴` : '알림'}
+          aria-label={badgeCount > 0 ? `새 알림 ${badgeText}` : '알림'}
           aria-expanded={isAlertOpen}
           aria-controls="header-alert-list">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -124,7 +126,7 @@ export default function HeaderAlertBell() {
           </svg>
           {badgeCount > 0 && (
             <span className="badge">
-              {badgeCount > 99 ? '99+' : badgeCount}
+              {badgeText}
             </span>
           )}
         </button>

@@ -29,6 +29,8 @@ for (const theme of ['light', 'dark']) test(`공지(${theme}): 목록에서 상�
   const footer = page.getByRole('navigation', { name: '바닥글 메뉴' });
   await expect(footer.getByRole('link', { name: '개인정보처리방침' })).toHaveAttribute('href', '/privacy');
   await expect(footer.getByRole('link', { name: '1:1 문의' })).toHaveAttribute('href', '/profile?section=inquiry');
+  await expect(page.getByRole('button', { name: '새 알림 2' })).toBeVisible(); // 안 읽은 공지 2건: 보이는 숫자가 버튼 이름에 들어간다
+  await expectNoViolations(page);
 
   await go(page, '/notices');
   const rows = page.getByRole('link', { name: /서비스 점검 안내|시세 갱신 완료/ });

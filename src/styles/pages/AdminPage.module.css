@@ -256,6 +256,7 @@
 .actionPanel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
 .actionPanel .cardTitle { margin: 0; }
 .actionButtons { display: flex; flex-wrap: wrap; gap: 8px; }
+.table td.right .actionButtons { justify-content: flex-end; } /* flex 라 text-align 이 안 먹는다 */
 .collectControls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 4px; border-top: 1px solid var(--border); }
 .collectControls .btnPrimary { margin-left: auto; }
 
