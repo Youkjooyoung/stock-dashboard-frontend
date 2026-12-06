@@ -158,8 +158,7 @@ export function useDeleteAlert() {
 export function useNotices() {
   return useQuery({
     queryKey: QUERY_KEYS.notices,
-    queryFn:  () => api.get('/notices').then(r => r.data),
-    enabled: isLoggedIn(),
+    queryFn:  () => api.get('/notices').then(r => r.data), // 로그인 없이도 열린다(공유 링크)
   });
 }
 
