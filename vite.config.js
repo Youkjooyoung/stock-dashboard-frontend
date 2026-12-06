@@ -23,7 +23,8 @@ export function buildCsp(apiBaseUrl, sentryDsn) {
     "frame-src 'self' https://*.iamport.kr https://*.portone.io",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    // PortOne 본인인증(KG이니시스 통합인증)이 부모 페이지에서 이 주소로 form 을 보낸다. 인증 업체를 바꾸면 이 주소도 바꾼다.
+    "form-action 'self' https://sa.inicis.com",
   ].join('; ');
 }
 

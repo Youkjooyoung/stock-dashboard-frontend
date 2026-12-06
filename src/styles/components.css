@@ -227,10 +227,12 @@
 }
 .ticker-track-wrap:hover .ticker-track,
 .ticker-track-wrap:focus-within .ticker-track { animation-play-state: paused; }
-/* OS '애니메이션 줄이기'면 흐르지 않고 손으로 옆으로 넘겨 본다(움직임을 멈출 방법이 있어야 함, WCAG 2.2.2). */
+/* 시세 띠는 흐르는 것이 기능이라 OS의 '애니메이션 줄이기'에서도 멈추지 않는다(마우스를 올리거나 포커스하면 멈춤). 전역 규칙을 덮으려고 !important. */
 @media (prefers-reduced-motion: reduce) {
-  .ticker .ticker-track-wrap { overflow-x: auto; }
-  .ticker .ticker-track { animation: none !important; }
+  .ticker .ticker-track {
+    animation-duration: 80s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 @keyframes ticker-scroll {
   from { transform: translateX(0); }
