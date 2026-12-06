@@ -2,7 +2,7 @@ import { useState, useRef, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { serverMessage } from '../api/axiosInstance';
 import { useToast } from '../hooks/useToast';
-import { validatePassword } from '../utils/password';
+import { validatePassword, PASSWORD_HINT } from '../utils/password';
 import styles from '../styles/components/SignupFormStep.toss.module.css';
 import PasswordInput from './PasswordInput';
 import PasswordStrength from './PasswordStrength';
@@ -200,7 +200,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
 
                 <div className="auth-field">
                     <label className="auth-label" htmlFor="signup-phone">휴대폰 번호</label>
-                    <input id="signup-phone" className={`auth-input ${styles['input-disabled']}`} value={certInfo.phone} disabled />
+                    <input id="signup-phone" className={`auth-input ${styles['input-disabled']}`} value={certInfo.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3')} disabled />
                 </div>
 
                 <div className="auth-field">
@@ -231,7 +231,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
                     <PasswordInput
                         id="signup-password"
                         name="password"
-                        placeholder="영문 대소문자·숫자·특수문자 포함 8자 이상"
+                        placeholder="비밀번호를 입력하세요"
                         value={form.password}
                         onChange={change}
                         autoComplete="new-password"
@@ -241,7 +241,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
 
                     <PasswordStrength password={form.password} />
 
-                    <p className={styles.hint}>영문 대소문자·숫자·특수문자 포함 8자 이상</p>
+                    <p className={styles.hint}>{PASSWORD_HINT}</p>
                     {errors.password && <p className="auth-error-msg" role="alert">{errors.password}</p>}
                 </div>
 
@@ -273,12 +273,12 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
                         className={`auth-input ${errors.nickname ? 'error' : ''}`} aria-invalid={!!errors.nickname}
                         name="nickname"
                         autoComplete="nickname"
-                        placeholder="한글 2~8자 / 영문·숫자 혼합 4~8자"
+                        placeholder="닉네임을 입력하세요"
                         maxLength={8}
                         value={form.nickname}
                         onChange={change}
                     />
-                    <p className={styles.hint}>특수문자 불가 / 한글만 2~8자 / 혼합: 4~8자</p>
+                    <p className={styles.hint}>한글만 2~8자, 영문·숫자 포함 4~8자 (특수문자 불가)</p>
                     {errors.nickname && <p className="auth-error-msg" role="alert">{errors.nickname}</p>}
                     {touched.nickname && !errors.nickname && form.nickname &&
                         <span className={styles['msg-ok']}>✓ 쓸 수 있는 형식이에요. 중복 여부는 가입할 때 확인해요.</span>}
