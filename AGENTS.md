@@ -4,15 +4,17 @@
 - React 19 + Vite frontend for the stock dashboard.
 - Uses Zustand, React Query, Axios, React Router, Chart.js, lightweight-charts, STOMP/SockJS, and CSS Modules.
 - API calls should go through `src/api/axiosInstance.ts`.
-- TypeScript is adopted gradually (2026-12-05): `src/utils`, `src/api`, `src/config` are `.ts`; components stay `.jsx` until touched. New non-component modules are `.ts`; shared server shapes live in `src/types.ts`. `npm run typecheck` checks only `.ts` files (`allowJs`, no `checkJs`). ESLint does not lint `.ts` yet (no typescript-eslint); tsc `noUnused*` covers unused code.
+- TypeScript is adopted gradually (2026-12-05): `src/utils`, `src/api`, `src/config` are `.ts`; components stay `.jsx` until touched. New non-component modules are `.ts`; shared server shapes live in `src/types.ts`. `npm run typecheck` checks only `.ts` files (`allowJs`, no `checkJs`). ESLint does not lint `.ts` yet: typescript-eslint throws on TypeScript 7 (checked 2026-12-06), so add it once it supports TS 7 or when components move to `.tsx`. Until then tsc `noUnused*` covers unused code.
 
 ## Local Commands
 - Install dependencies: `npm install`
 - Run dev server: `npm run dev`
-- Lint: `npm run lint`
+- Lint: `npm run lint`, CSS: `npm run lint:css` (Stylelint)
 - Type check: `npm run typecheck`
 - Test: `npm run test:run`
-- E2E: `npm run test:e2e` (Playwright, mocked API in `e2e/mockApi.js`; first run `npx playwright install chromium`)
+- E2E: `npm run test:e2e` (Playwright, mocked API in `e2e/mockApi.js`; first run `npx playwright install chromium`). Includes axe WCAG 2.1 AA checks (`e2e/a11y.spec.js`).
+- Screenshot tests (`e2e/visual.spec.js`) run only on Linux because font rendering differs by OS; Windows skips them. After an intended UI change, regenerate the baselines in the Playwright Docker image matching `@playwright/test` and commit the PNGs:
+  `docker run --rm --ipc=host -v "<repo>:/work" -v /work/node_modules -w /work mcr.microsoft.com/playwright:v1.65.2-noble bash -c "npm ci && npx playwright test visual --update-snapshots"`
 - Build: `npm run build`
 
 ## Configuration
@@ -30,7 +32,7 @@
 - UI copy uses 해요체 (legal pages and admin screens keep their formal tone). Use 관심종목 (not 즐겨찾기), 휴대폰, 중복 확인. Never reword strings compared with server messages.
 - Price change is open → close of the latest trading day (the backend has no previous close). Compute it with `src/utils/stockChange.ts` (`openToClose`, `changeArrow`) and label it `CHANGE_BASIS` ('시가 대비'), never '전일 대비'. Show dates with `formatBasDt`.
 - Charts: Chart.js for bar/doughnut/line, lightweight-charts only for the candlestick chart (`CandlestickChart.jsx`). Kept both on purpose (2026-12-05): lightweight-charts has no doughnut or category bars, and Chart.js needs an extra plugin for candles.
-- Errors and destructive actions use `--danger`, not the up color (`--c-up` turns green when the user picks green-up). Layering uses the `--z-*` tokens in `tokens.css`.
+- Errors and destructive actions use `--danger`, not the up color (`--c-up` turns green when the user picks green-up). Layering uses the `--z-*` tokens in `tokens.css`. Stylelint enforces tokens: no hex, named or `rgb()/hsl()` colors outside `tokens.css`, and `z-index` is a `--z-*` token or 0–99 for order inside a component's own stacking context. Files that still have old hardcoded colors start with a `stylelint-disable` comment; when you edit one, switch its colors to tokens and remove that line.
 - Do not expose backend API keys, OAuth client secrets, JWT secrets, payment secrets, or AWS keys in frontend code.
 
 ## Security Rules
@@ -54,4 +56,4 @@ These rules come from the 2026-10-15 security review.
 - Site logo/title, AI wording, and OpenAI documentation are current.
 - WebSocket hooks are stabilized for callback freshness and reconnect behavior.
 - Vite vendor chunking is package-aware; the docs-only Mermaid chunk is lazy-loaded through `/docs`.
-- Required final checks before handoff: `npm run lint`, `npm run typecheck`, `npm run test:run`, `npm run test:e2e`, `npm run build`, GitHub Actions deploy success.
+- Required final checks before handoff: `npm run lint`, `npm run lint:css`, `npm run typecheck`, `npm run test:run`, `npm run test:e2e`, `npm run build`, GitHub Actions deploy success.

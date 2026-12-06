@@ -30,7 +30,7 @@ export default function ExistingAccountStep({ phone, provider, maskedEmail, onRe
     <>
       <div className="auth-hero">
         <div className="auth-hero-emoji">👤</div>
-        <h2 className="auth-hero-title">이미 가입된<br/>계정이에요</h2>
+        <h1 className="auth-hero-title">이미 가입된<br/>계정이에요</h1>
         <p className="auth-hero-sub">
           본인인증된 휴대폰 번호로<br/>이미 가입된 계정이 있어요
         </p>

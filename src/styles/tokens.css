@@ -21,7 +21,7 @@
   --bm-mint: #00FDD7;        /* oklch(0.88 0.18 178) */
   --bm-mint-hover: #00B5A4;  /* oklch(0.69 0.13 184) */
   --bm-mint-tint: #D2FFF5;   /* oklch(0.97 0.05 178) */
-  --bm-mint-700: #00847C;    /* oklch(0.55 0.10 188) — 흰 배경 위 글자용 */
+  --bm-mint-700: #007A72;    /* 글자용: 흰 배경 5.2:1, 민트 틴트 4.8:1 (예전 #00847C 는 틴트 위 4.2:1) */
   --bm-ink: #121212;         /* oklch(0.18 0 0) — 순검정 대신 near-black */
   --bm-navy: #2D1A6A;        /* oklch(0.30 0.13 286) */
   --bm-orange: #F9725A;      /* oklch(0.71 0.17 32) */
@@ -46,6 +46,7 @@
   --z-floating: 900;
   --z-modal: 1000;
   --z-toast: 1100;
+  --z-skip-link: 1200;
 
   /* 등락: 한국 관례(빨강↑·파랑↓) 유지, 배민 red·frozen 계열 */
   --c-up: #D40C1A;           /* 흰 배경 글자 대비 5.4:1 (AA). 예전 #F9262A 는 3.9:1 */
@@ -162,6 +163,7 @@
   --c-up-soft: rgba(255, 90, 95, 0.14);
   --c-down: #3DA5FF;
   --c-down-soft: rgba(61, 165, 255, 0.14);
+  --c-flat: #8A8A8A;         /* 어두운 카드(#1E1E1E) 위 4.8:1. 라이트 값 #717171 은 3.4:1 */
   --c-toss-blue: var(--bm-mint-hover);
   --c-toss-blue-soft: rgba(0, 253, 215, 0.12);
 

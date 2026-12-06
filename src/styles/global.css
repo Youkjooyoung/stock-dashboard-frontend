@@ -1,3 +1,4 @@
+/* stylelint-disable color-no-hex, color-named, function-disallowed-list -- 예전 하드코딩 색. 이 파일을 고칠 때 tokens.css 토큰으로 바꾸고 이 줄을 지운다 */
 /* ===================================================================
    global.css — legacy utilities only
    Toss tokens & base reset live in tokens.css
@@ -520,7 +521,7 @@ body {
   position: fixed;
   top: 8px;
   left: 8px;
-  z-index: 10000;
+  z-index: var(--z-skip-link);
   transform: translateY(-150%);
   padding: 10px 14px;
   border-radius: var(--radius-sm);

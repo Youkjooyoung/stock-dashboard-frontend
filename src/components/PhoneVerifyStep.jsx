@@ -52,7 +52,7 @@ export default function PhoneVerifyStep({ onCertified, onExistingFound }) {
         <>
             <div className="auth-hero">
                 <div className="auth-hero-emoji">📱</div>
-                <h2 className="auth-hero-title">본인인증을<br/>진행해 주세요</h2>
+                <h1 className="auth-hero-title">본인인증을<br/>진행해 주세요</h1>
                 <p className="auth-hero-sub">회원가입 시작 전 본인 명의 휴대폰으로<br/>인증해 주세요</p>
             </div>
 

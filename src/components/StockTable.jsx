@@ -418,7 +418,7 @@ export default function StockTable({
             <button type="button" aria-label="첫 페이지" className={styles['page-btn']} onClick={() => setPage(1)} disabled={page === 1}>«</button>
             <button type="button" aria-label="이전 페이지" className={styles['page-btn']} onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>‹</button>
             {getPageNumbers().map(n => (
-              <button type="button" key={n} aria-label={`${n}페이지`} aria-current={n === page ? 'page' : undefined} className={`${styles['page-btn']} ${n === page ? styles.active : ''}`} onClick={() => setPage(n)}>{n}</button>
+              <button type="button" key={n} aria-label={`${n} 페이지`} aria-current={n === page ? 'page' : undefined} className={`${styles['page-btn']} ${n === page ? styles.active : ''}`} onClick={() => setPage(n)}>{n}</button>
             ))}
             <button type="button" aria-label="다음 페이지" className={styles['page-btn']} onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}>›</button>
             <button type="button" aria-label="마지막 페이지" className={styles['page-btn']} onClick={() => setPage(totalPages)} disabled={page === totalPages}>»</button>

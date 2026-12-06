@@ -1,3 +1,4 @@
+/* stylelint-disable color-no-hex, color-named, function-disallowed-list -- 예전 하드코딩 색. 이 파일을 고칠 때 tokens.css 토큰으로 바꾸고 이 줄을 지운다 */
 /* ===================================================================
    StockModal — Light-first Bloomberg v2
    중앙 정렬 · 1px 디바이더 · 숫자는 tabular-nums mono · 색은 의미로만

@@ -75,7 +75,7 @@
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   box-shadow: var(--shadow-lg);
-  z-index: 199;
+  z-index: 1; /* 헤더(--z-header) 안에서의 순서: 메뉴 1 < 상승색 패널 2 < 드롭다운 3 */
   animation: slideDown 0.18s ease;
 }
 
@@ -153,7 +153,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
-  z-index: 999;
+  z-index: 3;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -323,7 +323,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
-  z-index: 999;
+  z-index: 3;
   display: flex;
   flex-direction: column;
 }
