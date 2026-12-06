@@ -16,17 +16,18 @@ concurrency:
 
 jobs:
   lint-test-build:
-    name: Lint, Test & Build (Node 20)
+    name: Lint, Test & Build (Node 24)
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Set up Node.js 20
+      # Node 20 은 지원 종료(2026-04). stylelint·vitest 는 22 이상이 필요하다.
+      - name: Set up Node.js 24
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: '20'
+          node-version: '24'
           cache: npm
 
       - name: Install dependencies
@@ -71,21 +72,22 @@ jobs:
     name: E2E (Playwright, mocked API)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # 화면 비교 기준 이미지를 만든 것과 같은 이미지(글꼴 포함). @playwright/test 버전을 올리면 같이 올리고 기준 이미지를 다시 만든다.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --user 1001
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Set up Node.js 20
+      - name: Set up Node.js 24
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: '20'
+          node-version: '24'
           cache: npm
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
 
       - name: Run E2E tests
         run: npm run test:e2e
