@@ -30,7 +30,7 @@ let failedQueue: { resolve: (token: string | null) => void; reject: (err: unknow
 
 const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue.forEach(({ resolve, reject }) => {
-    error ? reject(error) : resolve(token);
+    if (error) reject(error); else resolve(token);
   });
   failedQueue = [];
 };

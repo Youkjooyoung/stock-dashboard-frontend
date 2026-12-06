@@ -4,7 +4,8 @@
 - React 19 + Vite frontend for the stock dashboard.
 - Uses Zustand, React Query, Axios, React Router, Chart.js, lightweight-charts, STOMP/SockJS, and CSS Modules.
 - API calls should go through `src/api/axiosInstance.ts`.
-- TypeScript is adopted gradually (2026-12-05): `src/utils`, `src/api`, `src/config` are `.ts`; components stay `.jsx` until touched. New non-component modules are `.ts`; shared server shapes live in `src/types.ts`. `npm run typecheck` checks only `.ts` files (`allowJs`, no `checkJs`). ESLint does not lint `.ts` yet: typescript-eslint throws on TypeScript 7 (checked 2026-12-06), so add it once it supports TS 7 or when components move to `.tsx`. Until then tsc `noUnused*` covers unused code.
+- TypeScript is adopted gradually (2026-12-05): `src/utils`, `src/api`, `src/config` are `.ts`; components stay `.jsx` until touched. New non-component modules are `.ts`; shared server shapes live in `src/types.ts`. `npm run typecheck` checks only `.ts` files (`allowJs`, no `checkJs`).
+- Two TypeScript packages on purpose (2026-12-06): typescript-eslint does not support TS 7, so the `typescript` slot is TS 6 (`npm:@typescript/typescript6`) for ESLint, and TS 7 is installed as `typescript7` for `npm run typecheck` (called by path, because both packages ship a `tsc` binary). Drop the alias once typescript-eslint supports TS 7.
 
 ## Local Commands
 - Install dependencies: `npm install`
@@ -22,6 +23,7 @@
 - Use `.env.example` as the public Vite environment checklist.
 - `VITE_*` values are bundled into frontend code; do not put server-side secrets there.
 - AI analysis is served by the backend `/api/ai/analyze` endpoint.
+- Error monitoring: Sentry (`src/instrument.ts`), on only in production builds with `VITE_SENTRY_DSN` (local `.env`, GitHub secret for CI). SDK v11 collects user info, cookies, headers and bodies unless told not to, so `dataCollection` turns them off and query strings (reset, verify and OAuth tokens) are stripped from breadcrumbs and event URLs. The DSN origin is added to the CSP `connect-src`. Do not enable Session Replay; screens show personal data.
 
 ## Coding Rules
 - Use CSS Modules for component styling and existing design tokens from `src/styles/global.css`.
