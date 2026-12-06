@@ -51,3 +51,17 @@ test.describe('360px 휴대폰', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(360);
   });
 });
+
+test.describe("OS '애니메이션 줄이기'", () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('시세 띠는 그래도 왼쪽으로 흐르고 스크롤바가 생기지 않는다', async ({ page }) => {
+    await mockApi(page);
+    await page.goto('/login');
+    await login(page);
+    const track = page.locator('.ticker-track');
+    await expect(track).toHaveCSS('animation-name', 'ticker-scroll');
+    await expect(track).toHaveCSS('animation-iteration-count', 'infinite');
+    await expect(page.locator('.ticker-track-wrap')).toHaveCSS('overflow-x', 'hidden');
+  });
+});

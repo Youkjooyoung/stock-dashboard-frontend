@@ -23,6 +23,7 @@
 - Use `.env.example` as the public Vite environment checklist.
 - `VITE_*` values are bundled into frontend code; do not put server-side secrets there.
 - AI analysis is served by the backend `/api/ai/analyze` endpoint.
+- CSP `form-action` allows `https://sa.inicis.com`: PortOne identity verification (KG Inicis) posts a form there from our page. Without it the verification popup stays on about:blank. Change it if the verification provider changes.
 - Error monitoring: Sentry (`src/instrument.ts`), on only in production builds with `VITE_SENTRY_DSN` (local `.env`, GitHub secret for CI). SDK v11 collects user info, cookies, headers and bodies unless told not to, so `dataCollection` turns them off and query strings (reset, verify and OAuth tokens) are stripped from breadcrumbs and event URLs. The DSN origin is added to the CSP `connect-src`. Do not enable Session Replay; screens show personal data.
 
 ## Coding Rules
@@ -38,6 +39,7 @@
 - Signup does not collect an address (backend dropped `address`/`addressDetail`): no address input, no postcode script, and the CSP no longer allows the Kakao postcode domains.
 - `AppFooter` (in `AppLayout`, every signed-in page) has only real links and the data/investment notice. Do not add made-up company info (phone, business number, certification logos).
 - Installable web app (2026-12-06): `public/manifest.webmanifest` + `public/icons/` (made from `stock-logo.png`; maskable and apple-touch icons have a white background). No service worker on purpose: prices and login always need the server, and a cache could show stale screens. No `viewport-fit=cover`, so the OS keeps content out of the notch and home bar. On touch devices `global.css` forces inputs to 16px, because iOS Safari zooms into inputs under 16px; do not use `maximum-scale` (blocks pinch zoom, fails axe). `e2e/mobile.spec.js` checks installability and the 16px rule.
+- The stock ticker keeps scrolling even with OS reduced motion (user decision, 2026-12-06; hover or focus pauses it). Do not turn it into a manual scroll again.
 - Every Chart.js canvas gets `aria-label={chartAriaLabel(title, data)}` (`src/utils/chartLabel.ts`); screen readers cannot read canvas.
 - Pretendard loads only from the dynamic-subset link in `index.html`. Do not `@import` the full Pretendard CSS again: browsers then download the 2 MB full font (2026-12-06: 3.6 MB → 1.1 MB of fonts).
 - Charts: Chart.js for bar/doughnut/line, lightweight-charts only for the candlestick chart (`CandlestickChart.jsx`). Kept both on purpose (2026-12-05): lightweight-charts has no doughnut or category bars, and Chart.js needs an extra plugin for candles.
