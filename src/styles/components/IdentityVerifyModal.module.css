@@ -1,10 +1,9 @@
-/* stylelint-disable color-no-hex, color-named, function-disallowed-list -- 예전 하드코딩 색. 이 파일을 고칠 때 tokens.css 토큰으로 바꾸고 이 줄을 지운다 */
 /* === IdentityVerifyModal — 본인인증 모달 === */
 
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -49,7 +48,7 @@
   border: none;
   border-radius: var(--radius-md);
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -90,8 +89,8 @@
 .error-msg {
   font-size: 13px;
   color: var(--red);
-  background: rgba(226, 76, 75, 0.06);
-  border: 1px solid rgba(226, 76, 75, 0.15);
+  background: var(--danger-light);
+  border: 1px solid color-mix(in srgb, var(--danger) 15%, transparent);
   padding: 10px 14px;
   border-radius: var(--radius-md);
   margin-bottom: 14px;

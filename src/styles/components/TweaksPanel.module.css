@@ -1,4 +1,3 @@
-/* stylelint-disable color-no-hex, color-named, function-disallowed-list -- 예전 하드코딩 색. 이 파일을 고칠 때 tokens.css 토큰으로 바꾸고 이 줄을 지운다 */
 /* === TweaksPanel — 팔레트/밀도/상승색 인라인 설정 === */
 .wrap {
   position: relative;
@@ -86,7 +85,7 @@
   background: var(--surface);
   color: var(--text-1);
   font-weight: 700;
-  box-shadow: 0 1px 2px rgba(27,25,18,0.06);
+  box-shadow: var(--shadow-sm);
 }
 
 @media (max-width: 768px) {
