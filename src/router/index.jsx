@@ -19,6 +19,7 @@ const ComparePage          = lazy(() => import('../pages/ComparePage'));
 const WatchlistPage        = lazy(() => import('../pages/WatchlistPage'));
 const PortfolioPage        = lazy(() => import('../pages/PortfolioPage'));
 const NoticesPage          = lazy(() => import('../pages/NoticesPage'));
+const NoticeDetailPage     = lazy(() => import('../pages/NoticeDetailPage'));
 const ChangePasswordPage   = lazy(() => import('../pages/ChangePasswordPage'));
 const DocsPreviewPage      = lazy(() => import('../pages/DocsPreviewPage'));
 const NotFoundPage         = lazy(() => import('../pages/NotFoundPage'));
@@ -86,6 +87,11 @@ export default function AppRouter() {
                         <Route path="/notices" element={
                             <ErrorBoundary title="공지사항 오류" fallbackUrl="/notices">
                                 <NoticesPage />
+                            </ErrorBoundary>
+                        } />
+                        <Route path="/notices/:noticeId" element={
+                            <ErrorBoundary title="공지사항 오류" fallbackUrl="/notices">
+                                <NoticeDetailPage />
                             </ErrorBoundary>
                         } />
                         <Route path="/compare" element={

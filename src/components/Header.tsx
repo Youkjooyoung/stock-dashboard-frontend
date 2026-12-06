@@ -35,6 +35,8 @@ function MarketStatus() {
 export default function Header() {
   const navigate  = useNavigate();
   const location  = useLocation();
+  // 하위 주소(/notices/1)에서도 그 메뉴를 선택된 것으로 본다
+  const isCurrent = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`);
   const { logout } = useAuthStore();
   const isAdmin = useAuthStore(s => s.role) === 'ADMIN';
   // 관리자 전용 계정은 사이트를 보기만 한다: 개인 기능(관심종목·포트폴리오)과 계정 설정은 숨긴다.
@@ -95,8 +97,8 @@ export default function Header() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`header-nav-item ${location.pathname === item.path ? 'active' : ''}`}
-                aria-current={location.pathname === item.path ? 'page' : undefined}>
+                className={`header-nav-item ${isCurrent(item.path) ? 'active' : ''}`}
+                aria-current={isCurrent(item.path) ? 'page' : undefined}>
                 {item.label}
               </Link>
             ))}
@@ -190,8 +192,8 @@ export default function Header() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`${styles['mobile-nav-item']} ${location.pathname === item.path ? styles.active : ''}`}
-                aria-current={location.pathname === item.path ? 'page' : undefined}
+                className={`${styles['mobile-nav-item']} ${isCurrent(item.path) ? styles.active : ''}`}
+                aria-current={isCurrent(item.path) ? 'page' : undefined}
                 onClick={closeMobile}>
                 {item.label}
               </Link>

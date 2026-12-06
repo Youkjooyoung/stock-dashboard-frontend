@@ -1,0 +1,110 @@
+/* 공지 상세: 제목·정보 / 본문 / 공유·목록을 구분선으로 나눈다 */
+.card {
+  display: flex;
+  flex-direction: column;
+}
+
+.article {
+  display: flex;
+  flex-direction: column;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tags {
+  display: flex;
+  gap: 6px;
+}
+
+.title {
+  margin: 0;
+  color: var(--text-1);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.meta {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.share:hover {
+  background: var(--surface-hover);
+}
+
+.share:focus-visible,
+.back:focus-visible {
+  outline: 2px solid var(--text-1);
+  outline-offset: 2px;
+}
+
+.body {
+  padding: 24px 0 8px;
+  color: var(--text-1);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.bottomShare {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-top: 12px;
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--text-1);
+  text-decoration: underline;
+}
+
+.state {
+  margin: 0 0 12px;
+  color: var(--text-2);
+}

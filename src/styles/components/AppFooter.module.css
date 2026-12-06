@@ -1,0 +1,110 @@
+/* 사이트 하단: 서비스 소개 + 링크 3열, 구분선 아래 안내·저작권 */
+.footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 40px 28px 96px;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 32px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  max-width: 320px;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--text-1);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.desc {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 64px;
+}
+
+.heading {
+  margin: 0 0 12px;
+  color: var(--text-1);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links a {
+  display: inline-block;
+  padding: 4px 0;
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.links a:hover {
+  color: var(--text-1);
+  text-decoration: underline;
+}
+
+.links a:focus-visible {
+  outline: 2px solid var(--text-1);
+  outline-offset: 2px;
+}
+
+.links a.strong {
+  color: var(--text-1);
+  font-weight: 700;
+}
+
+.bottom {
+  padding-top: 20px;
+  color: var(--text-3);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.bottom p {
+  margin: 0;
+}
+
+.bottom .copy {
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .inner {
+    padding: 32px 20px 96px;
+  }
+
+  .columns {
+    gap: 24px 40px;
+  }
+}
