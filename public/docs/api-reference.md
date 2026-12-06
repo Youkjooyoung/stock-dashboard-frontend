@@ -68,8 +68,6 @@ Access Token 만료 시 `/api/auth/refresh`로 재발급합니다.
   "name": "홍길동",
   "nickname": "길동이",
   "phone": "01012345678",
-  "address": "서울시 강남구",
-  "addressDetail": "101호",
   "impUid": "imp_123456789012"
 }
 ```

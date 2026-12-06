@@ -44,11 +44,11 @@ for (const theme of ['light', 'dark']) test(`공지(${theme}): 목록에서 상�
   await expect(page.getByText(/^등록 /)).toBeVisible();
   await expect(page.getByRole('link', { name: '공지사항', exact: true }).first()).toHaveAttribute('aria-current', 'page'); // 상세에서도 메뉴 선택
   await expect(page.getByRole('img', { name: '첨부 이미지 1' })).toBeVisible();
-  const shares = page.getByRole('button', { name: '공유' });
-  await expect(shares).toHaveCount(2); // 위·아래
+  const share = page.getByRole('button', { name: '공유' });
+  await expect(share).toHaveCount(1); // 제목 옆 하나만
   await expectNoViolations(page);
 
-  await shares.last().click();
+  await share.click();
   await expect(page.getByText('링크를 복사했어요.')).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/notices\/1$/);
 
@@ -58,4 +58,26 @@ for (const theme of ['light', 'dark']) test(`공지(${theme}): 목록에서 상�
   await go(page, '/notices/999');
   await expect(page.getByText('공지를 찾을 수 없어요. 삭제됐거나 주소가 바뀌었을 수 있어요.')).toBeVisible();
   await expect(page.getByRole('link', { name: '목록으로' })).toBeVisible();
+});
+
+test('로그인하지 않아도 공유받은 공지를 볼 수 있고, 로그인 버튼은 그 공지로 돌아온다', async ({ page }) => {
+  await mockApi(page, { notices: NOTICES });
+  await page.goto('/notices/1');
+  await expect(page.getByRole('heading', { level: 2, name: '서비스 점검 안내' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /알림/ })).toHaveCount(0); // 로그인이 필요한 헤더·알림은 없다
+  await expect(page.getByRole('navigation', { name: '바닥글 메뉴' })).toBeVisible();
+  await expectNoViolations(page);
+
+  await page.getByRole('link', { name: '목록으로' }).click();
+  await expect(page.getByRole('link', { name: /시세 갱신 완료/ })).toBeVisible();
+  await page.getByRole('link', { name: '로그인', exact: true }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page);
+  await expect(page).toHaveURL(/\/notices$/); // 보던 화면으로 돌아온다
+});
+
+test('공지 말고 다른 화면은 로그인하지 않으면 로그인으로 보낸다', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/watchlist');
+  await expect(page).toHaveURL(/\/login$/);
 });

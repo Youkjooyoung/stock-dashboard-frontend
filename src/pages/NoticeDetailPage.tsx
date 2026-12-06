@@ -15,7 +15,7 @@ const ShareIcon = () => (
   </svg>
 );
 
-/** 공지 한 건: 제목·등록일·본문을 구분선으로 나눠 보이고, 위·아래에 공유 버튼을 둔다. 목록 응답에서 ID 로 찾는다. */
+/** 공지 한 건: 제목·등록일·본문을 구분선으로 나눠 보이고, 제목 옆에 공유 버튼을 둔다. 목록 응답에서 ID 로 찾는다. */
 export default function NoticeDetailPage() {
   const { noticeId } = useParams();
   const { showToast } = useToast();
@@ -31,12 +31,6 @@ export default function NoticeDetailPage() {
       showToast('링크를 복사하지 못했어요.', 'error');
     }
   };
-
-  const shareButton = (
-    <button type="button" className={styles.share} onClick={share}>
-      <ShareIcon />공유
-    </button>
-  );
 
   return (
     <div className={section.page}>
@@ -57,11 +51,12 @@ export default function NoticeDetailPage() {
               <h2 className={styles.title}>{notice.title}</h2>
               <div className={styles.metaRow}>
                 <p className={styles.meta}>등록 {formatDateTime(notice.createdAt)}</p>
-                {shareButton}
+                <button type="button" className={styles.share} onClick={share}>
+                  <ShareIcon />공유
+                </button>
               </div>
             </header>
             <ContentBody className={styles.body} text={notice.content} images={notice.images} onExpired={refetch} />
-            <div className={styles.bottomShare}>{shareButton}</div>
           </article>
         )}
         <Link to="/notices" className={styles.back}>

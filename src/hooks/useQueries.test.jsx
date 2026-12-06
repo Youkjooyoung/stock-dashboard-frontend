@@ -3,9 +3,11 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const post = vi.fn();
-vi.mock('../api/axiosInstance', () => ({ default: { post: (...a) => post(...a), delete: vi.fn(), get: vi.fn() } }));
+const get = vi.fn();
+vi.mock('../api/axiosInstance', () => ({ default: { post: (...a) => post(...a), delete: vi.fn(), get: (...a) => get(...a) } }));
 
-import { useToggleWatchlist, QUERY_KEYS } from './useQueries';
+import { useToggleWatchlist, useNotices, QUERY_KEYS } from './useQueries';
+import { getAccessToken } from '../api/tokenStore';
 
 function setup() {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
@@ -32,5 +34,17 @@ describe('useToggleWatchlist', () => {
       await result.current.mutateAsync({ itemId: '000660', isWatched: false }).catch(() => {});
     });
     expect(client.getQueryData(QUERY_KEYS.watchlist)).toEqual(['005930']);
+  });
+});
+
+describe('useNotices', () => {
+  it('로그인하지 않아도 공지 목록을 불러온다', async () => {
+    expect(getAccessToken()).toBeFalsy();
+    get.mockResolvedValueOnce({ data: [{ noticeId: 1, title: '점검 안내' }] });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const { result } = renderHook(() => useNotices(), { wrapper });
+    await waitFor(() => expect(result.current.data).toEqual([{ noticeId: 1, title: '점검 안내' }]));
+    expect(get).toHaveBeenCalledWith('/notices');
   });
 });

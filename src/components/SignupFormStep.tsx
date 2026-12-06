@@ -1,7 +1,6 @@
 import { useState, useRef, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { serverMessage } from '../api/axiosInstance';
-import AddressSearch from './AddressSearch';
 import { useToast } from '../hooks/useToast';
 import { validatePassword } from '../utils/password';
 import styles from '../styles/components/SignupFormStep.toss.module.css';
@@ -37,7 +36,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
     const [form, setForm]                 = useState({
         email: '', password: '', passwordConfirm: '',
         nickname: '',
-        address: '', addressDetail: '', agreedTerms: false,
+        agreedTerms: false,
     });
     const [loading, setLoading]   = useState(false);
     const [touched, setTouched]   = useState<Record<string, boolean>>({});
@@ -110,7 +109,7 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
-        setTouched({ email: true, password: true, passwordConfirm: true, nickname: true, agreedTerms: true, address: true });
+        setTouched({ email: true, password: true, passwordConfirm: true, nickname: true, agreedTerms: true });
 
         const errs: Record<string, string> = {};
         if (!validateEmail(form.email))  errs.email = '올바른 이메일 형식이 아니에요.';
@@ -147,8 +146,6 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
                 name:          certInfo.name,
                 phone:         certInfo.phone,
                 nickname:      form.nickname,
-                address:       form.address,
-                addressDetail: form.addressDetail,
                 impUid:        certInfo.impUid,
             });
             onComplete(form.email);
@@ -285,34 +282,6 @@ export default function SignupFormStep({ certInfo, onComplete }: { certInfo: Cer
                     {errors.nickname && <p className="auth-error-msg" role="alert">{errors.nickname}</p>}
                     {touched.nickname && !errors.nickname && form.nickname &&
                         <span className={styles['msg-ok']}>✓ 쓸 수 있는 형식이에요. 중복 여부는 가입할 때 확인해요.</span>}
-                </div>
-
-                <div className="auth-field">
-                    <label className="auth-label" htmlFor="signup-address">
-                        주소 <span className={styles.hint}>(선택)</span>
-                    </label>
-                    <div className={styles['input-row']}>
-                        <input id="signup-address"
-                            className={`auth-input ${errors.address ? 'error' : ''}`} aria-invalid={!!errors.address}
-                            value={form.address}
-                            readOnly
-                            placeholder="주소 검색을 눌러주세요"
-                        />
-                        <AddressSearch onSelect={(addr: string) => {
-                            setForm(prev => ({ ...prev, address: addr }));
-                            setTouched(prev => ({ ...prev, address: true }));
-                            setErrors(prev => { const e = { ...prev }; delete e.address; return e; });
-                        }} />
-                    </div>
-                    {errors.address && <p className="auth-error-msg" role="alert">{errors.address}</p>}
-                    {form.address && <span className={styles['msg-ok']}>✓ 주소를 골랐어요.</span>}
-                    <input
-                        className={`auth-input ${styles['input-detail-spaced']}`}
-                        name="addressDetail"
-                        placeholder="세부주소 입력 (선택)"
-                        value={form.addressDetail}
-                        onChange={change}
-                    />
                 </div>
 
                 <div className={styles['terms-row']}>
