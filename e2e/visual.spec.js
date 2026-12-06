@@ -38,6 +38,8 @@ test.describe('360px 휴대폰', () => {
   test('로그인', async ({ page }) => {
     await mockApi(page);
     await page.goto('/login');
+    // 글꼴은 쓰인 글자 조각만 받으므로 화면이 그려진 뒤에 로딩 완료를 기다린다
+    await expect(page.getByRole('button', { name: '로그인', exact: true })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await expect(page).toHaveScreenshot('login-360.png');
   });

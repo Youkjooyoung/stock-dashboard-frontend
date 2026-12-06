@@ -1,17 +1,17 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
-import useAlertStore from '../store/alertStore';
 import useDarkMode from '../hooks/useDarkMode';
-import { useAlerts, useDeleteAlert, useMyInquiries, useNotices, useStockPrices } from '../hooks/useQueries';
-import { countNew, INQUIRIES_SEEN_KEY, NOTICES_SEEN_KEY, SEEN_EVENT } from '../utils/headerNotices';
-import { useToast } from '../hooks/useToast';
+import { useStockPrices } from '../hooks/useQueries';
 import { formatBasDt, isMarketOpen, latestBasDt } from '../utils/marketStatus';
 import TweaksPanel from './TweaksPanel';
 import LogoMark from './LogoMark';
+import HeaderAlertBell from './HeaderAlertBell';
 import styles from '../styles/components/Header.module.css';
 
-const NAV_ITEMS = [
+interface NavItem { label: string; path: string; personal?: boolean }
+
+const NAV_ITEMS: NavItem[] = [
   { label: '대시보드', path: '/' },
   { label: '관심종목', path: '/watchlist', personal: true },
   { label: '포트폴리오', path: '/portfolio', personal: true },
@@ -39,24 +39,8 @@ export default function Header() {
   const isAdmin = useAuthStore(s => s.role) === 'ADMIN';
   // 관리자 전용 계정은 사이트를 보기만 한다: 개인 기능(관심종목·포트폴리오)과 계정 설정은 숨긴다.
   const navItems = isAdmin ? NAV_ITEMS.filter(item => !item.personal) : NAV_ITEMS;
-  const { showToast } = useToast();
   const [dark, setDark] = useDarkMode();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { badgeCount: priceBadgeCount, reset } = useAlertStore();
-  const { data: alerts = [] } = useAlerts();
-  const { data: notices = [] } = useNotices();
-  const { data: inquiries = [] } = useMyInquiries();
-  // 공지사항·1:1 문의 화면을 열면(markSeen) 다시 센다.
-  const [, setSeenTick] = useState(0);
-  useEffect(() => {
-    const recount = () => setSeenTick(t => t + 1);
-    window.addEventListener(SEEN_EVENT, recount);
-    return () => window.removeEventListener(SEEN_EVENT, recount);
-  }, []);
-  const newNotices = countNew(notices, 'createdAt', NOTICES_SEEN_KEY);
-  const newAnswers = isAdmin ? 0 : countNew(inquiries, 'answeredAt', INQUIRIES_SEEN_KEY);
-  const badgeCount = priceBadgeCount + newNotices + newAnswers;
-  const deleteAlertMutation = useDeleteAlert();
 
   const email    = localStorage.getItem('userEmail') || '';
   const nickname = localStorage.getItem('kakaoNickname') || '';
@@ -65,31 +49,18 @@ export default function Header() {
   const isKakao  = email.startsWith('kakao_') || provider === 'kakao';
   const displayName = nickname || (isGoogle ? 'Google 사용자' : isKakao ? '카카오 사용자' : email);
 
-  const [isAlertOpen, setIsAlertOpen] = useState(false);
-  const alertRef = useRef(null);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
-  const accountRef = useRef(null);
-  const [readAlerts, setReadAlerts] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('readAlerts') || '[]'); }
-    catch { return []; }
-  });
-
-  const triggeredAlerts = alerts.filter(a => a.isTriggered === 'Y')
-                                .sort((a, b) => new Date(b.triggeredAt || b.createdAt) - new Date(a.triggeredAt || a.createdAt));
+  const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (alertRef.current && !alertRef.current.contains(e.target)) {
-        setIsAlertOpen(false);
-      }
-      if (accountRef.current && !accountRef.current.contains(e.target)) {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
         setIsAccountOpen(false);
       }
     };
-    // Esc 로 열린 드롭다운·모바일 메뉴를 닫는다.
-    const handleEsc = (e) => {
+    // Esc 로 열린 계정 메뉴·모바일 메뉴를 닫는다(알림 목록은 HeaderAlertBell 이 닫는다).
+    const handleEsc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      setIsAlertOpen(false);
       setIsAccountOpen(false);
       setMobileOpen(false);
     };
@@ -100,52 +71,6 @@ export default function Header() {
       document.removeEventListener('keydown', handleEsc);
     };
   }, []);
-
-  const handleBellClick = () => {
-    setIsAlertOpen(p => !p);
-    if (priceBadgeCount > 0) reset();
-  };
-
-  const openFromBell = (path) => {
-    setIsAlertOpen(false);
-    navigate(path);
-  };
-
-  const markAsRead = (e, alertId) => {
-    e.stopPropagation();
-    if (readAlerts.includes(alertId)) return;
-    const newRead = [...readAlerts, alertId];
-    setReadAlerts(newRead);
-    localStorage.setItem('readAlerts', JSON.stringify(newRead));
-  };
-
-  const markAllAsRead = () => {
-    const allIds = triggeredAlerts.map(a => a.alertId);
-    const merged = Array.from(new Set([...readAlerts, ...allIds]));
-    setReadAlerts(merged);
-    localStorage.setItem('readAlerts', JSON.stringify(merged));
-  };
-
-  const deleteAlert = async (e, alertId) => {
-    e.stopPropagation();
-    try {
-      await deleteAlertMutation.mutateAsync(alertId);
-    } catch (err) {
-      showToast(err.response?.data?.message || '알림 삭제에 실패했어요.', 'error');
-    }
-  };
-
-  const deleteAllAlerts = async () => {
-    if (triggeredAlerts.length === 0) return;
-    if (!window.confirm('수신된 모든 알림을 삭제할까요?')) return;
-    try {
-      await Promise.all(
-        triggeredAlerts.map(a => deleteAlertMutation.mutateAsync(a.alertId))
-      );
-    } catch (err) {
-      showToast(err.response?.data?.message || '일부 알림 삭제에 실패했어요.', 'error');
-    }
-  };
 
   const handleLogout = async () => {
     if (!window.confirm('로그아웃할까요?')) return;
@@ -203,97 +128,7 @@ export default function Header() {
               {dark ? '다크' : '라이트'}
             </button>
 
-            <div className={styles['header-bell-wrap']} ref={alertRef}>
-              <button
-                type="button"
-                className="header-bell"
-                onClick={handleBellClick}
-                title="알림 목록 열기"
-                aria-label={badgeCount > 0 ? `알림 ${badgeCount}건 새로 옴` : '알림'}
-                aria-expanded={isAlertOpen}
-                aria-controls="header-alert-list">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
-                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
-                </svg>
-                {badgeCount > 0 && (
-                  <span className="badge">
-                    {badgeCount > 99 ? '99+' : badgeCount}
-                  </span>
-                )}
-              </button>
-
-              {isAlertOpen && (
-                <div id="header-alert-list" className={styles['alert-dropdown']} role="region" aria-label="수신 알림">
-                  <div className={styles['alert-dropdown-header']}>
-                    <span>알림 목록</span>
-                    {triggeredAlerts.length > 0 && (
-                      <div className={styles['alert-dropdown-header-actions']}>
-                        <button
-                          type="button"
-                          className={styles['alert-header-btn']}
-                          onClick={markAllAsRead}
-                          title="모두 읽음 처리">
-                          모두 읽음
-                        </button>
-                        <button
-                          type="button"
-                          className={`${styles['alert-header-btn']} ${styles['alert-header-btn-danger']}`}
-                          onClick={deleteAllAlerts}
-                          title="모두 삭제">
-                          모두 삭제
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                  <div className={styles['alert-dropdown-body']}>
-                    {newNotices > 0 && (
-                      <button type="button" className={`${styles['alert-item']} ${styles['alert-link']}`} onClick={() => openFromBell('/notices')}>
-                        <span className={styles['alert-item-content']}>
-                          <span className={styles['alert-item-title']}>새 공지 {newNotices}건</span>
-                          <span className={styles['alert-item-desc']}>공지사항에서 확인하세요</span>
-                        </span>
-                      </button>
-                    )}
-                    {newAnswers > 0 && (
-                      <button type="button" className={`${styles['alert-item']} ${styles['alert-link']}`} onClick={() => openFromBell('/profile?section=inquiry')}>
-                        <span className={styles['alert-item-content']}>
-                          <span className={styles['alert-item-title']}>문의 답변 {newAnswers}건</span>
-                          <span className={styles['alert-item-desc']}>계정 설정 › 1:1 문의에서 확인하세요</span>
-                        </span>
-                      </button>
-                    )}
-                    {triggeredAlerts.length === 0 ? (newNotices + newAnswers === 0 &&
-                      <div className={styles['alert-empty']}>수신된 알림이 없어요.</div>
-                    ) : (
-                      triggeredAlerts.map(a => {
-                        const alertId = a.alertId;
-                        const isRead = readAlerts.includes(alertId);
-                        return (
-                          <div key={alertId} className={`${styles['alert-item']} ${isRead ? styles.read : ''}`}>
-                            <div className={styles['alert-item-content']}>
-                              <div className={styles['alert-item-title']}>{a.stockName}</div>
-                              <div className={styles['alert-item-desc']}>
-                                목표가 {a.targetPrice?.toLocaleString()}원 {a.alertType === 'ABOVE' ? '이상' : '이하'} 도달!
-                              </div>
-                              <div className={styles['alert-item-time']}>
-                                {new Date(a.triggeredAt || a.createdAt).toLocaleString('ko-KR')}
-                              </div>
-                            </div>
-                            <div className={styles['alert-item-actions']}>
-                              {!isRead && (
-                                <button type="button" className={styles['alert-action-btn']} onClick={(e) => markAsRead(e, alertId)} aria-label={`${a.stockName} 알림 읽음 처리`}>✓</button>
-                              )}
-                              <button type="button" className={`${styles['alert-action-btn']} ${styles.delete}`} onClick={(e) => deleteAlert(e, alertId)} aria-label={`${a.stockName} 알림 삭제`}>✕</button>
-                            </div>
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
+            <HeaderAlertBell />
 
             <div className={styles['account-wrap']} ref={accountRef}>
               <button

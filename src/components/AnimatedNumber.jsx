@@ -4,11 +4,9 @@ import { animate } from 'motion';
 /**
  * AnimatedNumber - 숫자 카운트업/다운 애니메이션 컴포넌트
  * 
- * @param {number} value - 표시할 숫자 값
- * @param {number} duration - 애니메이션 지속 시간 (초, 기본값: 0.6)
- * @param {number} decimals - 소수점 자릿수 (기본값: 0)
- * @param {string} className - CSS 클래스
- * @param {function} formatter - 커스텀 포맷터 함수 (예: toLocaleString)
+ * value: 표시할 숫자, duration: 지속 시간(초, 기본 0.6), decimals: 소수점 자릿수(기본 0),
+ * className: CSS 클래스, formatter: 커스텀 포맷터(예: toLocaleString)
+ * @param {{ value: number, duration?: number, decimals?: number, className?: string, formatter?: ((v: number) => string) | null }} props
  */
 export default function AnimatedNumber({ 
   value, 

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 
+/** @returns {[boolean, import('react').Dispatch<import('react').SetStateAction<boolean>>]} */
 export default function useDarkMode() {
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem('theme');

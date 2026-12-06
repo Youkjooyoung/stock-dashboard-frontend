@@ -3,8 +3,9 @@ import { createContext, useCallback, useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import styles from './Toast.module.css';
 
+// JSDoc 은 .tsx 에서 쓸 때 인자 타입을 알려 주려고 둔다
 // eslint-disable-next-line react-refresh/only-export-components
-export const ToastContext = createContext({ showToast: () => {} });
+export const ToastContext = createContext({ showToast: /** @type {(message: string, type?: string) => void} */ (() => {}) });
 
 const ICONS = { 
   success: '✓', 

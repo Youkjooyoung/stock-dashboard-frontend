@@ -176,8 +176,10 @@ export default function ProfilePage() {
             <section id="profile" className={section.card}>
               <h2 className={section.cardTitle}>기본 정보</h2>
               <div className={section.identity}>
-                <button type="button" className={styles['profile-avatar-wrap']} onClick={() => fileRef.current?.click()} aria-label="프로필 사진 변경">
-                  <div className={`${styles['profile-avatar']} ${avatarClass ? styles[avatarClass] : ''}`}>
+                <button type="button" className={styles['profile-avatar-wrap']} onClick={() => fileRef.current?.click()}>
+                  <span className="sr-only">프로필 사진 변경</span>
+                  {/* 머리글자는 장식. 버튼 이름은 위 숨김 글자로만 읽게 한다(aria-label 이면 보이는 글자와 이름이 달라 axe 위반) */}
+                  <div className={`${styles['profile-avatar']} ${avatarClass ? styles[avatarClass] : ''}`} aria-hidden="true">
                     {avatar
                       ? <img src={avatar} alt="" />
                       : (currentProvider === 'google' ? 'G' : currentProvider === 'kakao' ? 'K' : displayName.charAt(0).toUpperCase())}

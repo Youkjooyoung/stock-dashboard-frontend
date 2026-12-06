@@ -59,6 +59,7 @@ ${items.join('\n')}
 4. 다음에 확인할 사항`;
 }
 
+/** @param {{ type: string, stock?: object, portfolio?: object[], priceMap?: Record<string, number> }} props */
 export default function AiAnalysis({ type, stock, portfolio, priceMap }) {
   const [analysis, setAnalysis] = useState('');
   const [loading, setLoading] = useState(false);

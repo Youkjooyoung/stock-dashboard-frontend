@@ -57,6 +57,7 @@ const monthKey = time => `${time.slice(0, 7)}-01`;
 
 const fmt = v => (v == null ? '-' : Number(v).toLocaleString('ko-KR'));
 
+/** @param {{ data?: { basDt: string, mkp?: number, clpr?: number, hipr?: number, lopr?: number, trqu?: number }[], period?: string, height?: number }} props */
 export default function CandlestickChart({ data = [], period = '일', height = 420 }) {
   const containerRef = useRef(null);
   const [range, setRange] = useState('3개월');

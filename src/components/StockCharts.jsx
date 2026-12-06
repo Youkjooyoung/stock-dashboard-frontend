@@ -1,6 +1,7 @@
 import { memo, useMemo, useEffect, useState } from 'react';
 import { Bar } from 'react-chartjs-2';
 import { openToClose } from '../utils/stockChange';
+import { chartAriaLabel } from '../utils/chartLabel';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip, Legend } from 'chart.js';
 import styles from '../styles/components/StockCharts.module.css';
 import utils from '../styles/inline-utils.module.css';
@@ -215,8 +216,7 @@ function StockCharts({ stocks, loading }) {
               <Bar
                 data={c.data}
                 options={c.options}
-                // 캔버스는 스크린리더가 못 읽으니 막대 값을 글로 붙인다
-                aria-label={`${c.title}: ${c.data.labels.map((l, j) => `${l} ${Number(c.data.datasets[0].data[j]).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}`).join(', ')}`}
+                aria-label={chartAriaLabel(c.title, c.data)}
               />
             )}
           </div>

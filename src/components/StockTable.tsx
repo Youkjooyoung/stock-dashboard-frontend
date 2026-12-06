@@ -1,36 +1,29 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, type ChangeEvent } from 'react';
 import AutocompleteSearch, { matchesInitial } from './AutocompleteSearch';
 import usePriceFlash from '../hooks/usePriceFlash';
-import { openToClose, changeArrow } from '../utils/stockChange';
+import { openToClose } from '../utils/stockChange';
 import styles from '../styles/components/StockTable.module.css';
-import utils from '../styles/inline-utils.module.css';
+import StockTableRows, { type StockRow } from './StockTableRows';
+import type { StockPrice } from '../types';
 
 const SS_KEY = 'stockTableState';
 
-function loadState() {
+interface SavedState {
+  sortKey: string; sortDir: 'asc' | 'desc'; pageSize: number;
+  filterMarket: string; filterRateMin: string; filterRateMax: string; filterVolMin: string;
+}
+
+function loadState(): Partial<SavedState> {
   try { return JSON.parse(sessionStorage.getItem(SS_KEY) || '{}'); } catch { return {}; }
 }
 
-function saveState(state) {
+function saveState(state: SavedState) {
   try { sessionStorage.setItem(SS_KEY, JSON.stringify(state)); } catch { return; }
 }
 
-const COLUMNS = [
-  { key: 'srtnCd',  label: '종목코드', sortable: true  },
-  { key: 'itmsNm',  label: '종목명',   sortable: true  },
-  { key: 'mrktCtg', label: '시장',     sortable: true  },
-  { key: 'mkp',     label: '시가',     sortable: true  },
-  { key: 'clpr',    label: '종가',     sortable: true  },
-  { key: 'hipr',    label: '고가',     sortable: true  },
-  { key: 'lopr',    label: '저가',     sortable: true  },
-  { key: 'trqu',    label: '거래량',   sortable: true  },
-  { key: 'rate',    label: '등락',     sortable: true  },
-  { key: 'watch',   label: '★',       sortable: false },
-];
-
 const PAGE_SIZE_OPTIONS = [10, 20, 30, 50];
 
-function exportCSV(data) {
+function exportCSV(data: StockRow[]) {
   const headers = ['종목코드', '종목명', '시장', '시가', '종가', '고가', '저가', '거래량', '등락률(%)'];
   const rows = data.map(d => [
     d.srtnCd, d.itmsNm, d.mrktCtg || 'KOSPI',
@@ -47,13 +40,24 @@ function exportCSV(data) {
   URL.revokeObjectURL(url);
 }
 
+interface Props {
+  stocks: StockPrice[];
+  watchlist: number[];
+  tab: 'all' | 'watch';
+  search: string;
+  onTabChange: (tab: 'all' | 'watch') => void;
+  onSearchChange: (value: string) => void;
+  onRowClick: (stock: StockRow) => void;
+  onToggleWatch: (itemId: number | undefined) => void;
+}
+
 export default function StockTable({
   stocks, watchlist, tab, search,
   onTabChange, onSearchChange, onRowClick, onToggleWatch
-}) {
+}: Props) {
   const _s = loadState();
   const [sortKey, setSortKey]           = useState(_s.sortKey    ?? 'trqu');
-  const [sortDir, setSortDir]           = useState(_s.sortDir    ?? 'desc');
+  const [sortDir, setSortDir]           = useState<'asc' | 'desc'>(_s.sortDir ?? 'desc');
   const [rawPage, setPage]              = useState(1);
   const [pageSize, setPageSize]         = useState(_s.pageSize   ?? 10);
   const [filterOpen, setFilterOpen]     = useState(false);
@@ -66,22 +70,16 @@ export default function StockTable({
     saveState({ sortKey, sortDir, pageSize, filterMarket, filterRateMin, filterRateMax, filterVolMin });
   }, [sortKey, sortDir, pageSize, filterMarket, filterRateMin, filterRateMax, filterVolMin]);
 
-  const handleSort = (key) => {
+  const handleSort = (key: string) => {
     if (!key || key === 'watch') return;
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
     else { setSortKey(key); setSortDir('desc'); }
     setPage(1);
   };
 
-  const handleSearch    = (val) => { onSearchChange(val); setPage(1); };
-  const handleTabChange = (t)   => { onTabChange(t);      setPage(1); };
-  const handlePageSize  = (e)   => { setPageSize(Number(e.target.value)); setPage(1); };
-  const handleRowKeyDown = (event, stock) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      onRowClick(stock);
-    }
-  };
+  const handleSearch    = (val: string) => { onSearchChange(val); setPage(1); };
+  const handleTabChange = (t: 'all' | 'watch') => { onTabChange(t);      setPage(1); };
+  const handlePageSize  = (e: ChangeEvent<HTMLSelectElement>) => { setPageSize(Number(e.target.value)); setPage(1); };
 
   const resetFilters = () => {
     setFilterMarket('all');
@@ -100,7 +98,7 @@ export default function StockTable({
           (d.itmsNm || '').includes(search) ||
           (d.srtnCd || '').includes(search) ||
           matchesInitial(d.itmsNm || '', search);
-        return tab === 'watch' ? matchSearch && watchlist.includes(d.itemId) : matchSearch;
+        return tab === 'watch' ? matchSearch && d.itemId != null && watchlist.includes(d.itemId) : matchSearch;
       })
       .map(d => ({ ...d, rate: openToClose(d).rate }))
       .filter(d => {
@@ -112,9 +110,10 @@ export default function StockTable({
         return true;
       })
       .sort((a, b) => {
-        let av = a[sortKey], bv = b[sortKey];
+        let av = a[sortKey as keyof StockRow], bv = b[sortKey as keyof StockRow];
         if (typeof av === 'string') av = av.toLowerCase();
         if (typeof bv === 'string') bv = bv.toLowerCase();
+        if (av === undefined || bv === undefined) return 0; // JS 비교와 같은 결과(undefined 는 항상 false)
         if (av < bv) return sortDir === 'asc' ? -1 : 1;
         if (av > bv) return sortDir === 'asc' ?  1 : -1;
         return 0;
@@ -135,15 +134,9 @@ export default function StockTable({
     const delta = 2;
     const left  = Math.max(1, page - delta);
     const right = Math.min(totalPages, page + delta);
-    const pages = [];
+    const pages: number[] = [];
     for (let i = left; i <= right; i++) pages.push(i);
     return pages;
-  };
-
-  const SortIcon = ({ colKey }) => {
-    if (!COLUMNS.find(c => c.key === colKey)?.sortable) return null;
-    if (sortKey !== colKey) return <span className={styles['sort-icon']} aria-hidden="true">⇅</span>;
-    return <span className={`${styles['sort-icon']} ${styles.active}`} aria-hidden="true">{sortDir === 'asc' ? '↑' : '↓'}</span>;
   };
 
   return (
@@ -268,145 +261,17 @@ export default function StockTable({
         </div>
       )}
 
-      <table className={styles['stock-table']}>
-        <caption className="sr-only">종목별 시가, 종가, 고가, 저가, 거래량과 등락률</caption>
-        <thead>
-          <tr>
-            {COLUMNS.map(col => (
-              <th
-                key={col.key}
-                className={col.sortable ? styles.sortable : ''}
-                aria-sort={col.sortable && sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}>
-                {col.sortable ? (
-                  <button type="button" className={styles['sort-button']} onClick={() => handleSort(col.key)}>
-                    {col.label}
-                    <SortIcon colKey={col.key} />
-                  </button>
-                ) : (
-                  <span aria-label="관심종목">{col.label}</span>
-                )}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {paginated.length === 0 ? (
-            <tr>
-              <td colSpan={10} className={styles['table-empty']}>
-                {tab === 'watch' ? '관심종목이 없어요.' : '검색 결과가 없어요.'}
-              </td>
-            </tr>
-          ) : paginated.map((d) => {
-            const open      = d.mkp  || 0;
-            const close     = d.clpr || 0;
-            const rate      = d.rate;
-            const { diff }  = openToClose(d);
-            const cls       = rate > 0 ? 'up' : rate < 0 ? 'down' : 'zero';
-            const sign      = changeArrow(rate);
-            const isWatched = watchlist.includes(d.itemId);
-            const flash     = flashMap.get(d.itemId);
-            const flashCls  = flash === 'up' ? styles['flash-up'] : flash === 'down' ? styles['flash-down'] : '';
-            return (
-              <tr
-                key={d.itemId || d.srtnCd}
-                onClick={() => onRowClick(d)}
-                onKeyDown={(event) => handleRowKeyDown(event, d)}
-                className={flashCls}
-                tabIndex={0}
-                aria-label={`${d.itmsNm} 상세 보기`}
-              >
-                <td><span className={styles['stock-code']}>{d.srtnCd}</span></td>
-                <td><span className={styles['stock-name']}>{d.itmsNm}</span></td>
-                <td>
-                  <span className="market-badge">{d.mrktCtg || 'KOSPI'}</span>
-                </td>
-                <td>{open.toLocaleString()}</td>
-                <td className={`${cls} ${utils['fw-bold']}`}>{close.toLocaleString()}</td>
-                <td>{(d.hipr || 0).toLocaleString()}</td>
-                <td>{(d.lopr || 0).toLocaleString()}</td>
-                <td className={utils['text-tertiary']}>{(d.trqu || 0).toLocaleString()}</td>
-                <td className={cls}>
-                  <div className={styles['change-cell']}>
-                    <span className={styles['change-diff']}>{sign} {Math.abs(diff).toLocaleString()}</span>
-                    <span className={styles['change-rate']}>({rate.toFixed(2)}%)</span>
-                  </div>
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    className={`${styles['watch-star']} ${isWatched ? styles.active : styles.inactive}`}
-                    onClick={e => { e.stopPropagation(); onToggleWatch(d.itemId); }}
-                    onKeyDown={e => e.stopPropagation()}
-                    aria-label={`${d.itmsNm} ${isWatched ? '관심종목 해제' : '관심종목 추가'}`}
-                    aria-pressed={isWatched}
-                  >
-                    {isWatched ? '★' : '☆'}
-                  </button>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-
-      <div className={styles['stock-cards']}>
-        {paginated.length === 0 ? (
-          <div className={styles['stock-cards-empty']}>
-            {tab === 'watch' ? '관심종목이 없어요.' : '검색 결과가 없어요.'}
-          </div>
-        ) : paginated.map((d) => {
-          const close     = d.clpr || 0;
-          const rate      = d.rate;
-          const { diff }  = openToClose(d);
-          const cls       = rate > 0 ? 'up' : rate < 0 ? 'down' : 'zero';
-          const sign      = changeArrow(rate);
-          const isWatched = watchlist.includes(d.itemId);
-          const flash     = flashMap.get(d.itemId);
-          const flashCls  = flash === 'up' ? styles['flash-up'] : flash === 'down' ? styles['flash-down'] : '';
-          return (
-            <article
-              key={d.itemId || d.srtnCd}
-              className={`${styles['stock-card']} ${flashCls}`}
-              onClick={() => onRowClick(d)}
-            >
-              <div className={styles['stock-card-top']}>
-                <div className={styles['stock-card-info']}>
-                  <span className={styles['stock-name']}>{d.itmsNm}</span>
-                  <span className={styles['stock-code']}>{d.srtnCd}</span>
-                  <span className="market-badge">{d.mrktCtg || 'KOSPI'}</span>
-                </div>
-                <button
-                  type="button"
-                  className={`${styles['watch-star']} ${isWatched ? styles.active : styles.inactive}`}
-                  onClick={e => { e.stopPropagation(); onToggleWatch(d.itemId); }}
-                  onKeyDown={e => e.stopPropagation()}
-                  aria-label={`${d.itmsNm} ${isWatched ? '관심종목 해제' : '관심종목 추가'}`}
-                  aria-pressed={isWatched}>
-                  {isWatched ? '★' : '☆'}
-                </button>
-              </div>
-              <div className={styles['stock-card-bottom']}>
-                <div className={styles['stock-card-price']}>
-                  <span className={`${styles['stock-card-close']} ${cls}`}>{close.toLocaleString()}원</span>
-                  <span className={`${styles['stock-card-rate']} ${cls}`}>
-                    {sign} {Math.abs(diff).toLocaleString()} ({rate.toFixed(2)}%)
-                  </span>
-                </div>
-                <div className={styles['stock-card-actions']}>
-                  <div className={styles['stock-card-vol']}>거래량 {(d.trqu || 0).toLocaleString()}</div>
-                  <button
-                    type="button"
-                    className={styles['stock-card-detail']}
-                    onClick={(event) => { event.stopPropagation(); onRowClick(d); }}
-                  >
-                    상세 보기
-                  </button>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+      <StockTableRows
+        rows={paginated}
+        tab={tab}
+        watchlist={watchlist}
+        flashMap={flashMap}
+        sortKey={sortKey}
+        sortDir={sortDir}
+        onSort={handleSort}
+        onRowClick={onRowClick}
+        onToggleWatch={onToggleWatch}
+      />
 
       {filtered.length > 0 && (
         <div className={styles['table-footer']}>
