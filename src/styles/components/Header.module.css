@@ -140,6 +140,7 @@
   .header-hamburger  { display: flex; }
 }
 
+
 /* ===================================================================
    알림 드롭다운
    =================================================================== */
@@ -343,3 +344,15 @@
 }
 .account-item:hover,
 .account-item[aria-current='page'] { background: var(--surface-hover); }
+
+/* 휴대폰에서는 종이 화면 가운데쯤이라 종 기준 320px 창이 왼쪽 밖으로 나간다. 헤더(.header, relative) 기준 화면 너비로 편다. */
+@media (max-width: 600px) {
+  .header-bell-wrap { position: static; }
+
+  .alert-dropdown {
+    top: calc(100% + 4px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
