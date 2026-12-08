@@ -6,7 +6,7 @@ export default function PrivacyPage() {
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>개인정보처리방침</h1>
-      <p className={styles.meta}>시행일: 2026년 12월 1일</p>
+      <p className={styles.meta}>시행일: 2026년 12월 8일</p>
       <p className={styles.notice}>
         개미레이더(이하 &quot;서비스&quot;)는 「개인정보 보호법」에 따라 이용자의 개인정보를 보호하고,
         관련 고충을 신속하게 처리하기 위해 다음과 같이 개인정보처리방침을 둡니다.
@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         <tbody>
           <tr><td>이메일 회원가입(필수)</td><td>이메일, 비밀번호(암호화 저장), 이름, 휴대폰 번호, 닉네임</td><td>회원 식별, 로그인, 중복 가입 확인, 공지·인증 메일 발송</td></tr>
           <tr><td>휴대폰 본인인증</td><td>이름, 휴대폰 번호, 본인인증 거래 번호</td><td>본인 확인, 중복 가입 방지, 비밀번호 변경·탈퇴·계정 복구 시 본인 확인</td></tr>
-          <tr><td>소셜 로그인(카카오·구글)</td><td>소셜 서비스 이메일(인증된 경우), 서비스 내 식별자, 이름(닉네임)</td><td>소셜 계정으로 로그인·계정 연동</td></tr>
+          <tr><td>소셜 로그인(카카오·구글·네이버)</td><td>소셜 서비스 이메일(카카오·구글은 인증된 경우, 네이버는 네이버 메일 주소인 경우), 서비스 내 식별자, 이름(닉네임)</td><td>소셜 계정으로 로그인·계정 연동</td></tr>
           <tr><td>서비스 이용</td><td>관심 종목, 보유 종목(종목·수량·매수가·매수일), 목표가 알림, 종목 토론방 메시지, 프로필 사진, 투자 성향(선택)</td><td>대시보드·포트폴리오·알림·토론방·AI 분석 기능 제공</td></tr>
           <tr><td>1:1 문의</td><td>문의 제목·내용, 답변 내용</td><td>문의 응대. 탈퇴 후 파기 시 함께 삭제</td></tr>
           <tr><td>자동 수집</td><td>접속 IP, 접속 기록, 로그인 실패 기록, 로그인 유지용 쿠키</td><td>부정 이용 방지(로그인 시도 제한 등), 보안, 로그인 유지</td></tr>
@@ -42,7 +42,8 @@ export default function PrivacyPage() {
           <tr><td>Amazon Web Services</td><td>서버·데이터베이스 운영, 프로필 사진 저장</td><td>서비스에 저장되는 모든 회원 정보</td><td>대한민국(서울 리전)</td></tr>
           <tr><td>Resend</td><td>인증·비밀번호 재설정·임시 비밀번호 메일 발송</td><td>이메일 주소, 메일 내용</td><td>미국</td></tr>
           <tr><td>Anthropic</td><td>AI 종목·포트폴리오 분석(Claude)</td><td>분석을 요청한 내용(질문, 보유 종목, 종목 시세, 투자 성향). 이름·연락처 등 식별 정보는 보내지 않음</td><td>미국</td></tr>
-          <tr><td>카카오, 구글</td><td>소셜 로그인</td><td>로그인 요청 정보</td><td>대한민국, 미국</td></tr>
+          <tr><td>카카오, 구글, 네이버(주)</td><td>소셜 로그인</td><td>로그인 요청 정보</td><td>대한민국, 미국</td></tr>
+          <tr><td>Functional Software, Inc.(Sentry)</td><td>서비스 오류 기록·알림</td><td>오류 내용과 발생 위치(이메일·IP 같은 식별 정보는 보내지 않도록 설정)</td><td>미국</td></tr>
         </tbody>
       </table>
       <p>국외 이전은 서비스 이용 시점에 네트워크로 전송되며, 이용자는 해당 기능을 쓰지 않는 방법으로 거부할 수 있습니다.</p>

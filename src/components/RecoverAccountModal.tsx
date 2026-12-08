@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import useDialog from '../hooks/useDialog';
+import { isReplacementEmail } from '../utils/socialEmail';
 import styles from '../styles/components/SignupFormStep.toss.module.css';
 
 interface Props {
@@ -27,8 +28,8 @@ export default function RecoverAccountModal({ email, msg, loading, onRecover, on
                 <h3 id={titleId} className={styles['recover-title']}>탈퇴된 계정 발견</h3>
                 <p className={styles['recover-desc']}>
                     <strong>{email}</strong> 계정이 탈퇴 보류 상태입니다.<br/>
-                    {/^(kakao_\d+@kakao|google_\d+@google)\.com$/.test(email)
-                        ? '복구하시면 가입하신 카카오·구글 로그인으로 이용할 수 있습니다.'
+                    {isReplacementEmail(email)
+                        ? '복구하시면 가입하신 카카오·구글·네이버 로그인으로 이용할 수 있습니다.'
                         : '복구하시면 해당 이메일로 임시 비밀번호가 발송됩니다.'}
                 </p>
                 {msg && (

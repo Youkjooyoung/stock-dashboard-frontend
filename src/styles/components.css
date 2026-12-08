@@ -158,6 +158,7 @@
 }
 .provider-badge.google { background: var(--google); }
 .provider-badge.kakao { background: var(--kakao); color: var(--kakao-text); }
+.provider-badge.naver { background: var(--naver); color: var(--naver-text); }
 .provider-badge.email { background: var(--bm-mint-hover); }
 
 /* 좁은 화면: 탭은 햄버거 메뉴로 옮긴다. (Header.module.css 의 같은 규칙은 모듈 클래스라 전역 .header-subnav 에 닿지 않았다) */
@@ -558,6 +559,7 @@
 }
 .social-icon.kakao { background: var(--kakao); color: var(--kakao-text); }
 .social-icon.google { background: var(--google-bg); box-shadow: 0 0 0 1px var(--google-border); color: var(--google); }
+.social-icon.naver { background: var(--naver); color: var(--naver-text); }
 .social-name {
   font-size: 14px; font-weight: 700;
   flex: 1;
@@ -798,6 +800,8 @@
 }
 .auth-social-btn.kakao { background: var(--kakao); color: var(--kakao-text); }
 .auth-social-btn.kakao .icon-circle { background: var(--kakao-text); color: var(--kakao); }
+.auth-social-btn.naver { background: var(--naver); color: var(--naver-text); }
+.auth-social-btn.naver .icon-circle { background: transparent; color: var(--naver-text); font-size: 16px; }
 .auth-social-btn.google {
   background: var(--card);
   color: var(--text);

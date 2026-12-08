@@ -34,6 +34,7 @@
 
 .profile-avatar.kakao  { background: var(--kakao);  color: var(--kakao-text); }
 .profile-avatar.google { background: var(--google);  color: var(--on-strong); }
+.profile-avatar.naver  { background: var(--naver);   color: var(--naver-text); }
 
 .profile-avatar-edit-btn {
   position: absolute;
@@ -252,6 +253,13 @@
 .social-icon-google {
   background: var(--google-bg);
   border: 1px solid var(--google-border);
+}
+
+.social-icon-naver {
+  background: var(--naver);
+  color: var(--naver-text);
+  font-size: 16px;
+  font-weight: 800;
 }
 
 .social-name {

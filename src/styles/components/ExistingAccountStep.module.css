@@ -26,6 +26,7 @@
 }
 
 .provider-icon.kakao { background: var(--kakao); color: var(--kakao-text); }
+.provider-icon.naver { background: var(--naver); color: var(--naver-text); }
 .provider-icon.google { background: var(--google-bg); color: var(--google); box-shadow: 0 0 0 1px var(--google-border); }
 .provider-icon.email  { background: var(--c-toss-blue); }
 

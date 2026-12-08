@@ -105,3 +105,23 @@ test('비회원: 대시보드·종목 차트는 열리고, 회원 기능은 안�
   // 회원 API 는 한 번도 부르지 않는다(비회원이 부르면 401)
   expect(calls.filter(c => /^\/(user|alert|portfolio|ai|chat|inquiries)(\/|$)/.test(c.path))).toEqual([]);
 });
+
+test('네이버로 로그인: 이 탭에 state 를 저장하고 네이버 로그인 주소로 가며, 다른 탭의 state 로 돌아오면 다시 시도하게 한다', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/login');
+  // 나중에 등록한 route 가 먼저 받는다. 네이버 대신 로그인 화면으로 돌려보내 같은 탭·출처에서 sessionStorage 를 읽는다.
+  let loginUrl;
+  const back = page.url();
+  await page.route(url => url.pathname === '/api/auth/naver/login', route => {
+    loginUrl = new URL(route.request().url());
+    return route.fulfill({ status: 302, headers: { location: back } });
+  });
+  await page.getByRole('button', { name: '네이버로 로그인' }).click();
+  await expect.poll(() => loginUrl).toBeTruthy();
+  await expect(page.getByRole('button', { name: '네이버로 로그인' })).toBeVisible();
+  expect(loginUrl.searchParams.get('state')).toBe(await page.evaluate(() => sessionStorage.getItem('oauthState')));
+
+  await page.goto('/oauth/naver?code=c1&state=other-tab-state');
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByText('소셜 로그인을 다시 시도해 주십시오.')).toBeVisible();
+});

@@ -57,9 +57,25 @@ describe('소셜 첫 가입', () => {
     );
     const shown = JSON.parse((await screen.findByTestId('state')).textContent);
     expect(shown).toEqual({ signupToken: 'tok-1', provider: 'kakao', suggestedNickname: '개미투자' });
-    expect(api.post).toHaveBeenCalledWith('/auth/kakao/exchange', { code: 'c1' });
+    expect(api.post).toHaveBeenCalledWith('/auth/kakao/exchange', { code: 'c1', state: 's1' });
     expect(useAuthStore.getState().token).toBeNull();
     expect(window.location.search).toBe(''); // code 도 주소에서 지운다
+  });
+
+  it('네이버는 /oauth/naver 로 돌아와 code 와 state 를 함께 보내고, 로그인하면 provider 를 naver 로 남긴다', async () => {
+    api.post.mockResolvedValue({ data: { accessToken: 'at', email: 'ant@naver.com', nickname: '개미', role: 'USER', userId: 3 } });
+    window.history.replaceState(null, '', '/oauth/naver?code=c2&state=s2');
+    render(
+      <MemoryRouter initialEntries={['/oauth/naver']}>
+        <Routes>
+          <Route path="/oauth/naver" element={<OAuthCallbackPage />} />
+          <Route path="/" element={<p>홈 화면</p>} />
+        </Routes>
+      </MemoryRouter>
+    );
+    expect(await screen.findByText('홈 화면')).toBeInTheDocument();
+    expect(api.post).toHaveBeenCalledWith('/auth/naver/exchange', { code: 'c2', state: 's2' });
+    expect(localStorage.getItem('provider')).toBe('naver');
   });
 
   it('본인인증 후 가입 토큰·impUid·닉네임을 보내고, 성공하면 로그인해서 홈으로 간다', async () => {

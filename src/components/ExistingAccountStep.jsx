@@ -7,12 +7,14 @@ const PROVIDER_LABELS = {
   EMAIL: '이메일',
   KAKAO: '카카오',
   GOOGLE: '구글',
+  NAVER: '네이버',
 };
 
 const PROVIDER_ICONS = {
   EMAIL: '@',
   KAKAO: 'K',
   GOOGLE: 'G',
+  NAVER: 'N',
 };
 
 /** 소셜 가입에서는 휴대폰 번호를 받지 않고, 다시 가입할 수도 없어 phone·onRetry 를 넘기지 않는다.

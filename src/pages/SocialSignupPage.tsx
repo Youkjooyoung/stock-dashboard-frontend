@@ -10,10 +10,10 @@ import shared from '../styles/pages/AuthShared.module.css';
 import styles from '../styles/components/SignupFormStep.toss.module.css';
 
 // OAuthCallbackPage 가 넘긴 화면 상태. 가입 토큰(10분)은 주소에 넣지 않는다.
-interface SocialSignupState { signupToken: string; provider: 'kakao' | 'google'; suggestedNickname?: string }
+interface SocialSignupState { signupToken: string; provider: 'kakao' | 'google' | 'naver'; suggestedNickname?: string }
 interface ExistingInfo { provider: string | null; maskedEmail: string | null }
 
-const PROVIDER_LABELS = { kakao: '카카오', google: '구글' };
+const PROVIDER_LABELS = { kakao: '카카오', google: '구글', naver: '네이버' };
 
 /** 처음 온 소셜 사용자의 가입: 닉네임·약관 동의 후 본인인증을 마쳐야 계정이 만들어진다(만 14세 미만 차단). */
 export default function SocialSignupPage() {
