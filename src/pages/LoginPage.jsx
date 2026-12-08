@@ -31,6 +31,10 @@ export default function LoginPage() {
     window.location.href = `${API_BASE_URL}/api/auth/google/login?state=${createOAuthState()}`;
   };
 
+  const handleNaverLogin = () => {
+    window.location.href = `${API_BASE_URL}/api/auth/naver/login?state=${createOAuthState()}`;
+  };
+
   const handleKakaoLogin = () => {
     window.location.href = `${API_BASE_URL}/api/auth/kakao/login?state=${createOAuthState()}`;
   };
@@ -173,6 +177,10 @@ export default function LoginPage() {
               <button type="button" className="auth-social-btn google" onClick={handleGoogleLogin}>
                 <span className="icon-circle">G</span>
                 Google로 로그인
+              </button>
+              <button type="button" className="auth-social-btn naver" onClick={handleNaverLogin}>
+                <span className="icon-circle">N</span>
+                네이버로 로그인
               </button>
             </div>
 

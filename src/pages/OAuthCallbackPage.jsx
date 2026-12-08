@@ -29,8 +29,10 @@ export default function OAuthCallbackPage() {
       return;
     }
 
-    const provider = window.location.pathname.includes('kakao') ? 'kakao' : 'google';
-    api.post(`/auth/${provider}/exchange`, { code })
+    const path = window.location.pathname;
+    const provider = path.includes('kakao') ? 'kakao' : path.includes('naver') ? 'naver' : 'google';
+    // 네이버는 토큰 교환에도 state 가 필요하다(카카오·구글은 무시한다).
+    api.post(`/auth/${provider}/exchange`, { code, state })
       .then(res => {
         // 처음 온 소셜 사용자: 계정이 아직 없다. 본인인증 화면으로 보낸다. 가입 토큰은 주소가 아니라 화면 상태로 넘긴다.
         if (res.data.signupRequired) {

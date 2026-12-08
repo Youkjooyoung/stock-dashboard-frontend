@@ -8,6 +8,7 @@ import TweaksPanel from './TweaksPanel';
 import LogoMark from './LogoMark';
 import HeaderAlertBell from './HeaderAlertBell';
 import useRequireLogin from '../hooks/useRequireLogin';
+import { isReplacementEmail } from '../utils/socialEmail';
 import styles from '../styles/components/Header.module.css';
 
 interface NavItem { label: string; path: string; personal?: boolean }
@@ -56,7 +57,8 @@ export default function Header() {
   const provider = localStorage.getItem('provider') || '';
   const isGoogle = provider === 'google';
   const isKakao  = email.startsWith('kakao_') || provider === 'kakao';
-  const displayName = nickname || (isGoogle ? 'Google 사용자' : isKakao ? '카카오 사용자' : email);
+  const isNaver  = provider === 'naver' || (isReplacementEmail(email) && email.startsWith('naver_'));
+  const displayName = nickname || (isGoogle ? 'Google 사용자' : isKakao ? '카카오 사용자' : isNaver ? '네이버 사용자' : email);
 
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
@@ -152,7 +154,8 @@ export default function Header() {
                     aria-controls="header-account-menu">
                     {isKakao && <span className="provider-badge kakao">K</span>}
                     {isGoogle && <span className="provider-badge google">G</span>}
-                    {!isKakao && !isGoogle && <span className="provider-badge email" aria-hidden="true">{(displayName || '?').charAt(0).toUpperCase()}</span>}
+                    {isNaver && <span className="provider-badge naver">N</span>}
+                    {!isKakao && !isGoogle && !isNaver && <span className="provider-badge email" aria-hidden="true">{(displayName || '?').charAt(0).toUpperCase()}</span>}
                     <span className="header-username-text">{displayName}</span>
                     <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
                       <path d={isAccountOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />

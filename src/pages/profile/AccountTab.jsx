@@ -5,10 +5,14 @@ import useAuthStore from '../../store/authStore';
 import { useUnlinkSocial } from '../../hooks/useQueries';
 import IdentityVerifyModal from '../../components/IdentityVerifyModal';
 import Modal from '../../components/Modal';
+import { isReplacementEmail } from '../../utils/socialEmail';
 import { useToast } from '../../hooks/useToast';
 import styles from '../../styles/pages/ProfilePage.module.css';
 import section from '../../styles/pages/SectionPage.module.css';
 import utils from '../../styles/inline-utils.module.css';
+
+// 연동 완료·해제 확인 문구용(서버 provider 값은 소문자로 바꿔 찾는다)
+const SOCIAL_LABELS = { kakao: '카카오', google: '구글', naver: '네이버' };
 
 /** 계정 정보 탭: 계정 정보, 소셜 연동, 비밀번호 변경·회원 탈퇴(본인인증 포함). */
 export default function AccountTab({ email, socialLinks, section: active }) {
@@ -17,8 +21,6 @@ export default function AccountTab({ email, socialLinks, section: active }) {
   const { logout } = useAuthStore();
   const unlinkSocialMutation = useUnlinkSocial();
   const { showToast } = useToast();
-
-  const isKakaoOnlyEmail = email.startsWith('kakao_') || email.startsWith('google_');
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [deleteReason, setDeleteReason]       = useState('');
@@ -30,6 +32,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
 
   const kakaoLink  = socialLinks.find(s => s.provider === 'KAKAO');
   const googleLink = socialLinks.find(s => s.provider === 'GOOGLE');
+  const naverLink  = socialLinks.find(s => s.provider === 'NAVER');
   const [socialMsg, setSocialMsg]     = useState('');
   const [socialMsgType, setSocialMsgType] = useState('');
 
@@ -38,7 +41,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
     if (params.get('linked')) {
       const p = params.get('linked');
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSocialMsg(`${p === 'kakao' ? '카카오' : '구글'} 계정 연동이 완료되었습니다.`);
+      setSocialMsg(`${SOCIAL_LABELS[p.toLowerCase()] || '소셜'} 계정 연동이 완료되었습니다.`);
       setSocialMsgType('success');
     } else if (params.get('linkError')) {
       setSocialMsg(location.state?.linkError || '소셜 계정 연동에 실패했습니다.');
@@ -61,8 +64,10 @@ export default function AccountTab({ email, socialLinks, section: active }) {
 
   const handleLinkGoogle = () => startSocialLink('google');
 
+  const handleLinkNaver = () => startSocialLink('naver');
+
   const handleUnlinkSocial = async (provider) => {
-    if (!window.confirm(`${provider === 'KAKAO' ? '카카오' : '구글'} 연동을 해제하시겠습니까?`)) return;
+    if (!window.confirm(`${SOCIAL_LABELS[provider.toLowerCase()]} 연동을 해제하시겠습니까?`)) return;
     try {
       await unlinkSocialMutation.mutateAsync(provider);
       setSocialMsg('연동이 해제되었습니다.'); setSocialMsgType('success');
@@ -165,7 +170,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
         <div className={section.row}>
           <div>
             <p className={section.rowTitle}>이메일</p>
-            <p className={section.rowDesc}>{isKakaoOnlyEmail ? '소셜 가입 계정' : email}</p>
+            <p className={section.rowDesc}>{isReplacementEmail(email) ? '소셜 가입 계정' : email}</p>
           </div>
         </div>
         <div className={section.row}>
@@ -181,7 +186,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
       {active === 'social' && (
       <section id="social" className={section.card}>
         <h2 className={section.cardTitle}>소셜 계정 연동</h2>
-        <p className={section.rowDesc}>연동하면 다음부터 카카오·구글로도 이 계정에 로그인할 수 있습니다.</p>
+        <p className={section.rowDesc}>연동하면 다음부터 카카오·구글·네이버로도 이 계정에 로그인할 수 있습니다.</p>
         {socialMsg && (
           <p className={`${styles['social-msg']} ${styles[socialMsgType]}`}>{socialMsg}</p>
         )}
@@ -225,6 +230,21 @@ export default function AccountTab({ email, socialLinks, section: active }) {
           {googleLink
             ? <button type="button" className={section.btn} onClick={() => handleUnlinkSocial('GOOGLE')}>해제</button>
             : <button type="button" className={section.btn} onClick={handleLinkGoogle}>연동하기</button>}
+        </div>
+        <div className={section.row}>
+          <div className={styles['social-row-left']}>
+            <span className={`${styles['social-icon']} ${styles['social-icon-naver']}`} aria-hidden="true">N</span>
+            <span className={styles['social-name']}>네이버</span>
+            {naverLink
+              ? <span className={styles['social-status-linked']}>● 연동됨</span>
+              : <span className={styles['social-status-unlinked']}>연동 안 됨</span>}
+            {naverLink && (
+              <span className={styles['social-email']}>{naverLink.providerEmail}</span>
+            )}
+          </div>
+          {naverLink
+            ? <button type="button" className={section.btn} onClick={() => handleUnlinkSocial('NAVER')}>해제</button>
+            : <button type="button" className={section.btn} onClick={handleLinkNaver}>연동하기</button>}
         </div>
       </section>
       )}

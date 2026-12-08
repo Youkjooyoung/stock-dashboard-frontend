@@ -250,6 +250,8 @@
   --google:           #4285F4;
   --google-bg:        #FFFFFF;   /* 구글 버튼은 두 테마 모두 흰 바탕(브랜드 가이드) */
   --google-border:    #DADCE0;
+  --naver:            #03C75A;   /* 네이버 로그인 브랜드 초록, 글자는 흰색 */
+  --naver-text:       #FFFFFF;
   --on-strong:        #FFFFFF;   /* 테마와 상관없이 진한 고정색(검정 메뉴·구글 파랑) 위 글자 */
   --shadow-float:       0 6px 20px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.12);  /* 떠 있는 버튼 */
   --shadow-float-hover: 0 10px 28px rgba(0, 0, 0, 0.24), 0 4px 10px rgba(0, 0, 0, 0.16);

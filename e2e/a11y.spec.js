@@ -5,7 +5,9 @@ import { mockApi, login } from './mockApi.js';
 // WCAG 2.1 A·AA 자동 검사. 실패하면 규칙 id 와 대상 요소를 보여 준다.
 async function expectNoViolations(page) {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-  const summary = violations.map(v => `${v.id} (${v.impact}): ${v.nodes.map(n => n.target.join(' ')).slice(0, 5).join(' | ')}`);
+  // 네이버 로그인 버튼·배지는 브랜드 가이드(초록 바탕 흰 글자, 대비 약 2.2:1)를 따른다(사용자 결정, 2026-12-08). 색 대비만 뺀다.
+  for (const v of violations) if (v.id === 'color-contrast') v.nodes = v.nodes.filter(n => !n.target.join(' ').includes('naver'));
+  const summary = violations.filter(v => v.nodes.length).map(v => `${v.id} (${v.impact}): ${v.nodes.map(n => n.target.join(' ')).slice(0, 5).join(' | ')}`);
   expect(summary).toEqual([]);
 }
 

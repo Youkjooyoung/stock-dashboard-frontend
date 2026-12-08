@@ -14,6 +14,7 @@ import styles from '../styles/pages/ProfilePage.module.css';
 import section from '../styles/pages/SectionPage.module.css';
 import utils from '../styles/inline-utils.module.css';
 import { serverMessage } from '../api/axiosInstance';
+import { isReplacementEmail } from '../utils/socialEmail';
 
 // 왼쪽 탭. 소셜 연동을 마치고 돌아오면(?linked / ?linkError) 결과가 보이게 소셜 탭을 연다.
 const SECTIONS = [
@@ -56,10 +57,11 @@ export default function ProfilePage() {
   const provider  = localStorage.getItem('provider') || '';
   const isGoogle  = provider === 'google';
   const isKakao   = email.startsWith('kakao_') || provider === 'kakao';
-  const isSocial  = isKakao || isGoogle;
+  const isNaver   = provider === 'naver' || (isReplacementEmail(email) && email.startsWith('naver_'));
+  const isSocial  = isKakao || isGoogle || isNaver;
 
   const currentProvider = provider;
-  const loginMethod = currentProvider === 'google' ? 'Google' : currentProvider === 'kakao' ? '카카오' : '이메일';
+  const loginMethod = currentProvider === 'google' ? 'Google' : currentProvider === 'kakao' ? '카카오' : currentProvider === 'naver' ? '네이버' : '이메일';
   const roleLabel   = isSocial ? '소셜 회원' : '일반 회원';
 
   const [nickname, setNickname]   = useState('');
@@ -73,7 +75,7 @@ export default function ProfilePage() {
   }, [userInfo]);
 
   const displayName = nickname || (isSocial ? '소셜 사용자' : email);
-  const avatarClass = currentProvider === 'kakao' ? 'kakao' : currentProvider === 'google' ? 'google' : '';
+  const avatarClass = currentProvider === 'kakao' ? 'kakao' : currentProvider === 'google' ? 'google' : currentProvider === 'naver' ? 'naver' : '';
 
   const [nickModalOpen, setNickModalOpen] = useState(false);
 
@@ -184,7 +186,7 @@ export default function ProfilePage() {
                   <div className={`${styles['profile-avatar']} ${avatarClass ? styles[avatarClass] : ''}`} aria-hidden="true">
                     {avatar
                       ? <img src={avatar} alt="" />
-                      : (currentProvider === 'google' ? 'G' : currentProvider === 'kakao' ? 'K' : displayName.charAt(0).toUpperCase())}
+                      : (currentProvider === 'google' ? 'G' : currentProvider === 'kakao' ? 'K' : currentProvider === 'naver' ? 'N' : displayName.charAt(0).toUpperCase())}
                   </div>
                   <span className={styles['profile-avatar-edit-btn']} aria-hidden="true">✏</span>
                 </button>

@@ -60,6 +60,7 @@ export default function AppRouter() {
                     <Route path="/oauth"         element={<OAuthCallbackPage />} />
                     <Route path="/oauth/kakao"   element={<OAuthCallbackPage />} />
                     <Route path="/oauth/google"  element={<OAuthCallbackPage />} />
+                    <Route path="/oauth/naver"   element={<OAuthCallbackPage />} />
                     <Route path="/oauth/link"    element={<OAuthLinkCallbackPage />} />
                     <Route path="/verify-email"      element={<VerifyEmailPage />} />
                     <Route path="/forgot-password"  element={<ForgotPasswordPage />} />
