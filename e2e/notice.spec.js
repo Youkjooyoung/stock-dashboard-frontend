@@ -152,3 +152,23 @@ test('관리자 공지 작성: 편집기에서 고른 글자를 굵게·빨강�
   expect(body).toContain('<strong>오늘</strong>');
   expect(body).toMatch(/<span data-tone="red"[^>]*>점검<\/span>/);
 });
+
+test('관리자는 대시보드 주소로 와도 관리자 페이지가 열리고, "사이트 보기"로만 대시보드를 본다', async ({ page }) => {
+  await mockApi(page, { role: 'ADMIN' });
+  await page.goto('/login');
+  await login(page);
+  await expect(page).toHaveURL(/\/admin$/);
+
+  await go(page, '/'); // 로그인이 유지된 채 사이트 주소로 들어온 것과 같다
+  await expect(page).toHaveURL(/\/admin$/);
+
+  await page.getByRole('button', { name: '사이트 보기' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('row', { name: '삼성전자 상세 보기' })).toBeVisible();
+
+  page.on('dialog', d => d.accept());
+  await page.locator('.header-username').click();
+  await page.locator('#header-account-menu').getByRole('button', { name: '로그아웃' }).click();
+  await expect(page.getByRole('link', { name: '로그인', exact: true })).toBeVisible(); // 로그아웃해도 관리자 페이지로 튀지 않고 대시보드에 남는다
+  await expect(page).toHaveURL(/\/$/);
+});
