@@ -41,7 +41,7 @@ export function useStockDetail(ticker) {
   return useQuery({
     queryKey: QUERY_KEYS.stockDetail(ticker),
     queryFn:  () => fetchStockDetail(ticker),
-    enabled: !!ticker && isLoggedIn(),
+    enabled: !!ticker, // 종목 시세는 공개 API 라 비회원도 차트를 본다
     staleTime: 60 * 1000,
   });
 }

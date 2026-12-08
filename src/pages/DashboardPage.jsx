@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '../hooks/useToast';
+import useRequireLogin from '../hooks/useRequireLogin';
 import useStomp from '../hooks/useStomp';
 import {
   Chart as ChartJS, CategoryScale, LinearScale,
@@ -24,6 +25,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, LineElement, PointEleme
 export default function DashboardPage() {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
+  const requireLogin = useRequireLogin();
 
   const [tab, setTab]               = useState('all');
   const [search, setSearch]         = useState('');
@@ -50,6 +52,7 @@ export default function DashboardPage() {
   useStomp('/topic/prices', priceSocketOptions);
 
   const toggleWatchlist = async (itemId) => {
+    if (!requireLogin()) return;
     const isWatched = watchlist.includes(itemId);
     try {
       await toggleWatchMutation.mutateAsync({ itemId, isWatched });

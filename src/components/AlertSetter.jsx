@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useAlertsByTicker, useAddAlert, useDeleteAlert } from '../hooks/useQueries';
 import styles from '../styles/components/AlertSetter.module.css';
 import { serverMessage } from '../api/axiosInstance';
+import useRequireLogin from '../hooks/useRequireLogin';
 
 export default function AlertSetter({ stock }) {
   const [targetPrice, setTargetPrice] = useState('');
@@ -11,6 +12,7 @@ export default function AlertSetter({ stock }) {
   const { data: alerts = [], error: alertsError } = useAlertsByTicker(stock.srtnCd);
   const addAlert                 = useAddAlert();
   const deleteAlert              = useDeleteAlert();
+  const requireLogin             = useRequireLogin();
 
   const currentPrice = stock.clpr || 0;
 
@@ -31,6 +33,7 @@ export default function AlertSetter({ stock }) {
   }, [targetPrice, alertType, alerts]);
 
   const handleAdd = async () => {
+    if (!requireLogin()) return;
     if (!targetPrice) { setMsg('목표가를 입력해 주십시오.'); return; }
     if (!(Number(targetPrice) > 0)) { setMsg('목표가는 0보다 커야 합니다.'); return; }
     if (isDuplicate)  { setMsg('동일한 조건의 알림이 이미 있습니다.'); return; }

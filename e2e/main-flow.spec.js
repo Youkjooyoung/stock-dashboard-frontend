@@ -73,3 +73,35 @@ test('헤더: 알림 목록과 계정 메뉴는 Esc·바깥 클릭으로 닫힌�
   await page.getByRole('main').click({ position: { x: 5, y: 5 } });
   await expect(list).toBeHidden();
 });
+
+test('비회원: 대시보드·종목 차트는 열리고, 회원 기능은 안내 후 로그인 화면으로 보낸다', async ({ page }) => {
+  const { calls } = await mockApi(page);
+  const alerts = [];
+  page.on('dialog', d => { alerts.push(d.message()); d.accept(); });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: '주식 시장 한눈에 보기' })).toBeVisible();
+
+  await page.getByRole('row', { name: '삼성전자 상세 보기' }).click();
+  const dialog = page.getByRole('dialog', { name: '삼성전자' });
+  await dialog.getByRole('tab', { name: '차트' }).click();
+  await expect(dialog.getByText(/종가 추이/)).toBeVisible();
+  await dialog.getByRole('tab', { name: 'AI 분석' }).click();
+  // 로그인 화면은 지연 로딩이라, 그려질 때까지 기다린 뒤 뒤로 간다
+  const onLogin = () => expect(page.getByLabel('이메일')).toBeVisible();
+  await onLogin();
+  expect(alerts).toEqual(['로그인 후 이용 가능합니다.']);
+
+  await page.goBack();
+  await page.getByRole('button', { name: 'SK하이닉스 관심종목 추가' }).click();
+  await onLogin();
+  await page.goBack();
+  await page.getByRole('navigation', { name: '주요 메뉴' }).getByRole('link', { name: '포트폴리오' }).click();
+  await onLogin();
+  await expect(page).toHaveURL(/\/login$/);
+  expect(alerts).toHaveLength(3);
+  await page.goto('/compare'); // 종목 비교도 비회원에게 열린다
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/\/compare$/);
+  // 회원 API 는 한 번도 부르지 않는다(비회원이 부르면 401)
+  expect(calls.filter(c => /^\/(user|alert|portfolio|ai|chat|inquiries)(\/|$)/.test(c.path))).toEqual([]);
+});

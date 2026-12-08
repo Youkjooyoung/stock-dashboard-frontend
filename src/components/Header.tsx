@@ -7,6 +7,7 @@ import { formatBasDt, isMarketOpen, latestBasDt } from '../utils/marketStatus';
 import TweaksPanel from './TweaksPanel';
 import LogoMark from './LogoMark';
 import HeaderAlertBell from './HeaderAlertBell';
+import useRequireLogin from '../hooks/useRequireLogin';
 import styles from '../styles/components/Header.module.css';
 
 interface NavItem { label: string; path: string; personal?: boolean }
@@ -38,6 +39,12 @@ export default function Header() {
   // 하위 주소(/notices/1)에서도 그 메뉴를 선택된 것으로 본다
   const isCurrent = (path: string) => location.pathname === path || location.pathname.startsWith(`${path}/`);
   const { logout } = useAuthStore();
+  const isMember = !!useAuthStore(s => s.token);
+  const requireLogin = useRequireLogin();
+  // 비회원이 관심종목·포트폴리오 메뉴를 누르면 이동하지 않고 로그인 안내를 띄운다.
+  const guardPersonal = (item: NavItem) => (e: { preventDefault: () => void }) => {
+    if (item.personal && !requireLogin()) e.preventDefault();
+  };
   const isAdmin = useAuthStore(s => s.role) === 'ADMIN';
   // 관리자 전용 계정은 사이트를 보기만 한다: 개인 기능(관심종목·포트폴리오)과 계정 설정은 숨긴다.
   const navItems = isAdmin ? NAV_ITEMS.filter(item => !item.personal) : NAV_ITEMS;
@@ -76,8 +83,9 @@ export default function Header() {
 
   const handleLogout = async () => {
     if (!window.confirm('로그아웃하시겠습니까?')) return;
+    // 공개 화면으로 먼저 옮긴다. 회원 전용 화면에서 토큰이 먼저 지워지면 '로그인 후 이용' 안내가 뜬다.
+    navigate('/');
     await logout();
-    navigate('/login');
   };
 
   const closeMobile = () => setMobileOpen(false);
@@ -98,7 +106,8 @@ export default function Header() {
                 key={item.path}
                 to={item.path}
                 className={`header-nav-item ${isCurrent(item.path) ? 'active' : ''}`}
-                aria-current={isCurrent(item.path) ? 'page' : undefined}>
+                aria-current={isCurrent(item.path) ? 'page' : undefined}
+                onClick={guardPersonal(item)}>
                 {item.label}
               </Link>
             ))}
@@ -130,48 +139,54 @@ export default function Header() {
               {dark ? '다크' : '라이트'}
             </button>
 
-            <HeaderAlertBell />
+            {isMember ? (
+              <>
+                <HeaderAlertBell />
 
-            <div className={styles['account-wrap']} ref={accountRef}>
-              <button
-                type="button"
-                className="header-username"
-                onClick={() => setIsAccountOpen(p => !p)}
-                aria-expanded={isAccountOpen}
-                aria-controls="header-account-menu">
-                {isKakao && <span className="provider-badge kakao">K</span>}
-                {isGoogle && <span className="provider-badge google">G</span>}
-                {!isKakao && !isGoogle && <span className="provider-badge email" aria-hidden="true">{(displayName || '?').charAt(0).toUpperCase()}</span>}
-                <span className="header-username-text">{displayName}</span>
-                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
-                  <path d={isAccountOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
-                </svg>
-              </button>
-              {isAccountOpen && (
-                <div id="header-account-menu" className={styles['account-menu']}>
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      className={styles['account-item']}
-                      onClick={() => { setIsAccountOpen(false); navigate('/admin'); }}>
-                      관리자 페이지
-                    </button>
-                  )}
-                  {!isAdmin && (
-                    <button
-                      type="button"
-                      className={styles['account-item']}
-                      aria-current={location.pathname === '/profile' ? 'page' : undefined}
-                      onClick={() => { setIsAccountOpen(false); navigate('/profile'); }}>
-                      계정 설정
-                    </button>
-                  )}
-                  <button type="button" className={styles['account-item']} onClick={handleLogout}>
-                    로그아웃
+                <div className={styles['account-wrap']} ref={accountRef}>
+                  <button
+                    type="button"
+                    className="header-username"
+                    onClick={() => setIsAccountOpen(p => !p)}
+                    aria-expanded={isAccountOpen}
+                    aria-controls="header-account-menu">
+                    {isKakao && <span className="provider-badge kakao">K</span>}
+                    {isGoogle && <span className="provider-badge google">G</span>}
+                    {!isKakao && !isGoogle && <span className="provider-badge email" aria-hidden="true">{(displayName || '?').charAt(0).toUpperCase()}</span>}
+                    <span className="header-username-text">{displayName}</span>
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
+                      <path d={isAccountOpen ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
+                    </svg>
                   </button>
+                  {isAccountOpen && (
+                    <div id="header-account-menu" className={styles['account-menu']}>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          className={styles['account-item']}
+                          onClick={() => { setIsAccountOpen(false); navigate('/admin'); }}>
+                          관리자 페이지
+                        </button>
+                      )}
+                      {!isAdmin && (
+                        <button
+                          type="button"
+                          className={styles['account-item']}
+                          aria-current={location.pathname === '/profile' ? 'page' : undefined}
+                          onClick={() => { setIsAccountOpen(false); navigate('/profile'); }}>
+                          계정 설정
+                        </button>
+                      )}
+                      <button type="button" className={styles['account-item']} onClick={handleLogout}>
+                        로그아웃
+                      </button>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              </>
+            ) : (
+              <Link to="/login" state={{ from: location.pathname }} className="header-pill">로그인</Link>
+            )}
 
             <button
               type="button"
@@ -194,11 +209,11 @@ export default function Header() {
                 to={item.path}
                 className={`${styles['mobile-nav-item']} ${isCurrent(item.path) ? styles.active : ''}`}
                 aria-current={isCurrent(item.path) ? 'page' : undefined}
-                onClick={closeMobile}>
+                onClick={e => { guardPersonal(item)(e); closeMobile(); }}>
                 {item.label}
               </Link>
             ))}
-            {!isAdmin && (
+            {isMember && !isAdmin && (
               <Link
                 to="/profile"
                 className={`${styles['mobile-nav-item']} ${location.pathname === '/profile' ? styles.active : ''}`}
@@ -223,9 +238,11 @@ export default function Header() {
                 {dark ? '다크' : '라이트'}
               </button>
               <TweaksPanel />
-              <button type="button" className="header-logout" onClick={handleLogout}>
-                로그아웃
-              </button>
+              {isMember && (
+                <button type="button" className="header-logout" onClick={handleLogout}>
+                  로그아웃
+                </button>
+              )}
             </div>
           </div>
         </div>
