@@ -15,7 +15,7 @@ function Harness({ onSubmit }) {
     <>
       <textarea aria-label="본문" ref={ref} value={text} onChange={e => setText(e.target.value)} />
       <ImagePicker files={files} onFilesChange={setFiles} kept={kept} onRemoveKept={id => setKept(k => k.filter(i => i.imageId !== id))}
-        body={{ value: text, onChange: setText, textareaRef: ref }} />
+        body={{ value: text, onChange: setText, inputRef: ref }} />
       <button type="button" onClick={() => onSubmit(buildFormData({ answer: text }, files, kept.map(i => i.imageId)))}>저장</button>
     </>
   );

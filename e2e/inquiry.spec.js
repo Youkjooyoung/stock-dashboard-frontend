@@ -133,7 +133,7 @@ test('관리자 1:1 문의: 행을 누르면 상세, 답변 수정에서 뺀 이
   expect(body).toContain('name="answer"\r\n\r\n확인했습니다');
 });
 
-for (const theme of ['light', 'dark']) test(`관리자 공지(${theme}): 목록 탭이 기본, 새 공지에서 썸네일을 누르면 본문에 들어가 미리보기에 보이고, 저장하면 목록으로 돌아온다`, async ({ page }) => {
+for (const theme of ['light', 'dark']) test(`관리자 공지(${theme}): 목록 탭이 기본, 새 공지에서 썸네일을 누르면 편집기 커서 자리에 들어가고, 저장하면 목록으로 돌아온다`, async ({ page }) => {
   await page.addInitScript(t => localStorage.setItem('theme', t), theme);
   const { calls } = await mockApi(page, {
     role: 'ADMIN',
@@ -146,27 +146,26 @@ for (const theme of ['light', 'dark']) test(`관리자 공지(${theme}): 목록 
   await expect(page.getByRole('tab', { name: '공지 목록 (1)' })).toHaveAttribute('aria-selected', 'true');
 
   await page.getByRole('tab', { name: '새 공지' }).click();
-  await page.getByLabel('제목').fill('점검 안내');
-  const content = page.getByLabel('내용');
+  await page.getByLabel('제목', { exact: true }).fill('점검 안내');
+  const content = page.getByRole('textbox', { name: '내용' });
   await content.fill('오늘 점검합니다.');
   await page.getByLabel(/이미지 첨부/).setInputFiles([png('a.png')]);
-  await content.press('Home');
-  await page.getByRole('button', { name: '이미지 1 본문에 넣기' }).click(); // 커서 자리(맨 앞)에 한 번 더
-  await expect(content).toHaveValue('[이미지1]오늘 점검합니다.[이미지1]');
-  const preview = page.getByRole('group', { name: '본문 미리보기' });
-  await expect(preview.getByRole('img', { name: '첨부 이미지 1' })).toHaveCount(2);
+  await expect(content).toHaveText('오늘 점검합니다.[이미지1]'); // 커서(끝) 자리
+  await page.getByRole('button', { name: '이미지 1 본문에 넣기' }).click(); // 한 번 더
+  await expect(content).toHaveText('오늘 점검합니다.[이미지1][이미지1]');
+  await expect(page.getByRole('group', { name: '본문 미리보기' })).toHaveCount(0); // 공지는 편집기에서 보여 미리보기가 없다
   await expectNoViolations(page);
 
   await page.getByRole('button', { name: '공지 올리기' }).click();
   const isSent = c => c.method === 'POST' && c.path === '/admin/notices';
   await expect.poll(() => calls.some(isSent)).toBe(true);
-  expect(calls.find(isSent).body).toContain('name="content"\r\n\r\n[이미지1]오늘 점검합니다.[이미지1]');
+  expect(calls.find(isSent).body).toContain('name="content"\r\n\r\n<p>오늘 점검합니다.[이미지1][이미지1]</p>');
   await expect(page.getByRole('tab', { name: '공지 목록 (2)' })).toHaveAttribute('aria-selected', 'true');
 
   // 수정은 작성 탭에서 기존 이미지와 함께 연다
   await page.getByRole('row', { name: /기존 공지/ }).getByRole('button', { name: '수정' }).click();
   await expect(page.getByRole('tab', { name: '공지 수정' })).toHaveAttribute('aria-selected', 'true');
-  await expect(content).toHaveValue('안내 [이미지1]');
+  await expect(content).toHaveText('안내 [이미지1]'); // 일반 텍스트 공지도 편집기에 문단으로 열린다
   await expect(page.getByRole('button', { name: '이미지 1 본문에 넣기' })).toBeVisible();
   await expectNoViolations(page);
 });

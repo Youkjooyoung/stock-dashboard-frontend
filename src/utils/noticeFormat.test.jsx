@@ -1,40 +1,47 @@
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
-import { formatNotice, wrapSelection } from './noticeFormat';
+import { isRichNotice, renderNotice, toEditorHtml } from './noticeFormat';
 
-const html = (text) => render(<p>{formatNotice(text)}</p>).container.firstChild;
+const draw = (html) => render(renderNotice(html)).container.firstChild;
 
-describe('formatNotice', () => {
-  it('굵게와 두 강조색, 색 안의 굵게를 그린다', () => {
-    const p = html('**점검** 안내 {빨강:주의} {민트:**새 기능**}');
-    expect(p.querySelector('strong').textContent).toBe('점검');
-    const [red, mint] = p.querySelectorAll('span');
-    expect(red.textContent).toBe('주의');
+describe('renderNotice', () => {
+  it('허용한 서식(문단·굵게·밑줄·제목·목록·글자색)을 그린다', () => {
+    const box = draw('<h3>안내</h3><p><strong>점검</strong> <u>밑줄</u> <span data-tone="red">주의</span><span data-tone="mint">새 기능</span></p><p></p><ul><li><p>하나</p></li></ul><ol><li><p>둘</p></li></ol>');
+    expect(box.querySelector('h3').textContent).toBe('안내');
+    expect(box.querySelector('strong').textContent).toBe('점검');
+    expect(box.querySelector('u').textContent).toBe('밑줄');
+    const [red, mint] = box.querySelectorAll('p span');
     expect(red.className).toMatch(/red/);
     expect(mint.className).toMatch(/mint/);
-    expect(mint.querySelector('strong').textContent).toBe('새 기능');
-    expect(p.textContent).toBe('점검 안내 주의 새 기능');
+    expect(box.querySelectorAll('p')[1].querySelector('br')).not.toBeNull(); // 빈 문단은 빈 줄
+    expect(box.querySelector('ul li').textContent).toBe('하나');
+    expect(box.querySelector('ol li').textContent).toBe('둘');
   });
 
-  it('닫히지 않은 표시, 모르는 색, 줄을 넘는 표시, 태그는 글자 그대로 둔다', () => {
-    for (const text of ['**열림만', '{빨강:닫힘없음', '{노랑:모르는 색}', '{빨강:}', '**줄\n넘김**', '<script>alert(1)</script>']) {
-      const p = html(text);
-      expect(p.textContent).toBe(text);
-      expect(p.querySelector('strong, span, script')).toBeNull();
-    }
+  it('스크립트·이미지·링크·속성은 옮기지 않고 글자만 남긴다', () => {
+    const box = draw('<p style="color:red" onclick="x()"><a href="javascript:alert(1)">링크</a><img src=x onerror="alert(1)"><script>alert(2)</script><span data-tone="yellow" style="color:#ff0">노랑</span></p>');
+    expect(box.querySelector('a, img, script, [style], [onclick], [href]')).toBeNull();
+    expect(box.querySelector('p span[class]')).toBeNull(); // 모르는 색은 칠하지 않는다
+    expect(box.textContent).toBe('링크alert(2)노랑');
+  });
+
+  it('글 조각을 renderText 에 넘긴다(이미지 자리 표시 처리)', () => {
+    const { container } = render(renderNotice('<p>앞[이미지1]뒤</p>', t => t.replace('[이미지1]', '#')));
+    expect(container.textContent).toBe('앞#뒤');
   });
 });
 
-describe('wrapSelection', () => {
-  it('선택한 글자를 감싸고 커서를 닫는 표시 뒤로 옮긴다', () => {
-    expect(wrapSelection('점검 안내', 0, 2, '**', '**')).toEqual({ value: '**점검** 안내', cursor: 6 });
+describe('isRichNotice · toEditorHtml', () => {
+  it('편집기 HTML 만 서식 본문으로 보고, 일반 텍스트(기존 공지·자동 안내)는 아니다', () => {
+    expect(isRichNotice('<p>안녕</p>')).toBe(true);
+    expect(isRichNotice('<ul><li>x</li></ul>')).toBe(true);
+    expect(isRichNotice('점검 안내 <p>')).toBe(false);
+    expect(isRichNotice('<b>굵게</b>')).toBe(false);
   });
 
-  it('선택이 없으면 빈 표시를 넣고 커서를 가운데에 둔다', () => {
-    expect(wrapSelection('안내', 2, 2, '{빨강:', '}')).toEqual({ value: '안내{빨강:}', cursor: 6 });
-  });
-
-  it('여러 줄을 고르면 빈 줄을 빼고 줄마다 감싼다', () => {
-    expect(wrapSelection('가\n\n나', 0, 4, '**', '**').value).toBe('**가**\n\n**나**');
+  it('일반 텍스트는 줄마다 문단으로 감싸고 글자를 이스케이프한다', () => {
+    expect(toEditorHtml('첫 줄\n\n<b>&')).toBe('<p>첫 줄</p><p></p><p>&lt;b&gt;&amp;</p>');
+    expect(toEditorHtml('<p>그대로</p>')).toBe('<p>그대로</p>');
+    expect(toEditorHtml('')).toBe('');
   });
 });

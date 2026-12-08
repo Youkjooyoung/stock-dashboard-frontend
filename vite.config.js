@@ -78,47 +78,60 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 2000,
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            const normalized = id.replace(/\\/g, '/');
-            const packagePath = normalized.split('/node_modules/')[1] || '';
-
-            if (packagePath.startsWith('react/') ||
-                packagePath.startsWith('react-dom/') ||
-                packagePath.startsWith('react-router-dom/')) {
-              return 'vendor-react';
-            }
-            if (packagePath.startsWith('chart.js/') ||
-                packagePath.startsWith('react-chartjs-2/') ||
-                packagePath.startsWith('lightweight-charts/')) {
-              return 'vendor-chart';
-            }
-            if (packagePath.startsWith('@stomp/') ||
-                packagePath.startsWith('sockjs-client/')) {
-              return 'vendor-stomp';
-            }
-            if (packagePath.startsWith('mermaid/') ||
-                packagePath.startsWith('@mermaid-js/')) {
-              return 'vendor-docs-mermaid';
-            }
-            if (packagePath.startsWith('marked/') ||
-                packagePath.startsWith('github-markdown-css/')) {
-              return 'vendor-docs-markdown';
-            }
-            if (packagePath.startsWith('@tanstack/react-query/') ||
-                packagePath.startsWith('axios/') ||
-                packagePath.startsWith('zustand/')) {
-              return 'vendor-data';
-            }
-
-            const parts = packagePath.split('/');
-            const packageName = packagePath.startsWith('@')
-              ? `${parts[0]}-${parts[1]}`
-              : parts[0];
-            return `vendor-${packageName.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-          }
+        // Rolldown 은 묶음에 넣은 모듈의 의존성까지 함께 넣는다(includeDependenciesRecursively 기본 true).
+        // React 를 먼저(priority) 묶지 않으면 React 를 쓰는 아무 묶음(차트·mermaid·편집기)에 React 가 들어가
+        // 첫 화면이 그 묶음까지 미리 받는다.
+        codeSplitting: {
+          groups: [
+            // 동적 import 도우미: mermaid 묶음에 끌려 들어가 첫 화면이 mermaid·d3·cytoscape 를 모두 받았다
+            { name: 'preload-helper', test: /vite\/preload-helper/, priority: 30 },
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|react-router-dom)[\\/]/, priority: 20 },
+            { name: vendorChunk, priority: 10 },
+          ],
         },
       },
     },
   },
 }))
+
+// 패키지마다 vendor-* 묶음. 자주 같이 쓰는 것은 이름 하나로 모은다.
+function vendorChunk(id) {
+  if (id.includes('node_modules')) {
+    const normalized = id.replace(/\\/g, '/');
+    const packagePath = normalized.split('/node_modules/')[1] || '';
+
+    if (packagePath.startsWith('chart.js/') ||
+        packagePath.startsWith('react-chartjs-2/') ||
+        packagePath.startsWith('lightweight-charts/')) {
+      return 'vendor-chart';
+    }
+    if (packagePath.startsWith('@stomp/') ||
+        packagePath.startsWith('sockjs-client/')) {
+      return 'vendor-stomp';
+    }
+    if (packagePath.startsWith('mermaid/') ||
+        packagePath.startsWith('@mermaid-js/')) {
+      return 'vendor-docs-mermaid';
+    }
+    if (packagePath.startsWith('marked/') ||
+        packagePath.startsWith('github-markdown-css/')) {
+      return 'vendor-docs-markdown';
+    }
+    // 관리자 공지 편집기(Tiptap)만 쓴다. 한 덩어리로 묶어 진입 번들이 미리 받지 않게 한다.
+    if (/^(@tiptap\/|prosemirror-|orderedmap\/|rope-sequence\/|w3c-keyname\/|linkifyjs\/|fast-equals\/)/.test(packagePath)) {
+      return 'vendor-editor';
+    }
+    if (packagePath.startsWith('@tanstack/react-query/') ||
+        packagePath.startsWith('axios/') ||
+        packagePath.startsWith('zustand/')) {
+      return 'vendor-data';
+    }
+
+    const parts = packagePath.split('/');
+    const packageName = packagePath.startsWith('@')
+      ? `${parts[0]}-${parts[1]}`
+      : parts[0];
+    return `vendor-${packageName.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+  }
+  return null;
+}

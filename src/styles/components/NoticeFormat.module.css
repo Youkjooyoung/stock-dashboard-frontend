@@ -1,3 +1,9 @@
-/* 공지 본문 강조색. 라이트·다크 값이 있는 토큰만 쓴다(자유 색상은 받지 않는다). */
+/* 공지 서식 본문(편집기와 보는 화면 공통). 강조색은 라이트·다크 값이 있는 토큰만 쓴다(자유 색상은 받지 않는다). */
 .red { color: var(--danger); }
 .mint { color: var(--primary); }
+
+.rich { line-height: 1.7; }
+.rich p, .rich h3, .rich ul, .rich ol { margin: 0; }
+.rich h3 { margin: 12px 0 4px; font-size: 1.15em; font-weight: 800; }
+.rich ul, .rich ol { padding-left: 1.4em; }
+.rich li p { display: inline; }

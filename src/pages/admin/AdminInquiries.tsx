@@ -147,7 +147,7 @@ export default function AdminInquiries() {
                 <textarea ref={answerRef} className={styles.textarea} rows={5} maxLength={2000} value={answer} onChange={e => setAnswer(e.target.value)} />
               </label>
               <ImagePicker files={files} onFilesChange={setFiles} kept={kept} onRemoveKept={id => setKept(kept.filter(i => i.imageId !== id))} disabled={saving}
-                body={{ value: answer, onChange: setAnswer, textareaRef: answerRef }} />
+                body={{ value: answer, onChange: setAnswer, inputRef: answerRef }} />
               <div className={styles.collectControls}>
                 <button type="button" className={styles.btn} onClick={() => setEditing(false)}>취소</button>
                 <button type="submit" className={styles.btnPrimary} disabled={saving || !answer.trim()}>{saving ? '저장 중…' : '답변 저장'}</button>

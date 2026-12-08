@@ -77,7 +77,7 @@ export default function InquiryTab() {
               <span>내용</span>
               <textarea ref={contentRef} className={section.textarea} value={content} maxLength={2000} rows={5} onChange={e => setContent(e.target.value)} placeholder="자세히 적어 주시면 더 정확히 답할 수 있습니다." />
             </label>
-            <ImagePicker files={files} onFilesChange={setFiles} disabled={sending} body={{ value: content, onChange: setContent, textareaRef: contentRef }} />
+            <ImagePicker files={files} onFilesChange={setFiles} disabled={sending} body={{ value: content, onChange: setContent, inputRef: contentRef }} />
             <div className={section.formFoot}>
               <span className={section.rowDesc}>{content.length} / 2000 · 1시간에 5건까지</span>
               <button type="submit" className={`${section.btn} ${section.btnPrimary}`} disabled={sending || !ready}>
