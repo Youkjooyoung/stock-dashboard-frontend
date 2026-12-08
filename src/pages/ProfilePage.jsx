@@ -19,11 +19,9 @@ import { isReplacementEmail } from '../utils/socialEmail';
 // 왼쪽 탭. 소셜 연동을 마치고 돌아오면(?linked / ?linkError) 결과가 보이게 소셜 탭을 연다.
 const SECTIONS = [
   { id: 'profile',  label: '기본 정보' },
-  { id: 'security', label: '로그인 · 보안' },
   { id: 'social',   label: '소셜 계정 연동' },
   { id: 'ai',       label: 'AI 사용' },
   { id: 'inquiry',  label: '1:1 문의' },
-  { id: 'leave',    label: '회원 탈퇴' },
 ];
 
 /* ── 컴포넌트 ────────────────────────────────── */
