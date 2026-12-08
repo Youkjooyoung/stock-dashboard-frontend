@@ -86,7 +86,7 @@ export default function Header() {
   const handleLogout = async () => {
     if (!window.confirm('로그아웃하시겠습니까?')) return;
     // 공개 화면으로 먼저 옮긴다. 회원 전용 화면에서 토큰이 먼저 지워지면 '로그인 후 이용' 안내가 뜬다.
-    navigate('/');
+    navigate('/', { state: { site: true } }); // 관리자도 관리자 페이지로 튀지 않게
     await logout();
   };
 

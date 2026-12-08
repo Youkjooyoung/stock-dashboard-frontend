@@ -33,6 +33,13 @@ function UserOnly({ children }) {
     return role === 'ADMIN' ? <Navigate to="/admin" replace /> : children;
 }
 
+// 관리자의 첫 화면은 관리자 페이지다(로그인이 유지된 채 사이트에 들어와도). 관리자 페이지의 '사이트 보기'로 온 때만 대시보드를 보인다.
+function AdminHome({ children }) {
+    const role = useAuthStore(s => s.role);
+    const { state } = useLocation();
+    return role === 'ADMIN' && !state?.site ? <Navigate to="/admin" replace /> : children;
+}
+
 // 탭 제목에 지금 화면을 보여 준다(여러 탭·방문 기록·스크린리더에서 구분되게).
 const TITLES = {
     '/': '대시보드', '/watchlist': '관심종목', '/portfolio': '포트폴리오', '/notices': '공지사항',
@@ -74,7 +81,7 @@ export default function AppRouter() {
                     <Route element={<AppLayout />}>
                         <Route path="/" element={
                             <ErrorBoundary title="대시보드 오류" fallbackUrl="/">
-                                <DashboardPage />
+                                <AdminHome><DashboardPage /></AdminHome>
                             </ErrorBoundary>
                         } />
                         <Route path="/watchlist" element={
