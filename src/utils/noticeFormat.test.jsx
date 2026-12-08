@@ -25,6 +25,14 @@ describe('renderNotice', () => {
     expect(box.textContent).toBe('링크alert(2)노랑');
   });
 
+  it('글자 속 엔티티는 글자로 풀고, 닫히지 않거나 엇갈린 태그도 글자를 잃지 않는다', () => {
+    expect(draw('<p>a &amp; b &lt;i&gt; &#39;q&#x27;&nbsp;&bogus;</p>').textContent).toBe("a & b <i> 'q' &bogus;");
+    expect(draw('<p>a &lt;i&gt;</p>').querySelector('i')).toBeNull();
+    const box = draw('<p><strong>굵게<u>밑줄</p><p>다음</strong></p>');
+    expect(box.querySelectorAll('p')).toHaveLength(2);
+    expect(box.textContent).toBe('굵게밑줄다음');
+  });
+
   it('글 조각을 renderText 에 넘긴다(이미지 자리 표시 처리)', () => {
     const { container } = render(renderNotice('<p>앞[이미지1]뒤</p>', t => t.replace('[이미지1]', '#')));
     expect(container.textContent).toBe('앞#뒤');
