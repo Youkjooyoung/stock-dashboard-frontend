@@ -178,8 +178,11 @@ test('계정 설정에서 탭을 바꿔도 푸터는 같은 자리에 있다', a
   await login(page);
   await expect(page.getByRole('row', { name: '삼성전자 상세 보기' })).toBeVisible();
   await go(page, '/profile');
+  // 기본 정보 탭에 로그인·보안(비밀번호 변경)과 회원 탈퇴가 함께 있다
+  await expect(page.getByRole('button', { name: '비밀번호 변경' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '회원 탈퇴', exact: true })).toBeVisible();
   const tops = [];
-  for (const name of ['기본 정보', 'AI 사용', '1:1 문의', '회원 탈퇴']) {
+  for (const name of ['기본 정보', '소셜 계정 연동', 'AI 사용', '1:1 문의']) {
     await page.getByRole('navigation', { name: '설정 항목' }).getByRole('button', { name, exact: true }).click();
     tops.push(Math.round((await page.getByRole('contentinfo').boundingBox()).y));
   }

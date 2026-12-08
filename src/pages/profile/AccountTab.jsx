@@ -14,7 +14,7 @@ import utils from '../../styles/inline-utils.module.css';
 // 연동 완료·해제 확인 문구용(서버 provider 값은 소문자로 바꿔 찾는다)
 const SOCIAL_LABELS = { kakao: '카카오', google: '구글', naver: '네이버' };
 
-/** 계정 정보 탭: 계정 정보, 소셜 연동, 비밀번호 변경·회원 탈퇴(본인인증 포함). */
+/** 계정 정보: 기본 정보 탭의 로그인·보안(비밀번호 변경)·회원 탈퇴 카드(본인인증 포함)와 소셜 연동 탭. */
 export default function AccountTab({ email, socialLinks, section: active }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -164,7 +164,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
         </Modal>
       )}
 
-      {active === 'security' && (
+      {active === 'profile' && (
       <section id="security" className={section.card}>
         <h2 className={section.cardTitle}>로그인 · 보안</h2>
         <div className={section.row}>
@@ -249,7 +249,7 @@ export default function AccountTab({ email, socialLinks, section: active }) {
       </section>
       )}
 
-      {active === 'leave' && (
+      {active === 'profile' && (
       <section id="leave" className={`${section.card} ${section.row}`}>
         <div>
           <h2 className={section.cardTitle}>회원 탈퇴</h2>
