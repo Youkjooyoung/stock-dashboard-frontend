@@ -31,3 +31,9 @@ it('서명 주소가 만료돼 그림을 못 받으면 목록을 한 번만 다�
   fireEvent.error(screen.getByAltText('첨부 이미지 2'));
   expect(onExpired).toHaveBeenCalledTimes(1);
 });
+
+it('format 을 넘기지 않으면(1:1 문의) 강조 표시도 글자 그대로 보인다', () => {
+  const { container } = render(<ContentBody text="**굵게** {빨강:주의}" images={[]} />);
+  expect(container.textContent).toBe('**굵게** {빨강:주의}');
+  expect(container.querySelector('strong')).toBeNull();
+});

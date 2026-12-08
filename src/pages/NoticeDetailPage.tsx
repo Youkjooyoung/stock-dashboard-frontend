@@ -3,6 +3,7 @@ import { serverMessage } from '../api/axiosInstance';
 import { useNotices } from '../hooks/useQueries';
 import { useToast } from '../hooks/useToast';
 import ContentBody from '../components/ContentBody';
+import { formatNotice } from '../utils/noticeFormat';
 import { shareLink } from '../utils/share';
 import section from '../styles/pages/SectionPage.module.css';
 import styles from '../styles/pages/NoticeDetail.module.css';
@@ -57,7 +58,7 @@ export default function NoticeDetailPage() {
                 </button>
               </div>
             </header>
-            <ContentBody className={styles.body} text={notice.content} images={notice.images} onExpired={refetch} />
+            <ContentBody className={styles.body} text={notice.content} images={notice.images} onExpired={refetch} format={formatNotice} />
           </article>
         )}
         <Link to="/notices" className={styles.back}>

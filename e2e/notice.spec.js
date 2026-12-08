@@ -13,7 +13,7 @@ const expectNoViolations = async (page) => {
 };
 
 const NOTICES = [
-  { noticeId: 1, title: '서비스 점검 안내', content: '점검 시간입니다.[이미지1]감사합니다.', pinned: 'Y', source: 'ADMIN', createdAt: '2026-12-04T22:31:00', images: [image(11)] },
+  { noticeId: 1, title: '서비스 점검 안내', content: '**점검** 시간입니다.[이미지1]{빨강:주의}해 주십시오. 감사합니다.', pinned: 'Y', source: 'ADMIN', createdAt: '2026-12-04T22:31:00', images: [image(11)] },
   { noticeId: 2, title: '시세 갱신 완료', content: '오늘 시세를 갱신했습니다.', pinned: 'N', source: 'SYSTEM', createdAt: '2026-12-05T18:00:00', images: [] },
 ];
 
@@ -44,6 +44,11 @@ for (const theme of ['light', 'dark']) test(`공지(${theme}): 목록에서 상�
   await expect(page.getByText(/^등록 /)).toBeVisible();
   await expect(page.getByRole('link', { name: '공지사항', exact: true }).first()).toHaveAttribute('aria-current', 'page'); // 상세에서도 메뉴 선택
   await expect(page.getByRole('img', { name: '첨부 이미지 1' })).toBeVisible();
+  // 본문 강조: 굵게·빨강(이 화면의 axe 검사가 라이트·다크 색 대비를 함께 본다)
+  const main = page.getByRole('main');
+  await expect(main.locator('strong', { hasText: '점검' })).toBeVisible();
+  await expect(main.getByText('주의', { exact: true })).toHaveClass(/red/);
+  await expect(main.getByText(/\*\*|\{빨강/)).toHaveCount(0);
   const share = page.getByRole('button', { name: '공유' });
   await expect(share).toHaveCount(1); // 제목 옆 하나만
   await expectNoViolations(page);
@@ -101,4 +106,26 @@ test('넓은 화면에서 푸터는 대시보드 본문과 시작선·폭이 같
   const inner = await page.getByRole('contentinfo').locator('> div').first().boundingBox();
   expect(inner.x).toBe(main.x);
   expect(inner.width).toBe(main.width);
+});
+
+test('관리자 공지 작성: 고른 글자를 굵게·빨강으로 감싸고 미리보기에 강조가 보인다', async ({ page }) => {
+  await mockApi(page, { role: 'ADMIN' });
+  await page.goto('/login');
+  await login(page);
+  await expect(page).toHaveURL(/\/admin/);
+  await go(page, '/admin?tab=notices'); // 공지가 없으면 작성부터 열린다
+
+  const content = page.getByLabel('내용');
+  await content.fill('오늘 점검합니다.');
+  await content.evaluate(el => el.setSelectionRange(0, 2));
+  await page.getByRole('button', { name: '굵게' }).click();
+  await expect(content).toHaveValue('**오늘** 점검합니다.');
+  await content.evaluate(el => el.setSelectionRange(7, 9));
+  await page.getByRole('button', { name: '빨강' }).click();
+  await expect(content).toHaveValue('**오늘** {빨강:점검}합니다.');
+
+  const preview = page.getByRole('group', { name: '본문 미리보기' }); // 이미지가 없어도 공지는 미리보기를 보인다
+  await expect(preview.locator('strong', { hasText: '오늘' })).toBeVisible();
+  await expect(preview.getByText('점검', { exact: true })).toHaveClass(/red/);
+  await expectNoViolations(page);
 });
