@@ -1,5 +1,8 @@
 # Codex Guide - Frontend
 
+## Language
+- Write every reply, plan, question, progress report and final summary to the user in Korean (합니다체, decided 2026-12-08). This holds even when the instructions, logs or tool output you just read are in English. Keep code, commands, file paths, identifiers and original error messages as they are.
+
 ## Project
 - React 19 + Vite frontend for the stock dashboard.
 - Uses Zustand, React Query, Axios, React Router, Chart.js, lightweight-charts, STOMP/SockJS, and CSS Modules.
