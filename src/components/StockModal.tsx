@@ -15,6 +15,7 @@ import { formatBasDt } from '../utils/marketStatus';
 import type { StockPrice } from '../types';
 import styles from '../styles/components/StockModal.module.css';
 import useDialog from '../hooks/useDialog';
+import useRequireLogin from '../hooks/useRequireLogin';
 
 type Tab = 'overview' | 'chart' | 'news' | 'ai' | 'chat';
 // 서버 뉴스 검색 결과(네이버 뉴스 API 필드)
@@ -29,12 +30,13 @@ const COLLECT_RANGES = [
   { label: '최대', months: 240 },
 ];
 
-const TABS: { key: Tab; label: string }[] = [
+// member: 회원 API(/ai, /chat)를 써서 비회원은 탭을 열지 않고 로그인 안내를 띄운다
+const TABS: { key: Tab; label: string; member?: boolean }[] = [
   { key: 'overview', label: '개요' },
   { key: 'chart',    label: '차트' },
   { key: 'news',     label: '뉴스' },
-  { key: 'ai',       label: 'AI 분석' },
-  { key: 'chat',     label: '토론' },
+  { key: 'ai',       label: 'AI 분석', member: true },
+  { key: 'chat',     label: '토론', member: true },
 ];
 
 const modalVariants: Variants = {
@@ -79,6 +81,7 @@ export default function StockModal({ stock, onClose }: { stock: StockPrice | nul
     setPeriod('일');
     setChartType('candle');
   }
+  const requireLogin = useRequireLogin();
   const tabGroupRef = useRef<HTMLDivElement>(null);
   const modalBodyRef = useRef<HTMLDivElement>(null);
 
@@ -179,7 +182,7 @@ export default function StockModal({ stock, onClose }: { stock: StockPrice | nul
                 role="tab"
                 aria-selected={activeTab === t.key}
                 className={`${styles['modal-tab']} ${activeTab === t.key ? styles.active : ''}`}
-                onClick={() => setActiveTab(t.key)}>
+                onClick={() => { if (!t.member || requireLogin()) setActiveTab(t.key); }}>
                 {t.label}
               </button>
             ))}

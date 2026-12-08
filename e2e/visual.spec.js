@@ -10,6 +10,9 @@ async function openDashboard(page, { theme = 'light', up = 'red' } = {}) {
     localStorage.setItem('theme', t);
     localStorage.setItem('tweaks.up', u);
   }, [theme, up]);
+  // 헤더의 '장 운영 중/장 마감'이 실행 시각을 따라 바뀌지 않게 장 마감 시각(일요일)으로 고정한다
+  // setFixedTime 은 시간을 멈춰 Chart.js 애니메이션(Date.now 기준)이 끝나지 않는다. install 은 이 시각부터 흐른다.
+  await page.clock.install({ time: new Date('2026-12-06T12:00:00+09:00') });
   await mockApi(page);
   await page.goto('/login');
   await login(page);
