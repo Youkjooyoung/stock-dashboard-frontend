@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode, type RefObject } from 'react';
 import ContentBody from './ContentBody';
 import { checkImages, IMAGE_TYPES, imageMarker, MAX_IMAGES, removeImageMarker } from '../utils/contentImages';
 import styles from '../styles/components/ContentImages.module.css';
@@ -12,6 +12,7 @@ interface Props {
   disabled?: boolean;
   // 이미지 자리 표시([이미지N])를 넣고 지울 본문
   body: { value: string; onChange: (value: string) => void; textareaRef: RefObject<HTMLTextAreaElement | null> };
+  format?: (text: string) => ReactNode; // 공지: 미리보기에 강조를 그리고, 이미지가 없어도 미리보기를 보인다
 }
 
 /**
@@ -19,7 +20,7 @@ interface Props {
  * 썸네일을 누르거나 끌어 본문에 자리 표시 넣기, 본문 미리보기.
  * 번호는 남긴 기존 이미지 다음 새 파일 순서로, 서버가 저장하는 순서와 같다.
  */
-export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveKept, disabled = false, body }: Props) {
+export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveKept, disabled = false, body, format }: Props) {
   const id = useId();
   const [error, setError] = useState('');
   // 미리보기 주소는 effect 안에서 만들고 지운다(StrictMode 가 effect 를 두 번 돌려도 지운 주소를 쓰지 않게)
@@ -118,10 +119,10 @@ export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveK
           ))}
         </ul>
       )}
-      {total > 0 && (
+      {(total > 0 || (format && body.value.trim())) && (
         <div className={styles.preview} role="group" aria-label="본문 미리보기">
           <p className={styles.previewTitle}>미리보기</p>
-          <ContentBody text={body.value} images={previewImages} />
+          <ContentBody text={body.value} images={previewImages} format={format} />
         </div>
       )}
     </div>

@@ -8,6 +8,7 @@ import ImagePicker from '../../components/ImagePicker';
 import ContentBody from '../../components/ContentBody';
 import Tabs from '../../components/Tabs';
 import { buildFormData, UPLOAD_CONFIG } from '../../utils/contentImages';
+import { formatNotice, wrapSelection } from '../../utils/noticeFormat';
 import styles from '../../styles/pages/AdminPage.module.css';
 import detail from '../../styles/pages/AdminDetail.module.css';
 import type { Notice, UploadedImage } from '../../types';
@@ -15,6 +16,12 @@ import type { Notice, UploadedImage } from '../../types';
 interface Form { noticeId: number | null; title: string; content: string; pinned: boolean; kept: UploadedImage[] }
 const EMPTY: Form = { noticeId: null, title: '', content: '', pinned: false, kept: [] };
 const PANEL_ID = 'admin-notice-panel';
+// 본문 강조 버튼: 고른 글자를 표시로 감싼다(문법은 utils/noticeFormat)
+const FORMATS = [
+  { label: '굵게', before: '**', after: '**' },
+  { label: '빨강', before: '{빨강:', after: '}' },
+  { label: '민트', before: '{민트:', after: '}' },
+];
 
 /**
  * 관리자 공지사항: [공지 목록] 탭(내용 보기·삭제)과 [새 공지/공지 수정] 탭(이미지 포함). 공지가 없으면 작성부터 연다.
@@ -49,6 +56,14 @@ export default function AdminNotices() {
       '저장하지 못했습니다.');
     if (ok) backToList();
     setSaving(false);
+  };
+
+  const applyFormat = (before: string, after: string) => {
+    const el = contentRef.current;
+    if (!el) return;
+    const { value, cursor } = wrapSelection(form.content, el.selectionStart, el.selectionEnd, before, after);
+    setForm(f => ({ ...f, content: value }));
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(cursor, cursor); });
   };
 
   const startEdit = (n: Notice) => {
@@ -93,9 +108,15 @@ export default function AdminNotices() {
               <span>내용</span>
               <textarea ref={contentRef} className={styles.textarea} rows={6} maxLength={5000} value={form.content} onChange={e => setForm({ ...form, content: e.target.value })} />
             </label>
+            <div className={styles.toolbar} role="group" aria-label="본문 강조">
+              {FORMATS.map(f => (
+                <button key={f.label} type="button" className={styles.btnSm} onClick={() => applyFormat(f.before, f.after)} disabled={saving}>{f.label}</button>
+              ))}
+              <span className={styles.muted}>글자를 고르고 누르십시오. **굵게**, {'{빨강:문장}'}, {'{민트:문장}'}으로 써도 됩니다.</span>
+            </div>
             <ImagePicker files={files} onFilesChange={setFiles} kept={form.kept}
               onRemoveKept={id => setForm(f => ({ ...f, kept: f.kept.filter(i => i.imageId !== id) }))} disabled={saving}
-              body={{ value: form.content, onChange: v => setForm(f => ({ ...f, content: v })), textareaRef: contentRef }} />
+              body={{ value: form.content, onChange: v => setForm(f => ({ ...f, content: v })), textareaRef: contentRef }} format={formatNotice} />
             <div className={styles.collectControls}>
               <label className={styles.check}>
                 <input type="checkbox" checked={form.pinned} onChange={e => setForm({ ...form, pinned: e.target.checked })} />
@@ -156,7 +177,7 @@ export default function AdminNotices() {
                   {viewing.pinned === 'Y' ? '맨 위 고정' : '고정 안 함'} · {viewing.source === 'SYSTEM' ? '자동 안내' : '관리자'} · 등록 {formatDate(viewing.createdAt, true)}
                 </p>
               </div>
-              <ContentBody className={styles.prewrap} text={viewing.content} images={viewing.images} onExpired={refetch} />
+              <ContentBody className={styles.prewrap} text={viewing.content} images={viewing.images} onExpired={refetch} format={formatNotice} />
               <div className={styles.collectControls}>
                 <button type="button" className={styles.btn} onClick={() => setViewId(null)}>닫기</button>
                 <button type="button" className={styles.btnPrimary} onClick={() => startEdit(viewing)}>수정</button>
