@@ -12,8 +12,25 @@ const expectNoViolations = async (page) => {
   expect(violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(' | ')}`)).toEqual([]);
 };
 
+// 편집기에서 글자를 마우스로 고른 것처럼 DOM 선택을 만든다(키보드 선택은 첫 키가 씹혀 흔들린다)
+const selectText = (editor, text) => editor.evaluate((el, t) => {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const at = n.textContent.indexOf(t);
+    if (at < 0) continue;
+    const range = document.createRange();
+    range.setStart(n, at);
+    range.setEnd(n, at + t.length);
+    el.focus();
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    return;
+  }
+  throw new Error(`no text: ${t}`);
+}, text);
+
 const NOTICES = [
-  { noticeId: 1, title: '서비스 점검 안내', content: '**점검** 시간입니다.[이미지1]{빨강:주의}해 주십시오. 감사합니다.', pinned: 'Y', source: 'ADMIN', createdAt: '2026-12-04T22:31:00', images: [image(11)] },
+  { noticeId: 1, title: '서비스 점검 안내', content: '<p><strong>점검</strong> 시간입니다.[이미지1]</p><p><span data-tone="red">주의</span>해 주십시오. 감사합니다.</p>', pinned: 'Y', source: 'ADMIN', createdAt: '2026-12-04T22:31:00', images: [image(11)] },
   { noticeId: 2, title: '시세 갱신 완료', content: '오늘 시세를 갱신했습니다.', pinned: 'N', source: 'SYSTEM', createdAt: '2026-12-05T18:00:00', images: [] },
 ];
 
@@ -48,7 +65,7 @@ for (const theme of ['light', 'dark']) test(`공지(${theme}): 목록에서 상�
   const main = page.getByRole('main');
   await expect(main.locator('strong', { hasText: '점검' })).toBeVisible();
   await expect(main.getByText('주의', { exact: true })).toHaveClass(/red/);
-  await expect(main.getByText(/\*\*|\{빨강/)).toHaveCount(0);
+  await expect(main.getByText(/<p>|data-tone/)).toHaveCount(0);
   const share = page.getByRole('button', { name: '공유' });
   await expect(share).toHaveCount(1); // 제목 옆 하나만
   await expectNoViolations(page);
@@ -108,24 +125,30 @@ test('넓은 화면에서 푸터는 대시보드 본문과 시작선·폭이 같
   expect(inner.width).toBe(main.width);
 });
 
-test('관리자 공지 작성: 고른 글자를 굵게·빨강으로 감싸고 미리보기에 강조가 보인다', async ({ page }) => {
+test('관리자 공지 작성: 편집기에서 고른 글자를 굵게·빨강으로 바꾸면 바로 보이고, 저장하면 서식이 HTML 로 간다', async ({ page }) => {
   await mockApi(page, { role: 'ADMIN' });
   await page.goto('/login');
   await login(page);
   await expect(page).toHaveURL(/\/admin/);
   await go(page, '/admin?tab=notices'); // 공지가 없으면 작성부터 열린다
 
-  const content = page.getByLabel('내용');
-  await content.fill('오늘 점검합니다.');
-  await content.evaluate(el => el.setSelectionRange(0, 2));
-  await page.getByRole('button', { name: '굵게' }).click();
-  await expect(content).toHaveValue('**오늘** 점검합니다.');
-  await content.evaluate(el => el.setSelectionRange(7, 9));
-  await page.getByRole('button', { name: '빨강' }).click();
-  await expect(content).toHaveValue('**오늘** {빨강:점검}합니다.');
-
-  const preview = page.getByRole('group', { name: '본문 미리보기' }); // 이미지가 없어도 공지는 미리보기를 보인다
-  await expect(preview.locator('strong', { hasText: '오늘' })).toBeVisible();
-  await expect(preview.getByText('점검', { exact: true })).toHaveClass(/red/);
+  await page.getByLabel('제목', { exact: true }).fill('점검 안내');
+  const content = page.getByRole('textbox', { name: '내용' });
+  await content.fill('오늘 점검합니다.'); // 한글은 keyboard.type 뒤에 화살표가 듣지 않아 fill 로 넣는다
+  await selectText(content, '오늘');
+  const bold = page.getByRole('button', { name: '굵게' });
+  await bold.click();
+  await expect(content.locator('strong', { hasText: '오늘' })).toBeVisible();
+  await expect(bold).toHaveAttribute('aria-pressed', 'true');
+  await selectText(content, '점검');
+  await page.getByRole('button', { name: '빨강 글자색' }).click();
+  await expect(content.getByText('점검', { exact: true })).toHaveClass(/red/);
+  await expect(page.getByRole('group', { name: '본문 미리보기' })).toHaveCount(0); // 편집기에서 바로 보여 미리보기가 없다
   await expectNoViolations(page);
+
+  const sent = page.waitForRequest(r => r.url().includes('/admin/notices') && r.method() === 'POST');
+  await page.getByRole('button', { name: '공지 올리기' }).click();
+  const body = (await sent).postData();
+  expect(body).toContain('<strong>오늘</strong>');
+  expect(body).toMatch(/<span data-tone="red"[^>]*>점검<\/span>/);
 });

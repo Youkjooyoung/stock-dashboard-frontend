@@ -32,8 +32,17 @@ it('서명 주소가 만료돼 그림을 못 받으면 목록을 한 번만 다�
   expect(onExpired).toHaveBeenCalledTimes(1);
 });
 
-it('format 을 넘기지 않으면(1:1 문의) 강조 표시도 글자 그대로 보인다', () => {
-  const { container } = render(<ContentBody text="**굵게** {빨강:주의}" images={[]} />);
-  expect(container.textContent).toBe('**굵게** {빨강:주의}');
-  expect(container.querySelector('strong')).toBeNull();
+it('rich 공지는 서식을 그리고 문단 안의 [이미지N] 을 이미지로 바꾼다', () => {
+  const { container } = render(<ContentBody text="<p><strong>점검</strong>[이미지1]끝</p>" images={IMAGES} rich />);
+  expect(container.querySelector('strong').textContent).toBe('점검');
+  expect(container.querySelector('p img').getAttribute('alt')).toBe('첨부 이미지 1');
+  expect(container.querySelectorAll('img')).toHaveLength(IMAGES.length); // 안 쓴 이미지는 아래에 붙는다
+});
+
+it('rich 가 아니거나(1:1 문의) 일반 텍스트 공지면 태그도 글자 그대로 보인다', () => {
+  for (const props of [{}, { rich: true }]) {
+    const { container, unmount } = render(<ContentBody text={props.rich ? '점검 <b>x</b>' : '<p><b>x</b></p>'} images={[]} {...props} />);
+    expect(container.querySelector('b, p')).toBeNull();
+    unmount();
+  }
 });

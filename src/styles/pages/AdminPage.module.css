@@ -285,3 +285,23 @@
 .input:focus, .textarea:focus { outline: 2px solid var(--text-1); outline-offset: 1px; }
 .check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
 .prewrap { margin: 0; padding: 14px; border-radius: var(--radius-md); background: var(--surface-2); white-space: pre-wrap; line-height: 1.6; font-size: 14px; }
+
+/* 공지 편집기: 툴바와 쓰는 칸을 한 상자로 */
+.editor { border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-1); font-weight: 400; }
+.editor:focus-within { outline: 2px solid var(--text-1); outline-offset: 1px; }
+.editorTools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px; border-bottom: 1px solid var(--border); }
+.editorTool {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 36px; height: 36px; padding: 0 8px;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2);
+  font: inherit; font-size: 15px; cursor: pointer;
+}
+.editorTool:hover:not(:disabled) { background: var(--surface-2); color: var(--text-1); }
+.editorTool[aria-pressed='true'] { background: var(--surface-2); color: var(--text-1); }
+.editorTool:focus-visible { outline: 2px solid var(--text-1); outline-offset: -2px; }
+.editorDivider { width: 1px; height: 20px; margin: 0 6px; background: var(--border); }
+.editorSwatch { font-weight: 800; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.editorBody { min-height: 360px; padding: 14px 16px; font-size: 15px; }
+.editorBody:focus-visible { outline: none !important; } /* 쓰는 칸은 클릭에도 :focus-visible 이 된다. 포커스는 바깥 상자(.editor:focus-within)가 보인다 */
+.editorCount { margin: 0; padding: 6px 12px; border-top: 1px solid var(--border); text-align: right; font-size: 12px; color: var(--text-3); }
+.editorOver { color: var(--danger); }

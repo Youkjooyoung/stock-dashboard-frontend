@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type RefObject } from 'react';
 import ContentBody from './ContentBody';
 import { checkImages, IMAGE_TYPES, imageMarker, MAX_IMAGES, removeImageMarker } from '../utils/contentImages';
 import styles from '../styles/components/ContentImages.module.css';
@@ -10,9 +10,10 @@ interface Props {
   kept?: UploadedImage[]; // 수정할 때 남겨 둘 기존 이미지
   onRemoveKept?: (imageId: number) => void;
   disabled?: boolean;
-  // 이미지 자리 표시([이미지N])를 넣고 지울 본문
-  body: { value: string; onChange: (value: string) => void; textareaRef: RefObject<HTMLTextAreaElement | null> };
-  format?: (text: string) => ReactNode; // 공지: 미리보기에 강조를 그리고, 이미지가 없어도 미리보기를 보인다
+  // 이미지 자리 표시([이미지N])를 넣고 지울 본문. inputRef 는 파일을 끌어 놓을 칸(textarea 또는 편집기를 감싼 요소).
+  // insert 가 있으면(공지 편집기) 커서 자리에 넣는 일을 맡긴다. 없으면 textarea 커서 자리에 넣는다.
+  body: { value: string; onChange: (value: string) => void; inputRef: RefObject<HTMLElement | null>; insert?: (markers: string) => void };
+  preview?: boolean; // 공지는 편집기에서 결과가 보여 미리보기를 끈다
 }
 
 /**
@@ -20,7 +21,7 @@ interface Props {
  * 썸네일을 누르거나 끌어 본문에 자리 표시 넣기, 본문 미리보기.
  * 번호는 남긴 기존 이미지 다음 새 파일 순서로, 서버가 저장하는 순서와 같다.
  */
-export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveKept, disabled = false, body, format }: Props) {
+export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveKept, disabled = false, body, preview: showPreview = true }: Props) {
   const id = useId();
   const [error, setError] = useState('');
   // 미리보기 주소는 effect 안에서 만들고 지운다(StrictMode 가 effect 를 두 번 돌려도 지운 주소를 쓰지 않게)
@@ -36,10 +37,12 @@ export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveK
 
   // 본문 커서 자리에 표시를 넣고 커서를 그 뒤로 옮긴다
   const insert = (markers: string) => {
-    const at = body.textareaRef.current?.selectionEnd ?? body.value.length;
+    if (body.insert) { body.insert(markers); return; }
+    const textarea = body.inputRef.current as HTMLTextAreaElement | null;
+    const at = textarea?.selectionEnd ?? body.value.length;
     body.onChange(body.value.slice(0, at) + markers + body.value.slice(at));
     const end = at + markers.length;
-    requestAnimationFrame(() => body.textareaRef.current?.setSelectionRange(end, end));
+    requestAnimationFrame(() => textarea?.setSelectionRange(end, end));
   };
 
   // 규칙에 맞으면 첨부하고 커서 자리에 표시를 넣는다. 아니면 첨부하지 않고 이유를 보인다.
@@ -62,7 +65,7 @@ export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveK
   const addFilesRef = useRef(addFiles);
   useEffect(() => { addFilesRef.current = addFiles; });
   useEffect(() => {
-    const textarea = body.textareaRef.current;
+    const textarea = body.inputRef.current;
     if (!textarea) return;
     const onDrop = (e: DragEvent) => {
       const dropped = Array.from(e.dataTransfer?.files ?? []);
@@ -72,7 +75,7 @@ export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveK
     };
     textarea.addEventListener('drop', onDrop);
     return () => textarea.removeEventListener('drop', onDrop);
-  }, [body.textareaRef]);
+  }, [body.inputRef]);
 
   // n번(1부터) 이미지를 빼면 본문에서 그 표시를 지우고 뒤 번호를 당긴다
   const remove = (n: number) => {
@@ -119,10 +122,10 @@ export default function ImagePicker({ files, onFilesChange, kept = [], onRemoveK
           ))}
         </ul>
       )}
-      {(total > 0 || (format && body.value.trim())) && (
+      {showPreview && total > 0 && (
         <div className={styles.preview} role="group" aria-label="본문 미리보기">
           <p className={styles.previewTitle}>미리보기</p>
-          <ContentBody text={body.value} images={previewImages} format={format} />
+          <ContentBody text={body.value} images={previewImages} />
         </div>
       )}
     </div>
