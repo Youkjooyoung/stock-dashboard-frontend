@@ -68,6 +68,7 @@
   .panel {
     width: calc(100vw - 32px);
     height: min(560px, calc(100vh - 120px));
+    height: min(560px, calc(100dvh - 120px));
   }
 }
 
