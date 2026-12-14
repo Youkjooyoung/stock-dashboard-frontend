@@ -4,8 +4,6 @@
   align-items: stretch;
 }
 
-.input-row .auth-input { flex: 1; }
-
 .check-btn {
   flex-shrink: 0;
   height: 60px;

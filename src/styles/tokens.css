@@ -256,6 +256,12 @@
   --shadow-float:       0 6px 20px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.12);  /* 떠 있는 버튼 */
   --shadow-float-hover: 0 10px 28px rgba(0, 0, 0, 0.24), 0 4px 10px rgba(0, 0, 0, 0.16);
   --shadow-popover:     0 20px 60px rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.08); /* 패널·모달 */
+  --shadow-toast:       0 4px 16px rgba(0, 0, 0, 0.18);
+  /* 알림 토스트 배경: 흰 글자(--on-strong) 대비 4.5:1 이상인 어두운 색. 오류는 상승색 설정과 무관하게 빨강 */
+  --toast-success:    #047857;
+  --toast-error:      #B91C1C;
+  --toast-warning:    #B45309;
+  --toast-info:       #1D4ED8;
   --strength-1:       #FF4D4D;   /* 비밀번호 강도: 약함 → 강함 */
   --strength-2:       #FF9800;
   --strength-3:       #8BC34A;
