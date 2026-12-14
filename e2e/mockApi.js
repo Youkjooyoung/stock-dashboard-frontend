@@ -7,6 +7,11 @@ export const STOCKS = [
   { itemId: 3, srtnCd: '035720', itmsNm: '카카오', mrktCtg: 'KOSDAQ', basDt: '20261204', mkp: 40000, clpr: 40000, hipr: 40500, lopr: 39800, trqu: 300000 },
 ];
 
+export const SIGNALS = [
+  { type: 'NEW_HIGH_52W', itemId: 1, srtnCd: '005930', itmsNm: '삼성전자', mrktCtg: 'KOSPI', clpr: 71400, changeRate: 2.15, value: 71000, basDt: '20261204' },
+  { type: 'VOLUME_SURGE', itemId: 3, srtnCd: '035720', itmsNm: '카카오', mrktCtg: 'KOSDAQ', clpr: 40000, changeRate: -0.5, value: 4.2, basDt: '20261204' },
+];
+
 export const PORTFOLIO = [
   { portfolioId: 1, ticker: '005930', stockName: '삼성전자', quantity: 10, buyPrice: 65000, buyDate: '2026-11-02' },
   { portfolioId: 2, ticker: '000660', stockName: 'SK하이닉스', quantity: 2, buyPrice: 210000, buyDate: '2026-11-10' },
@@ -58,6 +63,7 @@ export async function mockApi(page, { watchlist = [], role = 'USER', inquiries =
     if (path === '/auth/refresh') return json({ message: '로그인이 필요합니다.' }, 401);
     if (path === '/auth/logout') return json({});
     if (path === '/stock/prices') return json(STOCKS);
+    if (path === '/stock/signals') return json(SIGNALS);
     const h = path.match(/^\/stock\/prices\/(\w+)(\/range)?$/);
     if (h) return json(history(h[1]));
     if (path === '/portfolio') return json(PORTFOLIO);

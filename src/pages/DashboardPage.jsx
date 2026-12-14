@@ -11,6 +11,7 @@ import NewsSection from '../components/NewsSection';
 import StockCharts from '../components/StockCharts';
 import StockModal from '../components/StockModal';
 import StockTable from '../components/StockTable';
+import SignalSection from '../components/SignalSection';
 import SummaryCards from '../components/SummaryCards';
 import PageState from '../components/PageState';
 import { SkeletonCards, SkeletonTable } from '../components/StockListSkeleton';
@@ -46,7 +47,10 @@ export default function DashboardPage() {
   const priceSocketOptions = useMemo(() => ({
     reconnectDelay: 5000,
     sockjsOptions: { transports: ['websocket'] },
-    onMessage: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.stocks }),
+    onMessage: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.stocks });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.signals });
+    },
   }), [queryClient]);
 
   useStomp('/topic/prices', priceSocketOptions);
@@ -119,6 +123,9 @@ export default function DashboardPage() {
                 <NewsSection />
               </div>
             </div>
+
+            {/* 시그널은 종목 일부만 담으니 열 때는 목록의 시세(시가·고가 등)를 넘긴다 */}
+            <SignalSection onSelect={(s) => openModal(stocks.find(x => x.itemId === s.itemId) ?? s)} />
 
             <StockTable
               stocks={stocks}

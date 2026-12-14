@@ -19,6 +19,7 @@ export const QUERY_KEYS = {
   myInquiries:     ['inquiries', 'mine'],
   aiUsage:         ['ai', 'usage'],
   investStyle:     ['user', 'investStyle'],
+  signals:         ['signals'],
 };
 
 // ── 주식 전체 목록 ──────────────────────────────────────────
@@ -27,6 +28,15 @@ export function useStockPrices() {
     queryKey: QUERY_KEYS.stocks,
     queryFn:  () => api.get('/stock/prices').then(r => r.data),
     staleTime: 30 * 1000,
+  });
+}
+
+// ── 오늘의 시그널 (공개 API, 수집 뒤 하루 한 번 바뀐다) ──────
+export function useSignals() {
+  return useQuery({
+    queryKey: QUERY_KEYS.signals,
+    queryFn:  () => api.get('/stock/signals').then(r => r.data),
+    staleTime: 5 * 60 * 1000,
   });
 }
 
