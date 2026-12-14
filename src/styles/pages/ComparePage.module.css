@@ -178,10 +178,12 @@ input[type="date"].control-input {
   box-shadow: var(--shadow-sm);
 }
 
-.btn-search:hover:not(:disabled) {
-  background: var(--primary-dark);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-lg);
+@media (hover: hover) { /* 터치 기기는 탭한 뒤 :hover 가 남는다 */
+  .btn-search:hover:not(:disabled) {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg);
+  }
 }
 
 .btn-search:active:not(:disabled) {
@@ -229,9 +231,11 @@ input[type="date"].control-input {
   transition: all var(--transition-smooth);
 }
 
-.compare-stat-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
+@media (hover: hover) { /* 터치 기기는 탭한 뒤 :hover 가 남는다 */
+  .compare-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 .stat-ticker {

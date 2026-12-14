@@ -75,7 +75,7 @@ export default function FloatingAiChat() {
   const handleClear = () => setMessages([]);
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} data-floating>
       {open && (
         <div className={styles.panel}>
 

@@ -10,7 +10,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-lg);
   box-shadow: var(--card-shadow);
-  overflow: hidden;
+  overflow: clip; /* 둥근 모서리는 자르되 스크롤 상자는 만들지 않는다(열 제목 sticky 가 창 기준으로 붙는다) */
 }
 
 /* === 툴바 === */
@@ -231,6 +231,9 @@
 }
 
 .stock-table th {
+  position: sticky; /* 스크롤해도 열 이름이 고정 헤더 바로 아래에 남는다 */
+  top: var(--header-h);
+  z-index: 1;
   background: var(--surface-2);
   padding: 11px 12px;
   text-align: right;
@@ -405,11 +408,13 @@
   background: transparent;
 }
 
-.watch-star:hover { transform: scale(1.2); }
-
 .watch-star.active   { color: var(--warning); }
 .watch-star.inactive { color: var(--text-4); }
-.watch-star.inactive:hover { color: var(--warning); }
+
+@media (hover: hover) { /* 터치 기기는 탭한 뒤 :hover 가 남아, 해제한 별이 노랗게(등록된 것처럼) 보인다 */
+  .watch-star:hover { transform: scale(1.2); }
+  .watch-star.inactive:hover { color: var(--warning); }
+}
 
 /* === 등락 셀 === */
 .change-cell {

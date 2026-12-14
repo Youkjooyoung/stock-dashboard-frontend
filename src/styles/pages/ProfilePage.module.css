@@ -553,10 +553,12 @@
   box-shadow: 0 2px 6px color-mix(in srgb, var(--primary) 25%, transparent);
 }
 
-.btn-pf-add:hover {
-  background: var(--primary-dark);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 35%, transparent);
+@media (hover: hover) { /* 터치 기기는 탭한 뒤 :hover 가 남는다 */
+  .btn-pf-add:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
 }
 
 .btn-pf-add:active {

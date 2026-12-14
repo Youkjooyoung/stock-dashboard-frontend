@@ -14,6 +14,8 @@
   transition: box-shadow var(--t-med);
 }
 .header.scrolled { box-shadow: var(--card-shadow-hover); } /* 본문이 헤더 밑으로 지나갈 때만 */
+/* html 의 scroll-padding-top 은 본문 포커스용이다. 헤더 안 요소까지 적용되면 키보드로 헤더에 오갈 때 페이지가 수백 px 위로 튄다 */
+.header * { scroll-margin-top: calc(-1 * (var(--header-h) + 16px)); }
 .header-inner {
   display: flex; align-items: center; gap: 20px;
   padding: 14px 28px;
