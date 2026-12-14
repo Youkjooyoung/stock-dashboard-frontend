@@ -21,7 +21,7 @@
   box-shadow: var(--shadow-lg);
   min-width: 290px;
   max-width: 340px;
-  animation: slideDown 0.25s ease;
+  animation: global(slideDown) 0.25s ease;
   pointer-events: all;
   position: relative;
   overflow: hidden;

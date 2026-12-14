@@ -7,7 +7,7 @@
 }
 
 .title {
-  font-size: 26px;
+  font-size: clamp(21px, 4vw, 26px); /* 좁은 화면에서는 줄인다 */
   font-weight: 700;
   margin: 0 0 6px;
 }

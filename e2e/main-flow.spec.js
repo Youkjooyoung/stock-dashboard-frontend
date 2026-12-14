@@ -125,3 +125,22 @@ test('네이버로 로그인: 이 탭에 state 를 저장하고 네이버 로그
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByText('소셜 로그인을 다시 시도해 주십시오.')).toBeVisible();
 });
+
+test('스크롤해도 헤더는 위에 남고, "맨 위로" 버튼으로 돌아가면 포커스는 본문에 둔다', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/');
+  await expect(page.getByRole('row', { name: '삼성전자 상세 보기' })).toBeVisible();
+  const header = page.locator('header.header');
+  const toTop = page.getByRole('button', { name: '맨 위로' });
+  await expect(toTop).toBeHidden();
+
+  await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }));
+  await expect(header).toHaveClass(/scrolled/);
+  expect((await header.boundingBox()).y).toBe(0);
+
+  await toTop.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(toTop).toBeHidden();
+  await expect(header).not.toHaveClass(/scrolled/);
+  await expect(page.locator('#main-content')).toBeFocused();
+});

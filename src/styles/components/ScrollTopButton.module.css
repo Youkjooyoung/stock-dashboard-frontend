@@ -1,0 +1,40 @@
+/* 맨 위로 버튼: 오른쪽 아래. AI 채팅 버튼(56px, FloatingAiChat)이 있으면 그 왼쪽에 세로 가운데를 맞춘다. */
+.button {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: var(--z-floating); /* 같은 층이면 DOM 뒤의 채팅 창이 위에 온다 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--bg-elev);
+  color: var(--text-1);
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+  transition: transform var(--t-fast), box-shadow var(--t-fast);
+}
+
+.button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-float-hover);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--text-1);
+  outline-offset: 2px;
+}
+
+.besideChat {
+  right: 92px; /* 24 + 56 + 12 */
+  bottom: 30px; /* 24 + (56 - 44) / 2 */
+}
+
+@media (max-width: 480px) {
+  .button { right: 16px; bottom: 16px; }
+  .besideChat { right: 84px; bottom: 22px; }
+}

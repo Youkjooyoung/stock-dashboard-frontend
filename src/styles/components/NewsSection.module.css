@@ -154,7 +154,7 @@
   border: 2px solid var(--border);
   border-top-color: var(--primary);
   border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  animation: global(spin) 0.7s linear infinite;
   margin: 0 auto 10px;
 }
 

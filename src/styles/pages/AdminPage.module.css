@@ -114,7 +114,7 @@
   justify-content: space-between;
   gap: 12px;
 }
-.pageTitle { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+.pageTitle { margin: 0; font-size: clamp(21px, 4vw, 26px); font-weight: 800; letter-spacing: -0.02em; }
 .pageSub { margin: 4px 0 0; font-size: 13px; color: var(--text-3); }
 .note { margin: 0; font-size: 12px; color: var(--text-3); }
 .muted { color: var(--text-3); }
