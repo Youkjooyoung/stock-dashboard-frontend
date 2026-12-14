@@ -287,7 +287,7 @@
   --focus-glow:       var(--c-toss-blue-soft);
 
   --max-width:        1440px;
-  --header-h:         64px;
+  --header-h:         69px; /* 고정 헤더의 실제 높이(데스크톱). 모바일은 65px */
 }
 
 /* ---------- Base ---------- */

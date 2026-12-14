@@ -144,3 +144,73 @@ test('스크롤해도 헤더는 위에 남고, "맨 위로" 버튼으로 돌아�
   await expect(header).not.toHaveClass(/scrolled/);
   await expect(page.locator('#main-content')).toBeFocused();
 });
+
+test('넓은 화면: 스크롤해도 종목 표의 열 제목이 고정 헤더 바로 아래에 남는다', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await mockApi(page);
+  await page.goto('/login');
+  await login(page);
+  const table = page.getByRole('table', { name: /종목별 시가/ });
+  await expect(table).toBeVisible();
+  const headerH = (await page.locator('header.header').boundingBox()).height;
+  const tableTop = await table.evaluate(el => el.getBoundingClientRect().top + window.scrollY);
+  await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), tableTop - headerH + 40); // 표 윗부분이 헤더 밑으로 지나간 상태
+  await expect.poll(() => table.evaluate(el => el.getBoundingClientRect().top)).toBeLessThan(headerH);
+  const th = page.getByRole('columnheader', { name: /종가/ });
+  await expect.poll(async () => Math.round((await th.boundingBox()).y)).toBe(Math.round(headerH));
+});
+
+test('모바일: 메뉴를 열면 떠 있는 버튼(맨 위로·AI 채팅)이 메뉴를 가리지 않게 숨는다', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await mockApi(page);
+  await page.goto('/login');
+  await login(page);
+  await expect(page.getByRole('button', { name: '삼성전자 관심종목 추가' })).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+  const floating = [page.getByRole('button', { name: '맨 위로' }), page.getByRole('button', { name: '도움말 · AI 분석 열기' })];
+  for (const f of floating) await expect(f).toBeVisible();
+
+  await page.getByRole('button', { name: '메뉴 열기' }).click();
+  for (const f of floating) await expect(f).toBeHidden();
+  await page.getByRole('button', { name: '메뉴 닫기' }).click();
+  for (const f of floating) await expect(f).toBeVisible();
+});
+
+test('터치 기기: 관심종목을 해제한 별은 탭한 뒤에도 노랗게 남지 않는다', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 740 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await mockApi(page, { watchlist: [1] });
+  await page.goto('/login');
+  await login(page);
+  const untouched = page.getByRole('button', { name: 'SK하이닉스 관심종목 추가' });
+  await expect(untouched).toBeVisible();
+
+  await page.getByRole('button', { name: '삼성전자 관심종목 해제' }).tap();
+  const star = page.getByRole('button', { name: '삼성전자 관심종목 추가' });
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+  const color = el => getComputedStyle(el).color;
+  await expect.poll(() => star.evaluate(color)).toBe(await untouched.evaluate(color));
+  await context.close();
+});
+
+test('스크롤한 뒤 키보드로 헤더에 포커스가 가도 페이지가 위로 튀지 않고, 본문 포커스는 헤더 아래로 보인다', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 740 });
+  await mockApi(page);
+  await page.goto('/login');
+  await login(page);
+  const star = page.getByRole('button', { name: '삼성전자 관심종목 추가' });
+  await expect(star).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(900);
+
+  await page.locator('.header-logo').focus();
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.scrollY)).toBe(900);
+
+  const headerH = (await page.locator('header.header').boundingBox()).height;
+  const top = await star.evaluate(el => el.getBoundingClientRect().top + window.scrollY);
+  await page.evaluate(t => window.scrollTo({ top: t - 30, behavior: 'instant' }), top); // 별이 헤더 밑에 가려진 상태
+  await star.focus();
+  await expect.poll(async () => (await star.boundingBox()).y).toBeGreaterThanOrEqual(headerH);
+});

@@ -8,7 +8,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-h) + 16px); /* 키보드 포커스·앵커가 고정 헤더(실제 높이 약 69px) 밑에 가려지지 않게 */
+  scroll-padding-top: calc(var(--header-h) + 16px); /* 키보드 포커스·앵커가 고정 헤더 밑에 가려지지 않게 */
   font-family: var(--font-ui);
   overflow-y: scroll;
   scrollbar-gutter: stable;
@@ -393,6 +393,9 @@ body::-webkit-scrollbar { width: 12px; height: 12px; background: var(--bg); }
 .route-fade {
   animation: routeFade 140ms cubic-bezier(0.2, 0, 0.1, 1) both;
 }
+
+/* 모바일 메뉴가 열리면 떠 있는 버튼(AI 채팅·맨 위로)이 메뉴 항목을 가리지 않게 숨긴다 */
+body:has([aria-controls="mobile-navigation"][aria-expanded="true"]) [data-floating] { visibility: hidden; }
 
 /* 오른쪽 아래 AI 버튼(56px + 여백)이 페이지 맨 아래 내용(페이지 번호 등)을 가리지 않게 */
 #main-content { padding-bottom: 96px; }

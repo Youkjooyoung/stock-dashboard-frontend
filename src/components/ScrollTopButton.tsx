@@ -13,7 +13,7 @@ export default function ScrollTopButton({ besideChat }: { besideChat: boolean })
   };
 
   return (
-    <button type="button" className={`${styles.button} ${besideChat ? styles.besideChat : ''}`} onClick={toTop} aria-label="맨 위로">
+    <button type="button" className={`${styles.button} ${besideChat ? styles.besideChat : ''}`} onClick={toTop} aria-label="맨 위로" data-floating>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
     </button>
   );
