@@ -140,18 +140,9 @@
   font-size: 16px;
 }
 
-/* === 스켈레톤 === */
-.summary-cards-skeleton {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
 /* === 반응형 === */
 @media (max-width: 1024px) {
-  .summary-cards,
-  .summary-cards-skeleton { grid-template-columns: repeat(2, 1fr); }
+  .summary-cards { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 480px) {

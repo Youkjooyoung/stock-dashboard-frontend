@@ -35,44 +35,6 @@ body::-webkit-scrollbar { width: 12px; height: 12px; background: var(--bg); }
 ::-webkit-scrollbar-corner { background: var(--bg); }
 
 /* ===================================================================
-   숫자 유틸리티
-   =================================================================== */
-.num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
-  letter-spacing: -0.02em;
-}
-.num-sans {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
-}
-
-/* ===================================================================
-   레이아웃
-   =================================================================== */
-.page-wrapper {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-/* ===================================================================
-   카드 (legacy)
-   =================================================================== */
-.card {
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: var(--r-xl);
-  box-shadow: var(--card-shadow);
-  transition: all var(--t-med);
-}
-.card:hover {
-  box-shadow: var(--card-shadow-hover);
-  transform: translateY(-2px);
-}
-
-/* ===================================================================
    버튼 (legacy)
    =================================================================== */
 .btn {
@@ -120,41 +82,6 @@ body::-webkit-scrollbar { width: 12px; height: 12px; background: var(--bg); }
 }
 .btn-danger:hover { filter: brightness(0.95); }
 
-.btn-kakao {
-  background: var(--kakao);
-  color: var(--kakao-text);
-  border-color: var(--kakao);
-}
-.btn-kakao:hover { filter: brightness(0.97); }
-
-.btn-sm  { padding: 6px 12px; font-size: 12px; }
-.btn-lg  { padding: 12px 26px; font-size: 15px; }
-.btn-full { width: 100%; }
-
-/* ===================================================================
-   인풋 (legacy)
-   =================================================================== */
-.input {
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid var(--input-border);
-  border-radius: var(--r-md);
-  font-size: 14px;
-  font-family: var(--font-ui);
-  background: var(--input-bg);
-  color: var(--text);
-  transition: border-color var(--t-fast), background var(--t-fast);
-  outline: none;
-  line-height: 1.4;
-}
-/* 배민 text-field: focus 시 흰 배경 + 진한 보더 */
-.input:focus {
-  background: var(--card);
-  border-color: var(--input-border-focus);
-  box-shadow: 0 0 0 0.5px var(--input-border-focus);
-}
-.input::placeholder { color: var(--text-tertiary); }
-
 /* ===================================================================
    배지 (legacy)
    =================================================================== */
@@ -167,11 +94,6 @@ body::-webkit-scrollbar { width: 12px; height: 12px; background: var(--bg); }
   font-weight: 600;
   line-height: 1.5;
 }
-.badge-green   { background: var(--bm-mint-tint);     color: var(--bm-mint-700); }
-.badge-up      { background: var(--c-up-soft);        color: var(--c-up); }
-.badge-down    { background: var(--c-down-soft);      color: var(--c-down); }
-.badge-kakao   { background: var(--kakao);            color: var(--kakao-text); }
-.badge-neutral { background: var(--bg-soft);          color: var(--text-secondary); }
 
 /* ===================================================================
    등락 색상 (legacy alias)
@@ -199,24 +121,9 @@ body::-webkit-scrollbar { width: 12px; height: 12px; background: var(--bg); }
 }
 
 /* ===================================================================
-   구분선
-   =================================================================== */
-.divider { border: none; border-top: 1px solid var(--divider); margin: 20px 0; }
-
-/* ===================================================================
    메시지
    =================================================================== */
-.msg {
-  font-size: 13px;
-  text-align: center;
-  padding: 10px 14px;
-  border-radius: var(--r-md);
-  margin-bottom: 12px;
-}
-.msg-error   { background: var(--danger-light);        color: var(--danger); }
-.msg-success { background: var(--success-soft);     color: var(--success); }
 
-.error-msg    { font-size: 13px; color: var(--danger); background: var(--danger-light); padding: 10px 14px; border-radius: var(--r-md); margin-bottom: 12px; text-align: center; }
 .feedback-msg { font-size: 13px; padding: 10px 14px; border-radius: var(--r-md); margin-bottom: 12px; text-align: center; }
 .feedback-msg.success { background: var(--success-soft); color: var(--success); }
 .feedback-msg.error   { background: var(--danger-light);    color: var(--danger); }
@@ -224,7 +131,7 @@ body::-webkit-scrollbar { width: 12px; height: 12px; background: var(--bg); }
 /* ===================================================================
    폼 공통 (legacy)
    =================================================================== */
-.form-group   { margin-bottom: 18px; }
+
 .form-label   { font-size: 13px; color: var(--text-secondary); font-weight: 500; display: block; margin-bottom: 6px; }
 .form-input   {
   width: 100%; padding: 10px 14px;
@@ -240,14 +147,6 @@ body::-webkit-scrollbar { width: 12px; height: 12px; background: var(--bg); }
   box-shadow: 0 0 0 0.5px var(--input-border-focus);
 }
 .form-input::placeholder { color: var(--text-tertiary); }
-
-.input-wrap       { position: relative; }
-.pw-toggle        {
-  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-  background: none; border: none; font-size: 12px; color: var(--text-tertiary);
-  font-weight: 500; cursor: pointer;
-}
-.pw-toggle:hover  { color: var(--text); }
 
 .check-label {
   display: flex; align-items: center; gap: 8px;
@@ -268,14 +167,6 @@ body::-webkit-scrollbar { width: 12px; height: 12px; background: var(--bg); }
   animation: spin 0.65s linear infinite;
   vertical-align: middle; margin-right: 5px;
 }
-.spinner-green {
-  border-color: var(--c-toss-blue-soft);
-  border-top-color: var(--c-toss-blue);
-}
-.spinner-dark {
-  border-color: var(--border);
-  border-top-color: var(--text-secondary);
-}
 
 /* ===================================================================
    로딩 스켈레톤
@@ -285,79 +176,6 @@ body::-webkit-scrollbar { width: 12px; height: 12px; background: var(--bg); }
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   border-radius: var(--r-md);
-}
-.skeleton-card {
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: var(--r-xl);
-  padding: 20px 22px;
-  box-shadow: var(--card-shadow);
-}
-.skeleton-line { height: 12px; margin-bottom: 8px; }
-.skeleton-val  { height: 26px; width: 55%; }
-
-/* ===================================================================
-   빈 상태
-   =================================================================== */
-.empty-state {
-  text-align: center;
-  padding: 80px 20px;
-  color: var(--text-tertiary);
-  font-size: 14px;
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: var(--r-xl);
-}
-
-/* ===================================================================
-   탭 그룹 (legacy)
-   =================================================================== */
-.tab-group {
-  display: flex;
-  gap: 0;
-  border-bottom: 1px solid var(--divider);
-}
-.tab-btn {
-  padding: 10px 18px;
-  border: none;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-tertiary);
-  cursor: pointer;
-  position: relative;
-  transition: color var(--t-fast);
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
-}
-.tab-btn:hover  { color: var(--text); }
-/* 배민 tab-bar: 활성 탭은 검정 글자 + 3px 밑줄 */
-.tab-btn.active { color: var(--text); font-weight: 700; border-bottom-color: var(--text); }
-
-.tab-box-group {
-  display: flex;
-  gap: 2px;
-  background: var(--bg-soft);
-  padding: 3px;
-  border-radius: var(--r-md);
-  border: 1px solid var(--border);
-}
-.tab-box-btn {
-  padding: 5px 14px;
-  border: none;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  background: transparent;
-  color: var(--text-secondary);
-  transition: all var(--t-fast);
-}
-.tab-box-btn.active {
-  background: var(--card);
-  color: var(--text);
-  font-weight: 700;
-  box-shadow: var(--card-shadow);
 }
 
 /* ===================================================================
@@ -372,19 +190,9 @@ body::-webkit-scrollbar { width: 12px; height: 12px; background: var(--bg); }
   letter-spacing: -0.3px;
 }
 
-.section-title-sm {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 12px;
-}
-
 /* ===================================================================
    애니메이션
    =================================================================== */
-@keyframes fadeIn    { from { opacity: 0; } to { opacity: 1; } }
 @keyframes routeFade {
   from { opacity: 0; transform: translateY(3px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -413,100 +221,9 @@ body:has([aria-controls="mobile-navigation"][aria-expanded="true"]) [data-floati
   .route-fade { animation: none; }
 }
 
-@keyframes slideUp   { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes slideDown { from { transform: translateY(-8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-@keyframes slideLeft { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-@keyframes slideRight { from { transform: translateX(-20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes spin      { to { transform: rotate(360deg); } }
 @keyframes shimmer   { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@keyframes pulse     { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
-@keyframes bounce    {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-@keyframes scaleIn   {
-  from { transform: scale(0.9); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-@keyframes shake     {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
-}
-@keyframes glow      {
-  0%, 100% { box-shadow: 0 0 5px var(--c-toss-blue-soft); }
-  50% { box-shadow: 0 0 20px var(--c-toss-blue-soft); }
-}
-@keyframes ripple    {
-  to { transform: scale(2); opacity: 0; }
-}
-
-.animate-fadeIn { animation: fadeIn 0.3s ease; }
-.animate-slideUp { animation: slideUp 0.4s ease; }
-.animate-slideDown { animation: slideDown 0.4s ease; }
-.animate-slideLeft { animation: slideLeft 0.4s ease; }
-.animate-slideRight { animation: slideRight 0.4s ease; }
-.animate-scaleIn { animation: scaleIn 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
-.animate-bounce { animation: bounce 0.6s ease; }
-.animate-pulse { animation: pulse 2s ease-in-out infinite; }
-.animate-glow { animation: glow 2s ease-in-out infinite; }
-
-.stagger-children > * {
-  animation: slideUp 0.4s ease;
-}
-.stagger-children > *:nth-child(1) { animation-delay: 0.05s; }
-.stagger-children > *:nth-child(2) { animation-delay: 0.10s; }
-.stagger-children > *:nth-child(3) { animation-delay: 0.15s; }
-.stagger-children > *:nth-child(4) { animation-delay: 0.20s; }
-.stagger-children > *:nth-child(5) { animation-delay: 0.25s; }
-.stagger-children > *:nth-child(6) { animation-delay: 0.30s; }
-
-.hover-lift {
-  transition: all var(--t-med);
-}
-.hover-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--card-shadow-hover);
-}
-
-.hover-scale {
-  transition: transform var(--t-fast);
-}
-.hover-scale:hover {
-  transform: scale(1.05);
-}
-
-.hover-glow:hover {
-  box-shadow: 0 0 20px var(--c-toss-blue-soft);
-}
-
-/* ===================================================================
-   가격 플래시 (legacy 이름 유지)
-   =================================================================== */
-.flash-up   { animation: flash-up 1.2s ease; }
-.flash-down { animation: flash-down 1.2s ease; }
-
-/* CAPS 헤더 유틸 */
-.caps {
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-tertiary);
-}
-
-/* ===================================================================
-   반응형
-   =================================================================== */
-@media (max-width: 1024px) {
-  .page-wrapper { padding: 0 20px; }
-}
-@media (max-width: 768px) {
-  .page-wrapper { padding: 0 14px; }
-}
-@media (max-width: 480px) {
-  .page-wrapper { padding: 0 10px; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
