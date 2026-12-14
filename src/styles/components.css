@@ -8,9 +8,12 @@
   background: var(--header-bg);
   border-bottom: 3px solid var(--header-line);
   color: var(--header-text);
-  position: relative;
+  position: sticky; /* 스크롤해도 메뉴가 위에 남는다(티커는 고정하지 않는다) */
+  top: 0;
   z-index: var(--z-header); /* 헤더 드롭다운이 본문 검색 목록 위로 오도록 */
+  transition: box-shadow var(--t-med);
 }
+.header.scrolled { box-shadow: var(--card-shadow-hover); } /* 본문이 헤더 밑으로 지나갈 때만 */
 .header-inner {
   display: flex; align-items: center; gap: 20px;
   padding: 14px 28px;

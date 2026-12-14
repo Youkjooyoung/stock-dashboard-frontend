@@ -8,6 +8,7 @@ import TweaksPanel from './TweaksPanel';
 import LogoMark from './LogoMark';
 import HeaderAlertBell from './HeaderAlertBell';
 import useRequireLogin from '../hooks/useRequireLogin';
+import useScrolledPast from '../hooks/useScrolledPast';
 import { isReplacementEmail } from '../utils/socialEmail';
 import styles from '../styles/components/Header.module.css';
 
@@ -51,6 +52,7 @@ export default function Header() {
   const navItems = isAdmin ? NAV_ITEMS.filter(item => !item.personal) : NAV_ITEMS;
   const [dark, setDark] = useDarkMode();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const scrolled = useScrolledPast(0);
 
   const email    = localStorage.getItem('userEmail') || '';
   const nickname = localStorage.getItem('kakaoNickname') || '';
@@ -94,7 +96,7 @@ export default function Header() {
 
   return (
     <>
-      <header className="header">
+      <header className={scrolled ? 'header scrolled' : 'header'}>
         <div className="header-inner">
 
           <Link to="/" className="header-logo" aria-label="개미레이더 홈">

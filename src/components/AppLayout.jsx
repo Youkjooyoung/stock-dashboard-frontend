@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import FloatingAiChat from './FloatingAiChat';
 import Header from './Header';
 import AppFooter from './AppFooter';
+import ScrollTopButton from './ScrollTopButton';
 import StockTicker from './StockTicker';
 import AlertNotification from './AlertNotification';
 import useAuthStore from '../store/authStore';
@@ -48,6 +49,7 @@ export default function AppLayout() {
         <Outlet />
       </main>
       <AppFooter />
+      <ScrollTopButton besideChat={!!token} />
       {token && (
         <>
           <FloatingAiChat />

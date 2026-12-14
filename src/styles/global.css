@@ -8,6 +8,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 16px); /* 키보드 포커스·앵커가 고정 헤더(실제 높이 약 69px) 밑에 가려지지 않게 */
   font-family: var(--font-ui);
   overflow-y: scroll;
   scrollbar-gutter: stable;

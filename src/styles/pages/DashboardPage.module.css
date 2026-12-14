@@ -99,7 +99,7 @@
   border: 2px solid var(--border);
   border-top-color: var(--accent);
   border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  animation: global(spin) 0.7s linear infinite;
   margin: 0 auto 16px;
 }
 
@@ -113,7 +113,7 @@
 
 .dashboard-news-sticky {
   position: sticky;
-  top: calc(var(--header-h) + 42px);
+  top: calc(var(--header-h) + 16px); /* 고정된 헤더 아래(티커는 스크롤되어 사라진다) */
 }
 
 /* === 반응형 === */

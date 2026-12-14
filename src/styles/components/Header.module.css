@@ -68,15 +68,17 @@
 /* === 모바일 메뉴 === */
 .mobile-menu {
   display: none;
-  position: absolute; /* 헤더 바로 아래에 붙어 함께 스크롤된다 */
+  position: absolute; /* 고정된 헤더 바로 아래에 붙는다 */
   top: 100%;
   left: 0;
   right: 0;
+  max-height: calc(100dvh - var(--header-h)); /* 가로로 든 폰에서도 마지막 항목까지 스크롤된다 */
+  overflow-y: auto;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   box-shadow: var(--shadow-lg);
   z-index: 1; /* 헤더(--z-header) 안에서의 순서: 메뉴 1 < 상승색 패널 2 < 드롭다운 3 */
-  animation: slideDown 0.18s ease;
+  animation: global(slideDown) 0.18s ease;
 }
 
 .mobile-menu.open {
