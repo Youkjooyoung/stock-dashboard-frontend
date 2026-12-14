@@ -1,4 +1,3 @@
-/* stylelint-disable color-no-hex, color-named, function-disallowed-list -- 예전 하드코딩 색. 이 파일을 고칠 때 tokens.css 토큰으로 바꾸고 이 줄을 지운다 */
 .container {
   position: fixed;
   bottom: 96px; /* 오른쪽 아래 AI 채팅 버튼(56px) 위 */
@@ -16,25 +15,20 @@
   gap: 10px;
   padding: 14px 18px;
   border-radius: 8px;
-  color: #fff;
+  color: var(--on-strong);
   font-size: 14px;
   font-weight: 500;
   min-width: 260px;
   max-width: 360px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-toast);
   pointer-events: auto;
   animation: slideIn 0.3s ease;
 }
 
-.toast.exiting {
-  animation: slideOut 0.3s ease forwards;
-}
-
-/* 흰 글자 대비 4.5:1 이상인 어두운 색. 오류는 상승색 설정과 무관하게 빨강 */
-.success { background-color: #047857; }
-.error   { background-color: #B91C1C; }
-.warning { background-color: #B45309; }
-.info    { background-color: #1D4ED8; }
+.success { background-color: var(--toast-success); }
+.error   { background-color: var(--toast-error); }
+.warning { background-color: var(--toast-warning); }
+.info    { background-color: var(--toast-info); }
 
 .icon {
   font-size: 16px;
@@ -49,7 +43,7 @@
 .close {
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.8);
+  color: color-mix(in srgb, var(--on-strong) 80%, transparent);
   cursor: pointer;
   font-size: 16px;
   padding: 0;
@@ -58,7 +52,7 @@
 }
 
 .close:hover {
-  color: #fff;
+  color: var(--on-strong);
 }
 
 @keyframes slideIn {
@@ -69,17 +63,6 @@
   to {
     opacity: 1;
     transform: translateX(0);
-  }
-}
-
-@keyframes slideOut {
-  from {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateX(100%);
   }
 }
 
