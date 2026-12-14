@@ -12,6 +12,20 @@ export interface StockPrice {
   trqu?: number;
 }
 
+// 서버 SignalDto (오늘의 시그널). changeRate 는 전일 대비 %, value 의 뜻은 type 마다 다르다.
+export type SignalType = 'NEW_HIGH_52W' | 'NEW_LOW_52W' | 'VOLUME_SURGE' | 'UP_STREAK' | 'DOWN_STREAK' | 'GOLDEN_CROSS' | 'DEAD_CROSS';
+export interface Signal {
+  type: SignalType;
+  itemId: number;
+  srtnCd: string;
+  itmsNm: string;
+  mrktCtg: string;
+  clpr: number;
+  changeRate: number;
+  value: number;
+  basDt: string;
+}
+
 // 서버 PortfolioDto (내 보유 종목)
 export interface PortfolioItem {
   portfolioId: number;
