@@ -138,24 +138,11 @@
   overflow: hidden;
 }
 
-.news-loading,
 .news-empty {
   text-align: center;
   padding: 40px 20px;
   color: var(--text-3);
   font-size: 13px;
-}
-
-.news-loading::before {
-  content: '';
-  display: block;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--border);
-  border-top-color: var(--primary);
-  border-radius: 50%;
-  animation: global(spin) 0.7s linear infinite;
-  margin: 0 auto 10px;
 }
 
 .news-skeleton {

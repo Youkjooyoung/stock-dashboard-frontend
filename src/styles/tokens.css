@@ -305,37 +305,13 @@ body {
 button { font-family: inherit; cursor: pointer; }
 input, select, textarea { font-family: inherit; }
 
-.mono {
-  font-family: var(--font-mono);
-  font-feature-settings: 'tnum';
-}
-
 .up { color: var(--c-up); }
 .down { color: var(--c-down); }
 .flat { color: var(--c-flat); }
 
-.scroll-y {
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-.scroll-y::-webkit-scrollbar { width: 6px; }
-.scroll-y::-webkit-scrollbar-track { background: transparent; }
-.scroll-y::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 3px;
-}
-
 @keyframes live-pulse {
   0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(249,38,42,0.5); }
   50% { opacity: 0.85; box-shadow: 0 0 0 6px rgba(249,38,42,0); }
-}
-/* 상승색 설정(녹색)을 따르도록 토큰을 쓴다 */
-@keyframes flash-up { 0% { background: var(--c-up-soft); } 100% { background: transparent; } }
-@keyframes flash-down { 0% { background: var(--c-down-soft); } 100% { background: transparent; } }
-@keyframes fade-in {
-  from { transform: translateY(4px); }
-  to { transform: translateY(0); }
 }
 
 /* 상승색 설정: 녹색(서구) — 상승 녹색, 하락 빨강. data-theme 블록보다 뒤에 둬야 덮어쓴다. */

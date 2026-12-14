@@ -517,8 +517,7 @@
   letter-spacing: 0;
 }
 
-.modal-news-empty,
-.modal-news-loading {
+.modal-news-empty {
   text-align: center;
   padding: 24px 0;
   color: var(--text-3);
