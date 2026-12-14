@@ -29,9 +29,11 @@ const selectText = (editor, text) => editor.evaluate((el, t) => {
   throw new Error(`no text: ${t}`);
 }, text);
 
+// 헤더 종은 최근 1주일 공지만 새 공지로 센다. 날짜를 고정하면 일주일 뒤 테스트가 깨진다.
+const daysAgo = d => new Date(Date.now() - d * 86400000).toISOString().slice(0, 19);
 const NOTICES = [
-  { noticeId: 1, title: '서비스 점검 안내', content: '<p><strong>점검</strong> 시간입니다.[이미지1]</p><p><span data-tone="red">주의</span>해 주십시오. 감사합니다.</p>', pinned: 'Y', source: 'ADMIN', createdAt: '2026-12-04T22:31:00', images: [image(11)] },
-  { noticeId: 2, title: '시세 갱신 완료', content: '오늘 시세를 갱신했습니다.', pinned: 'N', source: 'SYSTEM', createdAt: '2026-12-05T18:00:00', images: [] },
+  { noticeId: 1, title: '서비스 점검 안내', content: '<p><strong>점검</strong> 시간입니다.[이미지1]</p><p><span data-tone="red">주의</span>해 주십시오. 감사합니다.</p>', pinned: 'Y', source: 'ADMIN', createdAt: daysAgo(2), images: [image(11)] },
+  { noticeId: 2, title: '시세 갱신 완료', content: '오늘 시세를 갱신했습니다.', pinned: 'N', source: 'SYSTEM', createdAt: daysAgo(1), images: [] },
 ];
 
 for (const theme of ['light', 'dark']) test(`공지(${theme}): 목록에서 상세로 가서 제목·본문이 나뉘어 보이고, 공유하면 주소가 복사된다`, async ({ page, context }) => {

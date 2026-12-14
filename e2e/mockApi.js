@@ -56,6 +56,7 @@ export async function mockApi(page, { watchlist = [], role = 'USER', inquiries =
         : json({ message: '이메일 또는 비밀번호가 틀렸습니다.' }, 400); // 백엔드와 같은 상태 코드
     }
     if (path === '/auth/refresh') return json({ message: '로그인이 필요합니다.' }, 401);
+    if (path === '/auth/logout') return json({});
     if (path === '/stock/prices') return json(STOCKS);
     const h = path.match(/^\/stock\/prices\/(\w+)(\/range)?$/);
     if (h) return json(history(h[1]));
