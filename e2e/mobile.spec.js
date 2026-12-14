@@ -65,3 +65,21 @@ test.describe("OS '애니메이션 줄이기'", () => {
     await expect(page.locator('.ticker-track-wrap')).toHaveCSS('overflow-x', 'hidden');
   });
 });
+
+// 한 열 그리드의 1fr 은 최소 폭이 내용(차트 canvas) 폭이라, 좁은 휴대폰에서 화면이 옆으로 밀렸다(2026-12-14: 360px 포트폴리오 6px, 320px 45px).
+for (const width of [320, 360]) {
+  test(`${width}px 휴대폰에서 주요 화면이 옆으로 밀리지 않는다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await mockApi(page, { watchlist: [1, 2, 3] });
+    await page.goto('/login');
+    await login(page);
+    await page.waitForURL(u => !u.pathname.startsWith('/login'));
+    for (const path of ['/', '/compare', '/notices', '/watchlist', '/portfolio', '/profile']) {
+      await page.evaluate(p => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+      if (path === '/' || path === '/portfolio') await expect(page.locator('main canvas').first()).toBeVisible();
+      await page.waitForTimeout(300); // 차트가 크기를 잡을 때까지
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, path).toBeLessThanOrEqual(0);
+    }
+  });
+}

@@ -523,7 +523,7 @@
 
 .pf-charts-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 1fr 은 최소 폭이 차트 폭이라 좁은 화면에서 옆으로 밀린다 */
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -797,7 +797,7 @@
   
   
   .pf-summary { grid-template-columns: 1fr 1fr; }
-  .pf-charts-row { grid-template-columns: 1fr; }
+  .pf-charts-row { grid-template-columns: minmax(0, 1fr); }
   .pf-item { flex-direction: column; align-items: flex-start; gap: 8px; }
   .pf-item-right { text-align: left; margin-left: 0; align-items: flex-start; }
 }

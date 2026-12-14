@@ -24,6 +24,7 @@
   width: 760px;
   max-width: 100%;
   height: min(720px, calc(100vh - 48px));
+  height: min(720px, calc(100dvh - 48px)); /* 휴대폰 주소창이 보일 때 실제 보이는 높이 */
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -546,6 +547,7 @@
     width: 100%;
     max-width: 100%;
     height: 94vh;
+    height: 94dvh; /* 94vh 는 주소창이 숨은 높이라, 주소창이 보이면 시트 위쪽(닫기 버튼)이 화면 밖으로 나간다 */
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   }
 
