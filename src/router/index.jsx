@@ -22,7 +22,6 @@ const PortfolioPage        = lazy(() => import('../pages/PortfolioPage'));
 const NoticesPage          = lazy(() => import('../pages/NoticesPage'));
 const NoticeDetailPage     = lazy(() => import('../pages/NoticeDetailPage'));
 const ChangePasswordPage   = lazy(() => import('../pages/ChangePasswordPage'));
-const DocsPreviewPage      = lazy(() => import('../pages/DocsPreviewPage'));
 const NotFoundPage         = lazy(() => import('../pages/NotFoundPage'));
 const TermsPage            = lazy(() => import('../pages/legal/TermsPage'));
 const PrivacyPage          = lazy(() => import('../pages/legal/PrivacyPage'));
@@ -74,7 +73,6 @@ export default function AppRouter() {
                     <Route path="/reset-password"   element={<ResetPasswordPage />} />
                     <Route path="/admin"            element={<AdminPage />} />
                     <Route path="/change-password"  element={<ChangePasswordPage />} />
-                    <Route path="/docs"             element={<DocsPreviewPage />} />
                     <Route path="/terms"            element={<TermsPage />} />
                     <Route path="/privacy"          element={<PrivacyPage />} />
 

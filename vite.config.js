@@ -49,13 +49,13 @@ export default defineConfig(({ mode }) => ({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.js'],
     css: false,
-    include: ['src/**/*.{test,spec}.{js,jsx}'],
+    include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
       include: ['src/**/*.{js,jsx,ts,tsx}'],
       exclude: [
-        'src/**/*.{test,spec}.{js,jsx}',
+        'src/**/*.{test,spec}.{js,jsx,ts,tsx}',
         'src/test/**',
         'src/main.jsx',
         'src/router/**',
@@ -79,11 +79,11 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         // Rolldown 은 묶음에 넣은 모듈의 의존성까지 함께 넣는다(includeDependenciesRecursively 기본 true).
-        // React 를 먼저(priority) 묶지 않으면 React 를 쓰는 아무 묶음(차트·mermaid·편집기)에 React 가 들어가
+        // React 를 먼저(priority) 묶지 않으면 React 를 쓰는 아무 묶음(차트·편집기)에 React 가 들어가
         // 첫 화면이 그 묶음까지 미리 받는다.
         codeSplitting: {
           groups: [
-            // 동적 import 도우미: mermaid 묶음에 끌려 들어가 첫 화면이 mermaid·d3·cytoscape 를 모두 받았다
+            // 동적 import 도우미: 따로 두지 않으면 동적 import 를 쓰는 큰 묶음에 끌려 들어가 첫 화면이 그 묶음까지 받는다(예전 mermaid)
             { name: 'preload-helper', test: /vite\/preload-helper/, priority: 30 },
             { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|react-router-dom)[\\/]/, priority: 20 },
             { name: vendorChunk, priority: 10 },
@@ -108,14 +108,6 @@ function vendorChunk(id) {
     if (packagePath.startsWith('@stomp/') ||
         packagePath.startsWith('sockjs-client/')) {
       return 'vendor-stomp';
-    }
-    if (packagePath.startsWith('mermaid/') ||
-        packagePath.startsWith('@mermaid-js/')) {
-      return 'vendor-docs-mermaid';
-    }
-    if (packagePath.startsWith('marked/') ||
-        packagePath.startsWith('github-markdown-css/')) {
-      return 'vendor-docs-markdown';
     }
     // 관리자 공지 편집기(Tiptap)만 쓴다. 한 덩어리로 묶어 진입 번들이 미리 받지 않게 한다.
     if (/^(@tiptap\/|prosemirror-|orderedmap\/|rope-sequence\/|w3c-keyname\/|linkifyjs\/|fast-equals\/)/.test(packagePath)) {
