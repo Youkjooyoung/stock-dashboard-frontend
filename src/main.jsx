@@ -17,6 +17,15 @@ document.documentElement.setAttribute('data-up', localStorage.getItem('tweaks.up
 // 저장된 테마도 헤더가 없는 화면에서 처음부터 적용한다(useDarkMode 와 같은 키).
 document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
 
+// 배포가 옛 화면 조각 파일을 지운 뒤, 열려 있던 탭이 그 파일을 찾으면 새로고침해 새 버전을 받는다.
+// 10초 안에 또 실패하면 파일이 정말 깨진 것이라 새로고침하지 않는다(무한 새로고침 방지, ErrorBoundary 가 보인다).
+window.addEventListener('vite:preloadError', () => {
+  const last = Number(sessionStorage.getItem('chunkReloadAt'));
+  if (Date.now() - last < 10_000) return;
+  sessionStorage.setItem('chunkReloadAt', String(Date.now()));
+  window.location.reload();
+});
+
 // 새로고침하면 메모리의 액세스 토큰이 사라지므로, 그리기 전에 쿠키로 다시 받아 온다.
 restoreSession().finally(() => createRoot(document.getElementById('root'), sentryRootOptions).render(
   <StrictMode>
