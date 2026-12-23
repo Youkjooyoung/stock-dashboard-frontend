@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import useAlertSocket from '../hooks/useAlertSocket';
 import useAlertStore from '../store/alertStore';
@@ -28,12 +28,6 @@ export default function AlertNotification({ userId }) {
   const [alerts, setAlerts] = useState([]);
   const increment = useAlertStore((s) => s.increment);
   const queryClient = useQueryClient();
-
-  useEffect(() => {
-    if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission();
-    }
-  }, []);
 
   useAlertSocket(userId, (data) => {
     const id = ++alertSeq;

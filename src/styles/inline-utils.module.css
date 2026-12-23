@@ -31,12 +31,6 @@
 
 .section-margin-0 { margin: 0; }
 
-.docs-markdown-pad {
-  padding: 2rem;
-  max-width: 900px;
-  margin: 0 auto;
-}
-
 .delete-textarea {
   resize: vertical;
   min-height: 80px;

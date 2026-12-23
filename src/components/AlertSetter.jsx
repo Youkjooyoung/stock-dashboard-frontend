@@ -37,6 +37,8 @@ export default function AlertSetter({ stock }) {
     if (!targetPrice) { setMsg('목표가를 입력해 주십시오.'); return; }
     if (!(Number(targetPrice) > 0)) { setMsg('목표가는 0보다 커야 합니다.'); return; }
     if (isDuplicate)  { setMsg('동일한 조건의 알림이 이미 있습니다.'); return; }
+    // 브라우저 알림 권한은 클릭 처리 안에서 물어야 한다(Firefox·Safari 는 클릭 없이 묻는 요청을 무시한다). await 전에 부른다.
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
     try {
       await addAlert.mutateAsync({
         ticker:      stock.srtnCd,

@@ -64,19 +64,22 @@ These rules come from the 2026-10-15 security review.
 - Identify "my" items with public IDs (`senderId`, `userId`), never by comparing email addresses from shared responses.
 - Show the server's `message` field for errors with `serverMessage(err) || '기본 문구'` from `axiosInstance` (JS and TS); it is safe to display. When the server sends no message, `serverMessage` returns a fitting reason for network loss, timeout, 413, 429 and 5xx (2026-12-06). A failed query shows its reason too: pass the query's `error` to `PageState`/`TableState`, or show `serverMessage(error)` in a `role="alert"` line, so a failure never looks like an empty list. Do not swallow errors in `catch {}` unless failing is harmless (background badges).
 - Keep API paths relative to the axios `baseURL` (`/api` is already included). Delete unused API modules instead of keeping stale copies.
-- Before release, run `npm audit` (runtime and dev). As of 2026-12-05 it reports 0 vulnerabilities.
+- Before release, run `npm audit` (runtime and dev). As of 2026-12-23 it reports 2 high, dev-only: `jsdom` 25 → `parse5` (test environment, not shipped). jsdom 31 fixes it, but Vitest 5.1.2 cannot read jsdom 31 Blobs (`URL.createObjectURL` throws in `ImagePicker` tests), so upgrade jsdom when Vitest supports it. axios 1.23 and vite 8.4 fixed the rest.
+- Browser notification permission is asked only inside the click on '알림 추가' (`AlertSetter`), before any `await` (2026-12-23). Firefox and Safari ignore a request made without a user click, so asking on page load meant those users never got notifications.
+- `restoreSession` tries the refresh once more after 3 s when the server does not answer (2026-12-23). A guest screen calls no member API, so without the retry a refresh during a backend restart left a signed-in user looking signed out until the next reload.
 
 ## Deployment Notes
-- Production is served through AWS/Nginx.
+- Production is S3 + CloudFront (`.github/workflows/deploy-frontend.yml`); there is no Docker or Nginx setup in this repo (removed 2026-12-23, it was unused).
+- The deploy deletes the previous build's files. `main.jsx` listens for `vite:preloadError` and reloads once (not again within 10 s), so a tab opened before a deploy gets the new build instead of the error screen when it loads a page it has not opened yet (2026-12-23).
 - Run `npm run build` before deployment.
 - After completing frontend work, commit and push the changes, then verify the frontend GitHub Actions deployment result.
 - Verify `VITE_API_BASE_URL` and `VITE_PORTONE_IMP_KEY` before uploading the built assets. WebSocket uses `VITE_API_BASE_URL + '/ws'` (SockJS), so there is no separate WS URL.
 
 ## Latest Verified State
-- Date: 2026-12-06
+- Date: 2026-12-23
 - axe WCAG 2.1 AA checks pass on login, signup, dashboard + stock dialog, watchlist, portfolio, compare and profile (light and dark).
 - Site logo/title, AI wording, and OpenAI documentation are current.
 - WebSocket hooks are stabilized for callback freshness and reconnect behavior.
-- Vite vendor chunking is package-aware; the docs-only Mermaid chunk is lazy-loaded through `/docs`.
+- Vite vendor chunking is package-aware. The `/docs` page (mermaid, marked, github-markdown-css) and its stale copy in `public/docs/` were removed on 2026-12-23; project docs live only in `docs/` and are read on GitHub.
 - 2026-12-08: chunking uses `output.codeSplitting.groups` (not `manualChunks`). Rolldown puts a captured module's dependencies in the same chunk (`includeDependenciesRecursively` defaults to true), so React was landing in whichever group took it first (chart, editor) and the entry preloaded that chunk. `vendor-react` now has the higher priority. Check `dist/index.html` modulepreload after chunk changes: `vendor-editor` (Tiptap) must not be in it. Vite's dynamic-import helper (`vite/preload-helper`) has its own top-priority group: it used to land in the mermaid chunk (mermaid uses dynamic imports), so every first visit preloaded mermaid, d3 and cytoscape (42 → 14 modulepreload files). The entry still loads `vendor-chart` on purpose: the ticker's stock dialog has charts.
 - Required final checks before handoff: `npm run lint`, `npm run lint:css`, `npm run typecheck`, `npm run test:run`, `npm run test:e2e`, `npm run build`, GitHub Actions deploy success.
